@@ -172,11 +172,11 @@
 
     .brand {
       font-weight: 800;
-      font-size: clamp(0.82rem, 3.6vw, 1rem);
+      font-size: clamp(0.76rem, 3.2vw, 1rem);
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -210,10 +210,16 @@
     }
 
     .nav-cta {
-      padding: clamp(7px, 1.8vw, 9px) clamp(12px, 3.2vw, 18px) !important;
-      font-size: clamp(0.74rem, 3vw, 0.84rem) !important;
+      padding: clamp(6px, 1.6vw, 9px) clamp(10px, 2.8vw, 18px) !important;
+      font-size: clamp(0.72rem, 2.8vw, 0.84rem) !important;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    @media (max-width: 420px) {
+      .hide-xs {
+        display: none;
+      }
     }
 
     /* Buttons */
@@ -398,14 +404,87 @@
       flex-shrink: 0;
     }
 
-    /* Section Headings */
+    /* Major Section Boundaries & Bold Chapter Headers */
+    .major-section {
+      position: relative;
+      margin-top: 64px;
+      padding-top: 56px;
+      border-top: 2px solid rgba(255, 85, 0, 0.28);
+    }
+
+    body.theme-matte .major-section {
+      border-top-color: rgba(255, 85, 0, 0.45);
+    }
+
     .section-head {
       text-align: center;
-      margin: 72px 0 42px;
+      margin: 0 0 44px;
+    }
+
+    .section-divider-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-divider-header::before,
+    .section-divider-header::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 85, 0, 0.55));
+    }
+
+    .section-divider-header::after {
+      background: linear-gradient(90deg, rgba(255, 85, 0, 0.55), transparent);
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px 10px 10px;
+      border-radius: 999px;
+      background: #121214;
+      color: #ffffff;
+      border: 2px solid var(--orange);
+      box-shadow: 0 12px 32px rgba(255, 85, 0, 0.22);
+      font-size: clamp(0.9rem, 2.4vw, 1.18rem);
+      font-weight: 800;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+
+    .section-badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: clamp(0.98rem, 2.5vw, 1.25rem);
+      font-weight: 900;
+      letter-spacing: 0;
+      flex-shrink: 0;
+    }
+
+    body.theme-matte .section-badge {
+      background: rgba(255, 85, 0, 0.16);
+      color: #ffffff;
+      border-color: var(--orange);
+      box-shadow: 0 14px 36px rgba(255, 85, 0, 0.32);
     }
 
     .section-head h2 {
-      font-size: clamp(1.9rem, 3.8vw, 3rem);
+      font-size: clamp(1.95rem, 4.1vw, 3.2rem);
       font-weight: 800;
       letter-spacing: -0.035em;
       line-height: 1.14;
@@ -651,7 +730,7 @@
 
     /* Section 2: Matte Black Coaching & AI */
     .coaching-section {
-      padding: 80px 0 90px;
+      padding-bottom: 90px;
     }
 
     .compare-grid {
@@ -898,8 +977,31 @@
         font-size: 0.78rem;
         padding: 6px 11px;
       }
+      .major-section {
+        margin-top: 44px;
+        padding-top: 38px;
+      }
       .section-head {
-        margin: 48px 0 28px;
+        margin: 0 0 28px;
+      }
+      .section-divider-header {
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .section-divider-header::before,
+      .section-divider-header::after {
+        flex: 0 1 24px;
+      }
+      .section-badge {
+        padding: 8px 16px 8px 8px;
+        gap: 9px;
+        font-size: clamp(0.76rem, 3.2vw, 0.98rem);
+        letter-spacing: 0.03em;
+      }
+      .section-badge-num {
+        min-width: 32px;
+        height: 32px;
+        font-size: 0.92rem;
       }
       .visual-stage {
         min-height: auto;
@@ -960,7 +1062,7 @@
     <div class="nav-inner">
       <div class="brand">
         <span class="brand-mark"></span>
-        <span>Order Trung Việt · 1:1</span>
+        <span>Dịch Vụ Order Trung Việt</span>
       </div>
       <nav class="nav-links">
         <a href="#order-process">Chi phí &amp; Quy trình</a>
@@ -970,7 +1072,7 @@
         <a href="album.html">Album hàng thật</a>
       </nav>
       <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention nav-cta">
-        ⚡ Nhắn Messenger
+        ⚡ <span class="hide-xs">Nhắn </span>Messenger
       </a>
     </div>
   </header>
@@ -1014,9 +1116,14 @@
     </section>
 
     <!-- SECTION 1: ORDER CONCIERGE 1:1 -->
-    <section id="order-process">
+    <section id="order-process" class="major-section">
       <div class="section-head reveal">
-        <div class="eyebrow">01 · DỊCH VỤ ORDER TRUNG VIỆT 1:1</div>
+        <div class="section-divider-header">
+          <div class="section-badge">
+            <span class="section-badge-num">01</span>
+            <span>Dịch Vụ Order Trung Việt 1:1</span>
+          </div>
+        </div>
         <h2>Quy mô nhỏ là lợi thế.<br/>Mỗi đơn hàng đều được chăm chút riêng.</h2>
         <p>Không dùng hệ thống trả lời tự động rập khuôn. Mọi khâu từ tư vấn chọn mẫu, báo giá đến cập nhật lộ trình đều làm việc trực tiếp 1:1 giữa mình và bạn.</p>
       </div>
@@ -1120,9 +1227,14 @@
     </section>
 
     <!-- SECTION 2: MATTE BLACK HƯỚNG DẪN 1-1 & WEBSITE AI -->
-    <section id="coaching-ai" class="coaching-section">
+    <section id="coaching-ai" class="coaching-section major-section">
       <div class="section-head reveal">
-        <div class="eyebrow">02 · HƯỚNG DẪN 1-1 &amp; TẠO WEBSITE AI</div>
+        <div class="section-divider-header">
+          <div class="section-badge">
+            <span class="section-badge-num">02</span>
+            <span>Hướng Dẫn 1-1 &amp; Tạo Website AI</span>
+          </div>
+        </div>
         <h2>Muốn tự Order tận gốc &amp; Dùng AI tạo Website riêng?</h2>
         <p>
           Dành cho chủ shop online mới bắt đầu: hướng dẫn có phí cách tự cài đặt, tự đặt hàng không qua trung gian và dùng AI tạo trang bán hàng đẹp mắt.

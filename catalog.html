@@ -503,6 +503,13 @@
       gap: 14px;
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 900px) {
       .catalog-grid,
       .guide-card {
@@ -510,6 +517,18 @@
       }
       .guide-card { padding: 24px 20px; }
       .nav-links { display: none; }
+      .nav-inner {
+        flex-wrap: wrap;
+        row-gap: 8px;
+        padding: 10px 14px;
+      }
+      .brand {
+        font-size: clamp(0.84rem, 3.8vw, 0.98rem);
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
@@ -519,7 +538,7 @@
     <div class="nav-inner">
       <a href="index.html" class="brand">
         <span class="brand-mark"></span>
-        <span>Order Trung Việt · 1:1</span>
+        <span>Dịch Vụ Order Trung Việt</span>
       </a>
       <nav class="nav-links">
         <a href="index.html">Trang chủ</a>
@@ -527,7 +546,7 @@
         <a href="catalog.html" class="active">Website hãng nội địa</a>
         <a href="album.html">Album hàng thật</a>
       </nav>
-      <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <div class="nav-actions">
         <a href="index.html" class="btn btn-ghost nav-cta">← Trang chủ</a>
         <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange nav-cta">
           ⚡ Messenger
@@ -708,9 +727,15 @@
             <li><span class="guide-dot">4</span><span><strong>Lưu Search Code ở cuối mỗi bài:</strong> Cuối bài luôn có dòng <strong>Search Code</strong> (ví dụ <em>546835</em> hoặc <em>711298</em>). Hãy lưu mã này để tự tìm lại bài nhanh hơn hoặc gửi cho mình để tìm chính xác món bạn muốn.</span></li>
           </ul>
         </div>
-        <div class="guide-img-box">
-          <img src="assets/images/szwego-guide-detail.png" alt="Minh họa Ngày đăng, Giá Tệ và Product Code trong bài đăng Szwego" loading="lazy" />
-          <div class="guide-caption">3 vị trí cần chú ý khi bấm vào chi tiết một sản phẩm bất kỳ.</div>
+        <div class="guide-img-stack">
+          <div class="guide-img-box">
+            <img src="assets/images/szwego-guide-detail.png" alt="Minh họa Ngày đăng, Giá Tệ và Product Code trong bài đăng Szwego" loading="lazy" />
+            <div class="guide-caption">3 vị trí cần chú ý khi bấm vào chi tiết một sản phẩm bất kỳ.</div>
+          </div>
+          <div class="guide-img-box">
+            <img src="assets/images/szwego-guide-search-code.png" alt="Minh họa vị trí Search Code ở cuối bài đăng Szwego" loading="lazy" />
+            <div class="guide-caption">Search Code ở cuối bài — lưu lại để tìm nhanh hoặc gửi cho shop.</div>
+          </div>
         </div>
       </article>
 
@@ -730,8 +755,8 @@
         </div>
         <div class="guide-img-stack">
           <div class="guide-img-box">
-            <img src="assets/images/szwego-guide-size-code.png" alt="Chú thích tiếng Việt bảng size nhà máy và Search Code trên Szwego" loading="lazy" />
-            <div class="guide-caption">Bảng size tiếng Trung thực tế cuối bài + Search Code ở dưới cùng.</div>
+            <img src="assets/images/szwego-guide-size.png" alt="Chú thích tiếng Việt bảng size nhà máy trên Szwego" loading="lazy" />
+            <div class="guide-caption">Bảng size tiếng Trung thực tế của nhà máy kèm chú thích tiếng Việt.</div>
           </div>
           <div class="guide-img-box">
             <img src="assets/images/flat-size-guide.png" alt="Hình minh họa cách đo Flat Size áo (Số 1, 4, 7)" loading="lazy" />

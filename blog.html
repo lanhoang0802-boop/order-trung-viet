@@ -260,9 +260,28 @@
       color: var(--text-muted);
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 780px) {
       .nav-links { display: none; }
       .article-card { padding: 24px 20px; }
+      .nav-inner {
+        flex-wrap: wrap;
+        row-gap: 8px;
+        padding: 10px 14px;
+      }
+      .brand {
+        font-size: clamp(0.84rem, 3.8vw, 0.98rem);
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
@@ -272,7 +291,7 @@
     <div class="nav-inner">
       <a href="index.html" class="brand">
         <span class="brand-mark"></span>
-        <span>Order Trung Việt · 1:1</span>
+        <span>Dịch Vụ Order Trung Việt</span>
       </a>
       <nav class="nav-links">
         <a href="index.html">Trang chủ</a>
@@ -280,7 +299,7 @@
         <a href="album.html">Album hàng thật</a>
         <a href="blog.html" class="active">Blog &amp; Cẩm nang</a>
       </nav>
-      <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <div class="nav-actions">
         <a href="index.html" class="btn btn-ghost nav-cta" style="border:1px solid var(--border-subtle); background:#fff; color:var(--text-main);">← Trang chủ</a>
         <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange nav-cta">
           ⚡ Messenger
