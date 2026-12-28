@@ -336,6 +336,11 @@
       gap: 32px;
       align-items: center;
       scroll-margin-top: 84px;
+      max-width: 100%;
+    }
+
+    .guide-card > * {
+      min-width: 0;
     }
 
     .guide-card.single {
@@ -449,7 +454,10 @@
 
     /* Clean Men's Shoe Size Table */
     .size-table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin-top: 18px;
       background: #ffffff;
       border: 1px solid var(--border-subtle);
@@ -459,15 +467,15 @@
     .size-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: clamp(0.72rem, 2.6vw, 0.86rem);
       text-align: center;
-      min-width: 560px;
     }
 
     .size-table th,
     .size-table td {
-      padding: 10px 12px;
+      padding: clamp(7px, 1.8vw, 10px) clamp(4px, 1.4vw, 12px);
       border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
     }
 
     .size-table th {
