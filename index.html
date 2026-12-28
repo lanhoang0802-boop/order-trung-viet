@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Trung Việt 1:1 Boutique · Taobao, 1688, Xianyu, Poizon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f5f5f7;
+      --bg-elevated: #ffffff;
+      --text-main: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --orange: #ff5500;
+      --orange-soft: rgba(255, 85, 0, 0.1);
+      --matte-black: #121214;
+      --matte-gray: #1c1c1f;
+    }
+
+    body.theme-matte {
+      --bg-page: #0d0d0f;
+      --bg-surface: #161618;
+      --bg-elevated: #1e1e22;
+      --text-main: #f5f5f7;
+      --text-muted: #a1a1a6;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --orange-soft: rgba(255, 85, 0, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.8s cubic-bezier(0.16, 1, 0.3, 1), color 0.6s ease;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Scroll-Reactive Horse & Speed-Line Background */
+    .bg-horse-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .horse-layer {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      height: calc(100vh - 64px);
+      object-fit: cover;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.65s cubic-bezier(0.25, 0.1, 0.25, 1);
+      -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 52%, #000 45%, transparent 98%);
+      mask-image: radial-gradient(ellipse 78% 78% at 50% 52%, #000 45%, transparent 98%);
+    }
+
+    .horse-light {
+      opacity: 0.56;
+      mix-blend-mode: multiply;
+      object-position: left 20%;
+      transform: scaleX(-1);
+    }
+
+    .horse-dark {
+      opacity: 0;
+      object-position: right 20%;
+    }
+
+    body.theme-matte .horse-light {
+      opacity: 0;
+    }
+
+    body.theme-matte .horse-dark {
+      opacity: 0.62;
+    }
+
+    /* Soft readability veil */
+    .bg-horse-veil {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 65%, rgba(255, 255, 255, 0.04) 100%);
+      transition: background 0.65s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    body.theme-matte .bg-horse-veil {
+      background: radial-gradient(circle at 50% 45%, rgba(13, 13, 15, 0.46) 0%, rgba(13, 13, 15, 0.18) 65%, rgba(13, 13, 15, 0.05) 100%);
+    }
+
+    /* Apple-style Frosted Sticky Header */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.6s ease, border-color 0.6s ease;
+    }
+
+    body.theme-matte .navbar {
+      background: rgba(13, 13, 15, 0.78);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.55);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(255, 85, 0, 0.28);
+    }
+
+    .btn-orange:hover {
+      background: #e64d00;
+    }
+
+    .btn-dark {
+      background: var(--matte-black);
+      color: #ffffff;
+    }
+
+    body.theme-matte .btn-dark {
+      background: #ffffff;
+      color: #0d0d0f;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-zalo {
+      background: #0068ff;
+      color: #ffffff;
+    }
+
+    .btn-fb {
+      background: #1877f2;
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Apple Editorial Hero */
+    .hero {
+      padding: 86px 0 64px;
+      text-align: center;
+      text-shadow:
+        0 0 22px rgba(255, 255, 255, 0.98),
+        0 0 10px rgba(255, 255, 255, 0.96),
+        0 1px 2px rgba(255, 255, 255, 1);
+    }
+
+    body.theme-matte .hero,
+    body.theme-matte .section-head {
+      text-shadow:
+        0 0 24px rgba(13, 13, 15, 0.98),
+        0 0 10px rgba(13, 13, 15, 0.96),
+        0 2px 4px rgba(0, 0, 0, 1);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 85, 0, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-shadow: none;
+    }
+
+    body.theme-matte .eyebrow {
+      background: rgba(18, 18, 22, 0.82);
+      border-color: rgba(255, 85, 0, 0.35);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.8vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      max-width: 880px;
+      margin: 0 auto 20px;
+      -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.35);
+    }
+
+    body.theme-matte .hero h1 {
+      -webkit-text-stroke: 0.4px rgba(13, 13, 15, 0.4);
+    }
+
+    .hero p {
+      font-size: clamp(1.04rem, 1.8vw, 1.22rem);
+      color: var(--text-main);
+      opacity: 0.88;
+      max-width: 680px;
+      margin: 0 auto 34px;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .platform-strip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .platform-tag {
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Section Headings */
+    .section-head {
+      text-align: center;
+      margin: 72px 0 42px;
+      text-shadow:
+        0 0 22px rgba(255, 255, 255, 0.98),
+        0 0 10px rgba(255, 255, 255, 0.96),
+        0 1px 2px rgba(255, 255, 255, 1);
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.9rem, 3.8vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.14;
+      margin-bottom: 14px;
+    }
+
+    .section-head p {
+      color: var(--text-main);
+      opacity: 0.86;
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    /* Apple-style Frosted Glass Surface Cards (Balanced Translucency + Crisp Readability) */
+    .story-card {
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: saturate(150%) blur(8px);
+      -webkit-backdrop-filter: saturate(150%) blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.06);
+      border-radius: 32px;
+      padding: 48px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 44px;
+      align-items: center;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.92);
+      transition: background-color 0.6s ease, border-color 0.6s ease, box-shadow 0.4s ease;
+    }
+
+    body.theme-matte .story-card {
+      background: rgba(14, 14, 18, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+    }
+
+    .story-card.reverse {
+      grid-template-columns: 1.08fr 1fr;
+    }
+
+    .story-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      margin-bottom: 10px;
+    }
+
+    .story-text h3 {
+      font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+
+    /* Highlighted Brand Promise Callout */
+    .trust-callout {
+      background: var(--matte-black);
+      color: #ffffff;
+      border-left: 4px solid var(--orange);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin: 18px 0 24px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    }
+
+    .trust-callout strong {
+      color: var(--orange);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.98rem;
+    }
+
+    body.theme-matte .trust-callout {
+      background: #1c1c21;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 4px solid var(--orange);
+    }
+
+    .story-text p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-size: 0.98rem;
+    }
+
+    .step-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    /* Visual Stage with Floating Infographic */
+    .visual-stage {
+      position: relative;
+      min-height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .photo-frame {
+      width: 80%;
+      height: 290px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #e5e5ea;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #636366;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .photo-frame img,
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    body.theme-matte .photo-frame {
+      background: linear-gradient(145deg, #242428, #18181b);
+      border-color: #3a3a40;
+      color: #a1a1a6;
+    }
+
+    .info-overlay {
+      position: absolute;
+      left: 0;
+      width: 66%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.12);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.6s ease;
+    }
+
+    body.theme-matte .info-overlay {
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .story-card.visible .info-overlay {
+      transform: translateY(-4px);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .info-row.accent {
+      background: var(--orange-soft);
+      color: var(--orange);
+      border: 1px solid rgba(255, 85, 0, 0.28);
+    }
+
+    .status-dot {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Real Haul Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 80px;
+    }
+
+    .gallery-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 16px;
+      transition: transform 0.35s ease, background-color 0.6s ease;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .gallery-thumb {
+      height: 220px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e5e5ea;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    body.theme-matte .gallery-thumb {
+      background: linear-gradient(145deg, #242428, #18181b);
+      border-color: #3a3a40;
+      color: #a1a1a6;
+    }
+
+    /* Section 2: Matte Black Coaching & AI */
+    .coaching-section {
+      padding: 80px 0 90px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-top: 28px;
+    }
+
+    .compare-card {
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: saturate(150%) blur(8px);
+      -webkit-backdrop-filter: saturate(150%) blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 28px;
+      padding: 36px;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+    }
+
+    body.theme-matte .compare-card {
+      background: rgba(14, 14, 18, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+    }
+
+    .compare-card.pro {
+      border: 1.5px solid var(--orange);
+      box-shadow: 0 24px 60px rgba(255, 85, 0, 0.14);
+    }
+
+    .compare-card h4 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    /* Contact CTA */
+    .cta-box {
+      background: rgba(14, 14, 18, 0.44);
+      backdrop-filter: saturate(150%) blur(8px);
+      -webkit-backdrop-filter: saturate(150%) blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 32px;
+      padding: 56px 32px;
+      text-align: center;
+      margin: 20px 0 80px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .cta-box p {
+      color: #a1a1a6;
+      max-width: 560px;
+      margin: 0 auto 28px;
+    }
+
+    /* Continuous Scroll-Driven Motion (Always Readable, Zero Abrupt Pop-in) */
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .visual-stage,
+    .info-overlay {
+      will-change: transform;
+    }
+
+    /* Interactive Hover & Touch Readability */
+    .story-card,
+    .compare-card,
+    .trust-callout,
+    .info-row,
+    .step-list li {
+      transition: transform 0.28s ease, background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .story-card:hover,
+    .compare-card:hover {
+      border-color: rgba(255, 85, 0, 0.35);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.08);
+    }
+
+    body.theme-matte .story-card:hover,
+    body.theme-matte .compare-card:hover {
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-list li {
+      padding: 8px 10px;
+      margin: -4px -10px;
+      border-radius: 12px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .step-list li:hover,
+    .step-list li:active {
+      background: var(--orange-soft);
+      transform: translateX(4px);
+    }
+
+    .info-row:hover,
+    .info-row:active {
+      transform: scale(1.02);
+      border: 1px solid rgba(255, 85, 0, 0.35);
+    }
+
+    .trust-callout:hover,
+    .trust-callout:active {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(255, 85, 0, 0.18);
+    }
+
+    /* Attention Pulse + Wiggle for Contact Buttons */
+    @keyframes contactAttention {
+      0%, 72%, 100% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      }
+      78% {
+        transform: scale(1.05) rotate(-2deg);
+        box-shadow: 0 12px 28px rgba(255, 85, 0, 0.32);
+      }
+      84% {
+        transform: scale(1.05) rotate(2deg);
+      }
+      90% {
+        transform: scale(1.03) rotate(-1deg);
+      }
+    }
+
+    .btn-zalo,
+    .btn-fb,
+    .btn-attention {
+      animation: contactAttention 4.5s ease-in-out infinite;
+    }
+
+    .btn-fb {
+      animation-delay: 0.35s;
+    }
+
+    /* Vertical Floating Dock (Bottom Right) */
+    .floating-contact {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 20px;
+      background: rgba(18, 18, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .floating-contact .btn {
+      padding: 10px 15px;
+      font-size: 0.82rem;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-top {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-top:hover,
+    .btn-top:active {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+
+    @media (max-width: 860px) {
+      .story-card,
+      .story-card.reverse,
+      .compare-grid,
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .story-card {
+        padding: 24px 20px;
+        border-radius: 24px;
+      }
+      .story-card.reverse .story-text {
+        order: -1;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 56px 0 40px;
+      }
+      .section-head {
+        margin: 48px 0 28px;
+      }
+      .visual-stage {
+        min-height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+      }
+      .photo-frame {
+        width: 100%;
+        height: 200px;
+      }
+      .info-overlay {
+        position: static;
+        width: 100%;
+        margin-top: -24px;
+      }
+      .floating-contact {
+        left: 12px;
+        right: 12px;
+        bottom: 10px;
+        flex-direction: row;
+        justify-content: center;
+        padding: 6px;
+        gap: 6px;
+        border-radius: 999px;
+      }
+      .floating-contact .btn {
+        flex: 1;
+        padding: 9px 10px;
+        font-size: 0.76rem;
+      }
+      .cta-box {
+        margin-bottom: 108px;
+        padding: 40px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Clean 60fps Apple-Style Light <-> Matte Black Horse Background -->
+  <div class="bg-horse-stage" aria-hidden="true">
+    <img src="assets/images/bg-horse-light.png" alt="" class="horse-layer horse-light" id="horseLight" />
+    <img src="assets/images/bg-horse-dark.png" alt="" class="horse-layer horse-dark" id="horseDark" />
+    <div class="bg-horse-veil"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span>Order Trung Việt · 1:1</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#order-process">Chi phí &amp; Quy trình</a>
+        <a href="album.html">Album hàng thật</a>
+        <a href="#coaching-ai">Học Tự Order &amp; Web AI</a>
+      </nav>
+      <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-orange btn-attention" style="padding: 9px 18px; font-size: 0.84rem;">
+        Zalo: 0773 612 793
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero reveal visible">
+      <div class="eyebrow">Từ 30/04/2023 · Dịch vụ Order 1:1 Chăm Sóc Tận Tình</div>
+      <h1>Đặt hàng tận gốc.<br/>Tận tâm từng đơn.<br/>Đồng hành 1:1.</h1>
+      <p>
+        Nhận order mọi mặt hàng &amp; mọi nền tảng Trung Quốc về TP.HCM trong 10–15 ngày (tiêu biểu: Taobao, 1688, Xianyu, Poizon... cùng thế mạnh giày dép, thời trang chính hãng).
+        Làm việc trực tiếp 1:1, tận tâm từng món hàng — hoặc học 1-1 để tự order &amp; làm web với AI.
+      </p>
+      <div class="hero-actions">
+        <a href="#order-process" class="btn btn-orange">Xem Giá &amp; Quy Trình</a>
+        <a href="#coaching-ai" class="btn btn-dark">Học Tự Order &amp; AI Web ↓</a>
+      </div>
+      <div class="platform-strip">
+        <span class="platform-tag">Taobao</span>
+        <span class="platform-tag">1688</span>
+        <span class="platform-tag">Xianyu</span>
+        <span class="platform-tag">Poizon</span>
+        <span class="platform-tag">+ Mọi sàn TQ khác</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ORDER CONCIERGE 1:1 -->
+    <section id="order-process">
+      <div class="section-head reveal">
+        <div class="eyebrow">01 · DỊCH VỤ ORDER TRUNG VIỆT 1:1</div>
+        <h2>Quy mô nhỏ là lợi thế.<br/>Mỗi đơn hàng đều được chăm chút riêng.</h2>
+        <p>Không dùng hệ thống trả lời tự động rập khuôn. Mọi khâu từ tư vấn chọn mẫu, báo giá đến cập nhật lộ trình đều làm việc trực tiếp 1:1 giữa mình và bạn.</p>
+      </div>
+
+      <!-- Card 1: Pricing & 10-15 Days Delivery -->
+      <article class="story-card reveal">
+        <div class="story-text">
+          <div class="story-kicker">Bảng giá trọn gói &amp; Thời gian</div>
+          <h3>5.000đ / Tệ + 100k ship<br/>Về TP.HCM trong 10–15 ngày</h3>
+          <p>
+            Mức giá đã bao gồm trọn vẹn bảo hiểm hàng hóa, công tư vấn 1:1, phí cân tiêu chuẩn và giao tận tay tại TP.HCM — không phát sinh ẩn.
+          </p>
+          <ul class="step-list">
+            <li><span class="step-num">1</span><span><strong>Công thức rõ ràng:</strong> Giá web (¥) × <strong>5.000 VNĐ</strong> + <strong>100.000 VNĐ</strong> ship về tận nhà.</span></li>
+            <li><span class="step-num">2</span><span><strong>Hàng nặng / cồng kềnh:</strong> Tính linh hoạt tùy tình huống — inbox riêng để nhận báo giá chuẩn.</span></li>
+            <li><span class="step-num">3</span><span><strong>Thời gian hàng về:</strong> Khoảng <strong>10 – 15 ngày</strong> về tới TP.HCM.</span></li>
+            <li><span class="step-num">4</span><span><strong>Đặt cọc &amp; Chốt đơn:</strong> Gửi link qua Zalo / Messenger → Chốt đơn &amp; cọc trực tiếp để mình tiến hành mua ngay.</span></li>
+          </ul>
+          <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-orange">Gửi link nhận báo giá →</a>
+        </div>
+
+        <div class="visual-stage">
+          <div class="photo-frame">
+            <img src="assets/images/studio-sneaker-unboxing.jpg" alt="Giày và hộp hàng cao cấp đóng gói chỉn chu" loading="lazy" />
+          </div>
+          <div class="info-overlay">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.84rem;">Dịch vụ trọn gói 1:1</strong>
+              <span class="status-dot">Trọn gói</span>
+            </div>
+            <div class="info-row">
+              <span>Tỷ giá trọn gói</span>
+              <span>5.000 đ / Tệ</span>
+            </div>
+            <div class="info-row">
+              <span>Ship về tận nhà</span>
+              <span>+ 100.000 đ</span>
+            </div>
+            <div class="info-row accent">
+              <span>Về TP.HCM</span>
+              <span>10 – 15 ngày</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: 1-on-1 Personal Concierge Support -->
+      <article class="story-card reverse reveal">
+        <div class="visual-stage">
+          <div class="photo-frame">
+            <img src="assets/images/parcel-unboxed.jpg" alt="Đóng gói chống sốc 2 lớp và kiểm hàng kỹ lưỡng" loading="lazy" />
+          </div>
+          <div class="info-overlay">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.84rem;">Hỗ trợ 1:1 Trực Tiếp</strong>
+              <span class="status-dot">1:1</span>
+            </div>
+            <div class="info-row">
+              <span>Tư vấn &amp; chọn shop</span>
+              <span>Trực tiếp 1:1</span>
+            </div>
+            <div class="info-row">
+              <span>Cập nhật lộ trình</span>
+              <span>Check &amp; báo ngay</span>
+            </div>
+            <div class="info-row accent">
+              <span>Bảo hiểm &amp; kiểm hàng</span>
+              <span>Đã bao gồm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-text">
+          <div class="story-kicker">Dịch vụ chăm sóc 1:1</div>
+          <h3>Làm việc trực tiếp người với người — Cần là có mặt ngay</h3>
+          <p>
+            Thay vì quy trình tự động lạnh lẽo ở các công ty lớn, mình chọn phục vụ quy mô gọn để chăm chút kỹ lưỡng cho từng đơn hàng của bạn.
+          </p>
+          <ul class="step-list">
+            <li><span class="step-num">✓</span><span><strong>Theo sát tận tình:</strong> Bất cứ khi nào bạn hỏi tiến độ, mình trực tiếp kiểm tra và phản hồi lộ trình cụ thể.</span></li>
+            <li><span class="step-num">✓</span><span><strong>Đa dạng mặt hàng &amp; sàn:</strong> Thế mạnh là giày dép, quần áo thời trang trên Taobao, 1688, Xianyu, Poizon — nhưng vẫn nhận order mọi mặt hàng &amp; website Trung Quốc khác theo yêu cầu.</span></li>
+          </ul>
+          <div class="trust-callout">
+            <strong>Xứng đáng với sự an tâm</strong>
+            Mức phí cao hơn mặt bằng chung nhưng đi kèm sự cẩn trọng, bảo hiểm trọn gói và trách nhiệm đến cùng.
+          </div>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Nhắn Messenger ngay →</a>
+        </div>
+      </article>
+      <!-- Card 3: Real Haul Album Banner (Unified inside Section 1) -->
+      <article id="real-haul" class="story-card reveal" style="grid-template-columns: 1.35fr auto; padding: 36px 48px; margin-bottom: 40px;">
+        <div class="story-text">
+          <div class="story-kicker">Hàng về thực tế</div>
+          <h3 style="margin-bottom: 8px;">Ảnh thật từ các đơn đã giao về TP.HCM</h3>
+          <p style="margin-bottom: 0;">Xem hàng trăm hình ảnh khui hộp, đóng gói chống sốc và các đơn hàng thực tế đã về tay khách.</p>
+        </div>
+        <div>
+          <a href="album.html" class="btn btn-dark" style="white-space: nowrap;">Xem trọn bộ Album Hàng Về →</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 2: MATTE BLACK HƯỚNG DẪN 1-1 & WEBSITE AI -->
+    <section id="coaching-ai" class="coaching-section">
+      <div class="section-head reveal">
+        <div class="eyebrow">02 · HƯỚNG DẪN 1-1 &amp; TẠO WEBSITE AI</div>
+        <h2>Muốn tự Order tận gốc &amp; Dùng AI tạo Website riêng?</h2>
+        <p>
+          Dành cho chủ shop online mới bắt đầu: hướng dẫn có phí cách tự cài đặt, tự đặt hàng không qua trung gian và dùng AI tạo trang bán hàng đẹp mắt.
+        </p>
+      </div>
+
+      <article class="story-card reveal">
+        <div class="story-text">
+          <div class="story-kicker">Hướng dẫn thực tế 1-1</div>
+          <h3>Tự chủ nguồn hàng + Làm Website bằng AI</h3>
+          <p>
+            Hướng dẫn trực tiếp người với người, cầm tay chỉ việc từ lúc tạo tài khoản đến khi tự đặt được hàng và hoàn thiện xong website cho shop của bạn.
+          </p>
+          <ul class="step-list">
+            <li><span class="step-num">1</span><span>Cài đặt tài khoản Taobao, 1688, Xianyu, Poizon và cách thanh toán.</span></li>
+            <li><span class="step-num">2</span><span>Kinh nghiệm tìm nguồn hàng, xem độ uy tín của shop và tự đặt hàng không qua trung gian.</span></li>
+            <li><span class="step-num">3</span><span>Hướng dẫn dùng AI tạo website bán hàng đẹp, gọn, dễ dùng mà không cần biết lập trình.</span></li>
+            <li><span class="step-num">4</span><span><strong>Học phí &amp; Lịch học:</strong> Học Online 1-1 hoặc gặp trực tiếp tại TP.HCM — nhắn Zalo / Messenger để hẹn lịch.</span></li>
+          </ul>
+          <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-orange btn-attention">Nhắn tin hỏi lịch học →</a>
+        </div>
+
+        <div class="visual-stage">
+          <div class="photo-frame">
+            <img src="assets/images/ai-workspace-dark.jpg" alt="Không gian làm việc thiết kế Website bán hàng bằng AI" loading="lazy" />
+          </div>
+          <div class="info-overlay">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.84rem;">Lộ trình Chủ Shop Tự Chủ</strong>
+              <span class="status-dot">Học 1-1</span>
+            </div>
+            <div class="info-row">
+              <span>Buổi 1: Cài đặt &amp; Thanh toán</span>
+              <span>Thực hành</span>
+            </div>
+            <div class="info-row">
+              <span>Buổi 2: Tự Order tận gốc</span>
+              <span>Thực hành</span>
+            </div>
+            <div class="info-row accent">
+              <span>Buổi 3: Dùng AI tạo Website</span>
+              <span>Hoàn thiện</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="compare-grid reveal">
+        <div class="compare-card">
+          <h4>Phụ thuộc trung gian</h4>
+          <ul class="step-list" style="margin-bottom:0;">
+            <li><span class="step-num">•</span><span>Tốn phí dịch vụ lặp lại trên từng đơn nhập hàng.</span></li>
+            <li><span class="step-num">•</span><span>Không chủ động được thời gian săn giảm giá giờ vàng.</span></li>
+            <li><span class="step-num">•</span><span>Chưa có website riêng để tạo uy tín cho shop.</span></li>
+          </ul>
+        </div>
+        <div class="compare-card pro">
+          <h4>Sau khóa Hướng dẫn &amp; Web AI</h4>
+          <ul class="step-list" style="margin-bottom:0;">
+            <li><span class="step-num">✓</span><span>Tự đặt hàng giá gốc 100%, chủ động mọi lúc mọi nơi.</span></li>
+            <li><span class="step-num">✓</span><span>Tiết kiệm chi phí trung gian lâu dài khi mới mở shop.</span></li>
+            <li><span class="step-num">✓</span><span>Có sẵn website do chính bạn dùng AI tạo và tự chỉnh sửa.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact CTA -->
+    <section id="contact" class="cta-box reveal">
+      <div class="eyebrow">LIÊN HỆ TRỰC TIẾP 1:1</div>
+      <h2>Gửi link đặt hàng hoặc hẹn lịch tư vấn</h2>
+      <p>Nhắn trực tiếp qua Zalo, Messenger hoặc gọi điện để mình hỗ trợ báo giá, kiểm tra hàng và tư vấn học 1-1 nhé.</p>
+      <div class="hero-actions" style="margin-bottom:0;">
+        <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-zalo">💬 Zalo: 0773 612 793</a>
+        <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-fb">⚡ Nhắn Messenger</a>
+        <a href="https://www.facebook.com/leon.pham.775208/" target="_blank" rel="noopener" class="btn btn-ghost" style="color:#fff; border-color:rgba(255,255,255,0.28);">📘 Facebook</a>
+        <a href="tel:0773612793" class="btn btn-orange">📞 Gọi: 0773 612 793</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="floating-contact">
+    <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-zalo">💬 Zalo</a>
+    <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-fb">⚡ Messenger</a>
+    <a href="#" class="btn btn-top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">↑ Lên đầu</a>
+  </div>
+
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    const coachingSection = document.getElementById('coaching-ai');
+    const horseLight = document.getElementById('horseLight');
+    const horseDark = document.getElementById('horseDark');
+    const clamp = (v, min = 0, max = 1) => Math.min(Math.max(v, min), max);
+
+    let scrollScheduled = false;
+
+    function updateOnScroll() {
+      scrollScheduled = false;
+      const scrollY = window.scrollY;
+      const docHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const p = clamp(scrollY / docHeight);
+
+      // Clean Apple-style Light <-> Matte Black toggle (GPU CSS transitions handle the fade at 60fps)
+      const coachRect = coachingSection.getBoundingClientRect();
+      if (coachRect.top <= window.innerHeight * 0.42) {
+        document.body.classList.add('theme-matte');
+      } else {
+        document.body.classList.remove('theme-matte');
+      }
+
+      // Compositor-only vertical parallax (zero layout/paint cost)
+      if (horseLight) {
+        const yLight = p * 7;
+        const scaleLight = 1.0 + p * 0.05;
+        horseLight.style.transform = `translate3d(0, ${yLight}%, 0) scaleX(-1) scale(${scaleLight})`;
+      }
+
+      if (horseDark) {
+        const p2 = clamp((p - 0.4) / 0.6);
+        const yDark = p2 * 7;
+        const scaleDark = 1.0 + p2 * 0.05;
+        horseDark.style.transform = `translate3d(0, ${yDark}%, 0) scale(${scaleDark})`;
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!scrollScheduled) {
+        scrollScheduled = true;
+        requestAnimationFrame(updateOnScroll);
+      }
+    }, { passive: true });
+
+    updateOnScroll();
+  </script>
+</body>
+</html>
