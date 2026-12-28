@@ -772,6 +772,8 @@
       color: #fff;
       font-size: 0.7rem;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Real Haul Gallery */
@@ -812,6 +814,257 @@
     /* Section 2: Matte Black Coaching & AI */
     .coaching-section {
       padding-bottom: 90px;
+    }
+
+    /* Visual 4-Step Pipeline Infographic */
+    .course-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .flow-node {
+      position: relative;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 22px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    body.theme-matte .flow-node {
+      background: rgba(22, 22, 28, 0.84);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .flow-node:hover {
+      transform: translateY(-3px);
+      border-color: rgba(232, 76, 0, 0.55);
+    }
+
+    .flow-node.outcome {
+      border-color: var(--orange);
+      background: linear-gradient(145deg, rgba(232, 76, 0, 0.14), rgba(22, 22, 28, 0.88));
+    }
+
+    .flow-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flow-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .flow-node.outcome .flow-icon {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .flow-step-tag {
+      font-size: clamp(0.64rem, 2.4vw, 0.72rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+
+    .flow-node h4 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .flow-node p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* 3-Column Scientific Curriculum Grid */
+    .curriculum-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .module-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 26px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    body.theme-matte .module-card {
+      background: rgba(18, 18, 22, 0.84);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38);
+    }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232, 76, 0, 0.5);
+    }
+
+    .module-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .module-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: var(--orange);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .module-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .module-outcome {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--orange-soft);
+      border: 1px solid rgba(232, 76, 0, 0.28);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .module-outcome strong {
+      color: var(--orange);
+    }
+
+    /* Extra Option: Custom 1-1 / On-Demand Troubleshooting Card */
+    .custom-option-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border: 1.5px dashed var(--orange);
+      border-radius: 28px;
+      padding: 34px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    body.theme-matte .custom-option-card {
+      background: rgba(22, 22, 28, 0.88);
+      box-shadow: 0 22px 54px rgba(232, 76, 0, 0.14);
+    }
+
+    .custom-option-card h3 {
+      font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .pricing-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .custom-option-card .btn {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .custom-steps-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .custom-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+    }
+
+    .custom-step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-step-item > div strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .custom-step-item > div span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: block;
     }
 
     .compare-grid {
@@ -1018,9 +1271,25 @@
       .story-card.reverse,
       .haul-banner-card,
       .compare-grid,
-      .gallery-grid {
+      .gallery-grid,
+      .curriculum-grid,
+      .custom-option-card {
         grid-template-columns: 1fr;
-        gap: 24px;
+        gap: 20px;
+      }
+      .course-flow {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .flow-node {
+        padding: 15px 13px;
+        border-radius: 18px;
+      }
+      .custom-option-card {
+        padding: 24px 18px;
+      }
+      .module-card {
+        padding: 22px 18px;
       }
       .story-card {
         padding: 24px 20px;
@@ -1328,57 +1597,172 @@
       </article>
     </section>
 
-    <!-- SECTION 2: MATTE BLACK HƯỚNG DẪN 1-1 & WEBSITE AI -->
+    <!-- SECTION 2: MATTE BLACK ĐÀO TẠO 1-1 · TỰ ORDER & ỨNG DỤNG AI -->
     <section id="coaching-ai" class="coaching-section major-section">
       <div class="section-head reveal">
         <div class="section-divider-header">
           <div class="section-badge">
             <span class="section-badge-num">02</span>
-            <span>Hướng Dẫn 1-1 &amp; Tạo Website AI</span>
+            <span>Đào Tạo 1-1 · Tự Order &amp; Ứng Dụng AI</span>
           </div>
         </div>
-        <h2>Muốn tự Order tận gốc &amp; Dùng AI tạo Website riêng?</h2>
+        <h2>Làm chủ quy trình Order Trung – Việt<br/>&amp; Ứng dụng AI (Gemini) vào kinh doanh</h2>
         <p>
-          Dành cho chủ shop online mới bắt đầu: hướng dẫn có phí cách tự cài đặt, tự đặt hàng không qua trung gian và dùng AI tạo trang bán hàng đẹp mắt.
+          Lộ trình thực chiến cầm tay chỉ việc 1-1 (Online hoặc trực tiếp TP.HCM) — giúp chủ shop tự vận hành trọn gói từ tìm nguồn, thanh toán, vận chuyển cho đến dùng AI xây dựng &amp; quản lý Website, Fanpage.
         </p>
       </div>
 
-      <article class="story-card reveal">
-        <div class="story-text">
-          <div class="story-kicker">Hướng dẫn thực tế 1-1</div>
-          <h3>Tự chủ nguồn hàng + Làm Website bằng AI</h3>
-          <p>
-            Hướng dẫn trực tiếp người với người, cầm tay chỉ việc từ lúc tạo tài khoản đến khi tự đặt được hàng và hoàn thiện xong website cho shop của bạn.
-          </p>
-          <ul class="step-list">
-            <li><span class="step-num">1</span><span>Cài đặt tài khoản Taobao, 1688, Xianyu, Poizon và cách thanh toán.</span></li>
-            <li><span class="step-num">2</span><span>Kinh nghiệm tìm nguồn hàng, xem độ uy tín của shop và tự đặt hàng không qua trung gian.</span></li>
-            <li><span class="step-num">3</span><span>Hướng dẫn dùng AI tạo website bán hàng đẹp, gọn, dễ dùng mà không cần biết lập trình.</span></li>
-            <li><span class="step-num">4</span><span><strong>Học phí &amp; Lịch học:</strong> Học Online 1-1 hoặc gặp trực tiếp tại TP.HCM — nhắn Messenger để hẹn lịch nhanh nhất.</span></li>
-          </ul>
-          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention">Nhắn Messenger hỏi lịch học →</a>
+      <!-- Visual Infographic: 4-Stage End-to-End Flow -->
+      <div class="course-flow reveal" aria-label="Sơ đồ tổng quan lộ trình học">
+        <div class="flow-node">
+          <div class="flow-step-top">
+            <span class="flow-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </span>
+            <span class="flow-step-tag">Giai đoạn 01</span>
+          </div>
+          <h4>Vận chuyển &amp; Phần mềm</h4>
+          <p>Hiểu luồng vận chuyển Trung – Việt, cài đặt app và tự thanh toán qua phần mềm.</p>
         </div>
 
-        <div class="visual-stage">
-          <div class="photo-frame">
-            <img src="assets/images/ai-workspace-dark.jpg" alt="Không gian làm việc thiết kế Website bán hàng bằng AI" loading="lazy" />
+        <div class="flow-node">
+          <div class="flow-step-top">
+            <span class="flow-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <span class="flow-step-tag">Giai đoạn 02</span>
           </div>
-          <div class="info-overlay">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.84rem;">Lộ trình Chủ Shop Tự Chủ</strong>
-              <span class="status-dot">Học 1-1</span>
+          <h4>Sàn TMĐT &amp; Nguồn hàng</h4>
+          <p>Đọc sàn Trung Quốc, dùng công nghệ săn nguồn gốc của mọi sản phẩm.</p>
+        </div>
+
+        <div class="flow-node">
+          <div class="flow-step-top">
+            <span class="flow-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z"/></svg>
+            </span>
+            <span class="flow-step-tag">Giai đoạn 03</span>
+          </div>
+          <h4>AI Gemini &amp; Web / Fanpage</h4>
+          <p>Cài đặt &amp; dùng Gemini tạo Website bán hàng, quản lý Website &amp; Fanpage.</p>
+        </div>
+
+        <div class="flow-node outcome">
+          <div class="flow-step-top">
+            <span class="flow-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="flow-step-tag">Đầu ra</span>
+          </div>
+          <h4>Chủ shop tự chủ 100%</h4>
+          <p>Nhập hàng tận gốc không qua trung gian, có Website &amp; hệ thống AI đồng hành.</p>
+        </div>
+      </div>
+
+      <!-- 3 Detailed Structured Curriculum Modules -->
+      <div class="curriculum-grid reveal">
+        <article class="module-card">
+          <div>
+            <div class="module-head">
+              <span class="module-pill">Học phần 01</span>
+              <span class="flow-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </span>
             </div>
-            <div class="info-row">
-              <span>Buổi 1: Cài đặt &amp; Thanh toán</span>
-              <span>Thực hành</span>
+            <h3>Vận hành Vận chuyển &amp; Thanh toán Phần mềm</h3>
+            <ul class="step-list" style="margin-bottom:0;">
+              <li><span class="step-num">1</span><span><strong>Cách thức vận hành Trung – Việt:</strong> Hiểu rõ quy trình kho Trung Quốc, ký gửi, theo dõi mã vận đơn và vận chuyển về Việt Nam.</span></li>
+              <li><span class="step-num">2</span><span><strong>Cài đặt phần mềm chuẩn:</strong> Cài đặt trọn bộ ứng dụng đặt hàng, công cụ hỗ trợ dịch thuật và theo dõi đơn hàng.</span></li>
+              <li><span class="step-num">3</span><span><strong>Thanh toán qua phần mềm:</strong> Hướng dẫn thiết lập và thao tác thanh toán trực tiếp an toàn, chủ động.</span></li>
+            </ul>
+          </div>
+          <div class="module-outcome">
+            <strong>Kết quả:</strong> Nắm vững luồng hàng &amp; tự cài đặt, tự thanh toán thành thạo.
+          </div>
+        </article>
+
+        <article class="module-card">
+          <div>
+            <div class="module-head">
+              <span class="module-pill">Học phần 02</span>
+              <span class="flow-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </span>
             </div>
-            <div class="info-row">
-              <span>Buổi 2: Tự Order tận gốc</span>
-              <span>Thực hành</span>
+            <h3>Sàn TMĐT Trung Quốc &amp; Công nghệ Tìm Nguồn</h3>
+            <ul class="step-list" style="margin-bottom:0;">
+              <li><span class="step-num">1</span><span><strong>Đọc &amp; tìm hàng trên sàn TQ:</strong> Thành thạo giao diện Taobao, 1688, Xianyu, Poizon... cách lọc shop uy tín &amp; xem đánh giá thật.</span></li>
+              <li><span class="step-num">2</span><span><strong>Ứng dụng công nghệ tìm nguồn:</strong> Kết hợp công cụ tìm bằng ảnh, từ khóa chuyên sâu để săn hàng nhanh &amp; chuẩn.</span></li>
+              <li><span class="step-num">3</span><span><strong>Tìm nguồn của mọi sản phẩm:</strong> Tư duy truy ngược tận xưởng/gốc cho bất kỳ mặt hàng nào bạn muốn kinh doanh.</span></li>
+            </ul>
+          </div>
+          <div class="module-outcome">
+            <strong>Kết quả:</strong> Tự tìm đúng nguồn tận gốc cho mọi sản phẩm &amp; tự chốt đơn.
+          </div>
+        </article>
+
+        <article class="module-card">
+          <div>
+            <div class="module-head">
+              <span class="module-pill">Học phần 03</span>
+              <span class="flow-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </span>
             </div>
-            <div class="info-row accent">
-              <span>Buổi 3: Dùng AI tạo Website</span>
-              <span>Hoàn thiện</span>
+            <h3>Ứng dụng AI (Gemini), Tạo Website &amp; Quản lý Fanpage</h3>
+            <ul class="step-list" style="margin-bottom:0;">
+              <li><span class="step-num">1</span><span><strong>Cài đặt &amp; sử dụng Gemini:</strong> Thiết lập AI và ứng dụng trực tiếp vào quy trình làm việc hằng ngày của chủ shop.</span></li>
+              <li><span class="step-num">2</span><span><strong>Dùng AI tạo Website riêng:</strong> Tự tay xây dựng website bán hàng đẹp, gọn, chuẩn điện thoại mà không cần biết lập trình.</span></li>
+              <li><span class="step-num">3</span><span><strong>Xử lý &amp; quản lý Website, Fanpage:</strong> Ứng dụng AI để cập nhật web, lên nội dung, hình ảnh và vận hành Fanpage chuyên nghiệp.</span></li>
+            </ul>
+          </div>
+          <div class="module-outcome">
+            <strong>Kết quả:</strong> Sở hữu Website riêng &amp; làm chủ AI để quản lý Web, Fanpage.
+          </div>
+        </article>
+      </div>
+
+      <!-- Extra Option: On-Demand / Custom Troubleshooting 1-1 -->
+      <article class="custom-option-card reveal">
+        <div>
+          <div class="story-kicker">Extra Option · Linh hoạt theo nhu cầu thực tế</div>
+          <h3>Học theo yêu cầu riêng hoặc Gỡ rối 1 vấn đề cụ thể</h3>
+          <p style="color: var(--text-muted); margin-bottom: 16px; font-size: 0.96rem;">
+            Bạn <strong>không bắt buộc phải học trọn khóa</strong>. Nếu bạn đã biết một phần quy trình và chỉ muốn học lẻ từng hạng mục, hoặc đang vướng mắc ở một khâu cụ thể (kẹt thanh toán, bí nguồn hàng, muốn dựng/chỉnh Website, tối ưu Fanpage bằng AI...), mình sẽ hướng dẫn giải quyết trực tiếp 1-1 đúng trọng tâm.
+          </p>
+          <div class="pricing-note">
+            <span>💬</span>
+            <span><strong>Học phí linh hoạt:</strong> Chi phí tùy thuộc vào từng học phần hoặc nhu cầu cụ thể và sẽ được tư vấn báo giá riêng.</span>
+          </div>
+          <div>
+            <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention">⚡ Tư vấn lộ trình &amp; báo giá riêng →</a>
+          </div>
+        </div>
+
+        <div class="custom-steps-box" aria-label="Quy trình học theo yêu cầu 1-1">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 4px;">
+            <strong style="font-size:0.86rem;">Quy trình Gỡ rối &amp; Học 1-1 theo yêu cầu</strong>
+            <span class="status-dot">Linh hoạt</span>
+          </div>
+          <div class="custom-step-item">
+            <span class="custom-step-num">01</span>
+            <div>
+              <strong>Nêu rõ nhu cầu hoặc điểm đang kẹt</strong>
+              <span>Chọn học phần bạn cần hoặc mô tả tác vụ đang khúc mắc trong quy trình của shop.</span>
+            </div>
+          </div>
+          <div class="custom-step-item">
+            <span class="custom-step-num">02</span>
+            <div>
+              <strong>Tư vấn riêng &amp; Báo chi phí theo phần</strong>
+              <span>Thống nhất nội dung ngắn gọn, đúng trọng tâm và học phí tương ứng từng phần.</span>
+            </div>
+          </div>
+          <div class="custom-step-item">
+            <span class="custom-step-num">03</span>
+            <div>
+              <strong>Thực hành 1-1 (Online hoặc TP.HCM)</strong>
+              <span>Cầm tay xử lý trực tiếp ngay trên máy tính/điện thoại cho đến khi bạn tự làm được.</span>
             </div>
           </div>
         </div>
@@ -1386,19 +1770,19 @@
 
       <div class="compare-grid reveal">
         <div class="compare-card">
-          <h4>Phụ thuộc trung gian</h4>
+          <h4>Phụ thuộc trung gian &amp; làm thủ công</h4>
           <ul class="step-list" style="margin-bottom:0;">
-            <li><span class="step-num">•</span><span>Tốn phí dịch vụ lặp lại trên từng đơn nhập hàng.</span></li>
-            <li><span class="step-num">•</span><span>Không chủ động được thời gian săn giảm giá giờ vàng.</span></li>
-            <li><span class="step-num">•</span><span>Chưa có website riêng để tạo uy tín cho shop.</span></li>
+            <li><span class="step-num">•</span><span>Tốn phí dịch vụ lặp lại trên từng đơn nhập hàng và không nắm rõ luồng vận chuyển.</span></li>
+            <li><span class="step-num">•</span><span>Khó truy tìm nguồn tận gốc cho các sản phẩm mới, dễ bị lệ thuộc bên thứ ba.</span></li>
+            <li><span class="step-num">•</span><span>Chưa có Website riêng, mất nhiều thời gian xử lý nội dung &amp; quản lý Fanpage thủ công.</span></li>
           </ul>
         </div>
         <div class="compare-card pro">
-          <h4>Sau khóa Hướng dẫn &amp; Web AI</h4>
+          <h4>Sau khi học &amp; Ứng dụng AI 1-1</h4>
           <ul class="step-list" style="margin-bottom:0;">
-            <li><span class="step-num">✓</span><span>Tự đặt hàng giá gốc 100%, chủ động mọi lúc mọi nơi.</span></li>
-            <li><span class="step-num">✓</span><span>Tiết kiệm chi phí trung gian lâu dài khi mới mở shop.</span></li>
-            <li><span class="step-num">✓</span><span>Có sẵn website do chính bạn dùng AI tạo và tự chỉnh sửa.</span></li>
+            <li><span class="step-num">✓</span><span>Hiểu trọn quy trình vận chuyển Trung – Việt, tự cài đặt, tự săn nguồn &amp; tự thanh toán tận gốc.</span></li>
+            <li><span class="step-num">✓</span><span>Làm chủ Gemini để tạo Website bán hàng và tăng tốc quản lý Website, Fanpage mỗi ngày.</span></li>
+            <li><span class="step-num">✓</span><span>Linh hoạt chọn học từng phần hoặc gỡ rối đúng vấn đề thực tế với chi phí tối ưu nhất.</span></li>
           </ul>
         </div>
       </div>
