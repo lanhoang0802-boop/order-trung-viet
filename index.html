@@ -260,9 +260,17 @@
     }
 
     .btn-ghost {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.9);
       color: var(--text-main);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    body.theme-matte .btn-ghost {
+      background: rgba(34, 34, 40, 0.9);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.18);
     }
 
     .btn-zalo {
@@ -925,7 +933,16 @@
       }
       .cta-box {
         margin-bottom: 108px;
-        padding: 40px 20px;
+        padding: 36px 16px;
+      }
+      .cta-box .hero-actions {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 0;
+      }
+      .cta-box .hero-actions .btn {
+        padding: 10px 8px;
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -974,34 +991,24 @@
       </div>
       <div class="platform-strip">
         <span class="platform-tag">
-          <span class="platform-icon" style="background:#ff5500; color:#fff;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-          </span>
+          <img src="assets/images/logo-taobao.png" alt="Taobao" class="platform-icon" />
           Taobao
         </span>
         <span class="platform-tag">
-          <span class="platform-icon" style="background:#ff7a00; color:#fff;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          </span>
+          <img src="assets/images/logo-1688.png" alt="1688" class="platform-icon" />
           1688
         </span>
         <span class="platform-tag">
-          <span class="platform-icon" style="background:#f5a623; color:#fff;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
-          </span>
+          <img src="assets/images/logo-xianyu.png" alt="Xianyu" class="platform-icon" />
           Xianyu
         </span>
         <span class="platform-tag">
-          <span class="platform-icon" style="background:#00b8b0; color:#fff;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-          </span>
+          <img src="assets/images/logo-poizon.png" alt="Poizon" class="platform-icon" />
           Poizon
         </span>
         <span class="platform-tag">
-          <span class="platform-icon" style="background:#1d1d1f; color:#fff;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </span>
-          + Mọi sàn TQ khác
+          <span class="platform-icon" style="background:#1d1d1f; color:#fff; font-size:0.75rem; font-weight:800;">+</span>
+          Mọi sàn TQ khác
         </span>
       </div>
     </section>
@@ -1189,9 +1196,9 @@
       <h2>Gửi link đặt hàng hoặc hẹn lịch tư vấn</h2>
       <p>Ưu tiên nhắn trực tiếp qua <strong>Messenger</strong> để mình kiểm tra và phản hồi nhanh nhất (hoặc nhắn Zalo / Facebook khi cần).</p>
       <div class="hero-actions" style="margin-bottom:0;">
-        <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention">⚡ Nhắn Messenger (Ưu tiên)</a>
-        <a href="https://www.facebook.com/leon.pham.775208/" target="_blank" rel="noopener" class="btn btn-fb">📘 Facebook Cá Nhân</a>
-        <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-zalo">💬 Zalo: 0773 612 793</a>
+        <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention">Messenger</a>
+        <a href="https://www.facebook.com/leon.pham.775208/" target="_blank" rel="noopener" class="btn btn-fb">Fanpage</a>
+        <a href="https://zalo.me/0773612793" target="_blank" rel="noopener" class="btn btn-zalo">Zalo</a>
       </div>
     </section>
   </main>
