@@ -68,6 +68,8 @@
 
     html {
       scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -77,6 +79,7 @@
       transition: background-color 0.8s cubic-bezier(0.16, 1, 0.3, 1), color 0.6s ease;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      max-width: 100%;
       overflow-x: hidden;
     }
 
@@ -159,34 +162,38 @@
     .nav-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 13px 22px;
+      padding: 12px clamp(12px, 3.5vw, 22px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 10px;
+      flex-wrap: nowrap;
     }
 
     .brand {
       font-weight: 800;
-      font-size: 1rem;
+      font-size: clamp(0.82rem, 3.6vw, 1rem);
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--orange);
       box-shadow: 0 0 12px rgba(255, 85, 0, 0.55);
+      flex-shrink: 0;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: 22px;
       font-size: 0.86rem;
       font-weight: 500;
     }
@@ -194,11 +201,19 @@
     .nav-links a {
       color: var(--text-muted);
       text-decoration: none;
+      white-space: nowrap;
       transition: color 0.25s;
     }
 
     .nav-links a:hover {
       color: var(--text-main);
+    }
+
+    .nav-cta {
+      padding: clamp(7px, 1.8vw, 9px) clamp(12px, 3.2vw, 18px) !important;
+      font-size: clamp(0.74rem, 3vw, 0.84rem) !important;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -207,10 +222,12 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 26px;
+      padding: clamp(10px, 2.5vw, 13px) clamp(16px, 4.2vw, 24px);
       border-radius: 999px;
       font-weight: 600;
-      font-size: 0.94rem;
+      font-size: clamp(0.82rem, 3.3vw, 0.94rem);
+      white-space: nowrap;
+      max-width: 100%;
       text-decoration: none;
       cursor: pointer;
       border: none;
@@ -798,9 +815,16 @@
       border-color: var(--orange);
     }
 
+    .haul-banner-card {
+      grid-template-columns: 1.35fr auto;
+      padding: 36px 48px;
+      margin-bottom: 40px;
+    }
+
     @media (max-width: 860px) {
       .story-card,
       .story-card.reverse,
+      .haul-banner-card,
       .compare-grid,
       .gallery-grid {
         grid-template-columns: 1fr;
@@ -881,7 +905,7 @@
         <a href="catalog.html">Website hãng nội địa</a>
         <a href="album.html">Album hàng thật</a>
       </nav>
-      <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention" style="padding: 9px 18px; font-size: 0.84rem;">
+      <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention nav-cta">
         ⚡ Nhắn Messenger
       </a>
     </div>
@@ -1005,14 +1029,14 @@
         </div>
       </article>
       <!-- Card 3: Real Haul Album Banner (Unified inside Section 1) -->
-      <article id="real-haul" class="story-card reveal" style="grid-template-columns: 1.35fr auto; padding: 36px 48px; margin-bottom: 40px;">
+      <article id="real-haul" class="story-card haul-banner-card reveal">
         <div class="story-text">
           <div class="story-kicker">Hàng về thực tế</div>
           <h3 style="margin-bottom: 8px;">Ảnh thật từ các đơn đã giao về TP.HCM</h3>
           <p style="margin-bottom: 0;">Xem hàng trăm hình ảnh khui hộp, đóng gói chống sốc và các đơn hàng thực tế đã về tay khách.</p>
         </div>
         <div>
-          <a href="album.html" class="btn btn-dark" style="white-space: nowrap;">Xem trọn bộ Album Hàng Về →</a>
+          <a href="album.html" class="btn btn-dark">Xem trọn bộ Album Hàng Về →</a>
         </div>
       </article>
     </section>
