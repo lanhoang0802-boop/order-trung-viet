@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kho Mẫu Chọn Sẵn (Szwego) · Order Trung Việt 1:1</title>
+  <title>Website hãng nội địa · Tổng hợp các mẫu hàng nội địa có thể order</title>
+  <meta name="description" content="Tổng hợp các mẫu hàng nội địa có thể order (Áo quần, Giày dép, Túi nam nữ, Mắt kính) kèm hướng dẫn chi tiết cách tìm mẫu, tính giá, đo flat size áo và chọn size giày chuẩn CM." />
+  <link rel="canonical" href="https://lanhoang0802-boop.github.io/order-trung-viet/catalog.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,19 +14,20 @@
       --bg-page: #ffffff;
       --bg-surface: #f5f5f7;
       --text-main: #1d1d1f;
-      --text-muted: #6e6e73;
+      --text-muted: #525258;
       --border-subtle: rgba(0, 0, 0, 0.08);
       --orange: #ff5500;
       --orange-soft: rgba(255, 85, 0, 0.1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -34,7 +37,7 @@
       z-index: 50;
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.85);
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -128,7 +131,7 @@
 
     .header-box {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 34px;
     }
 
     .eyebrow {
@@ -148,51 +151,15 @@
       font-size: clamp(1.9rem, 4vw, 3rem);
       font-weight: 800;
       letter-spacing: -0.035em;
-      line-height: 1.12;
-      margin-bottom: 12px;
+      line-height: 1.15;
+      margin-bottom: 10px;
     }
 
     .header-box p {
       color: var(--text-muted);
       max-width: 640px;
-      margin: 0 auto;
-      font-size: 1rem;
-    }
-
-    /* 3-Step Quick Guide Strip */
-    .guide-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 34px;
-    }
-
-    .guide-step {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 18px 20px;
-    }
-
-    .guide-step span {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--orange);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-    }
-
-    .guide-step strong {
-      display: block;
-      font-size: 0.96rem;
-      margin-bottom: 4px;
-    }
-
-    .guide-step p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      margin: 0 auto 18px;
+      font-size: 1.02rem;
     }
 
     /* Category Filter Pills */
@@ -201,7 +168,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
 
     .filter-btn {
@@ -216,10 +183,7 @@
       transition: all 0.2s ease;
     }
 
-    .filter-btn:hover {
-      border-color: var(--orange);
-    }
-
+    .filter-btn:hover { border-color: var(--orange); }
     .filter-btn.active {
       background: #1d1d1f;
       color: #ffffff;
@@ -231,6 +195,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
+      margin-bottom: 64px;
     }
 
     .catalog-card {
@@ -251,20 +216,6 @@
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.07);
     }
 
-    .catalog-card.featured {
-      grid-column: span 3;
-      background: #121214;
-      color: #ffffff;
-      border-color: rgba(255, 85, 0, 0.45);
-      flex-direction: row;
-      align-items: center;
-      padding: 32px;
-    }
-
-    .catalog-card.featured p {
-      color: #a1a1a6;
-    }
-
     .cat-tag {
       display: inline-block;
       font-size: 0.72rem;
@@ -279,7 +230,7 @@
     }
 
     .catalog-card h2 {
-      font-size: 1.28rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-bottom: 6px;
@@ -296,19 +247,166 @@
       gap: 10px;
     }
 
+    /* Detailed Illustrated Guide Section */
+    .guide-section {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 56px;
+    }
+
+    .guide-toc {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px 0 36px;
+    }
+
+    .guide-toc a {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .guide-toc a:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .guide-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 36px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      scroll-margin-top: 84px;
+    }
+
+    .guide-card.single {
+      grid-template-columns: 1fr;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .copy-link-btn {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--orange);
+      background: #ffffff;
+      border: 1px solid rgba(255, 85, 0, 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .copy-link-btn:hover {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .guide-card h3 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      line-height: 1.28;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .guide-dot {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .guide-img-box {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .guide-img-box img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .guide-caption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .guide-cta {
+      text-align: center;
+      background: #121214;
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 40px 24px;
+      margin-top: 12px;
+    }
+
+    .guide-cta h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .guide-cta p {
+      color: #a1a1a6;
+      margin-bottom: 20px;
+    }
+
     @media (max-width: 900px) {
       .catalog-grid,
-      .guide-strip {
+      .guide-card {
         grid-template-columns: 1fr;
       }
-      .catalog-card.featured {
-        grid-column: span 1;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .nav-links {
-        display: none;
-      }
+      .guide-card { padding: 24px 20px; }
+      .nav-links { display: none; }
     }
   </style>
 </head>
@@ -322,7 +420,8 @@
       </a>
       <nav class="nav-links">
         <a href="index.html">Trang chủ</a>
-        <a href="catalog.html" class="active">Kho mẫu Szwego</a>
+        <a href="blog.html">Blog</a>
+        <a href="catalog.html" class="active">Website hãng nội địa</a>
         <a href="album.html">Album hàng thật</a>
       </nav>
       <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange" style="padding: 9px 18px; font-size: 0.82rem;">
@@ -333,33 +432,16 @@
 
   <main class="container">
     <div class="header-box">
-      <div class="eyebrow">KHO MẪU CÔNG KHAI · KHÔNG CẦN ĐĂNG NHẬP</div>
-      <h1>Lựa mẫu trực tiếp trên Szwego</h1>
+      <div class="eyebrow">WEBSITE HÃNG NỘI ĐỊA · KHÔNG CẦN ĐĂNG NHẬP</div>
+      <h1>Website hãng nội địa</h1>
       <p>
-        Tổng hợp đầy đủ các album mẫu công khai để bạn tự do xem hình ảnh chi tiết từng món mà không cần tạo tài khoản hay đăng nhập.
+        Tổng hợp các mẫu hàng nội địa có thể order. Chọn danh mục bên dưới để xem trực tiếp hoặc kéo xuống xem hướng dẫn chi tiết cách tìm mẫu, tính giá &amp; chọn size chuẩn.
       </p>
-    </div>
-
-    <div class="guide-strip">
-      <div class="guide-step">
-        <span>Bước 1</span>
-        <strong>Chọn danh mục &amp; mở album</strong>
-        <p>Bấm vào danh mục bên dưới để mở thẳng kho ảnh mẫu công khai trên Szwego.</p>
-      </div>
-      <div class="guide-step">
-        <span>Bước 2</span>
-        <strong>Chụp ảnh hoặc copy link mẫu</strong>
-        <p>Ưng mẫu nào bạn chỉ cần chụp lại màn hình hoặc copy đường link sản phẩm đó.</p>
-      </div>
-      <div class="guide-step">
-        <span>Bước 3</span>
-        <strong>Gửi qua Messenger để chốt đơn</strong>
-        <p>Mình trực tiếp báo giá trọn gói, check size &amp; đặt hàng gửi về tận nhà TP.HCM.</p>
-      </div>
+      <a href="#huong-dan" class="btn btn-ghost" style="font-size:0.84rem;">📖 Xem Hướng Dẫn Đặt Hàng &amp; Chọn Size ↓</a>
     </div>
 
     <div class="filter-bar">
-      <button class="filter-btn active" onclick="filterCatalog('all', this)">Tất cả (7)</button>
+      <button class="filter-btn active" onclick="filterCatalog('all', this)">Tất cả (6)</button>
       <button class="filter-btn" onclick="filterCatalog('clothes', this)">Áo quần</button>
       <button class="filter-btn" onclick="filterCatalog('shoes', this)">Giày dép</button>
       <button class="filter-btn" onclick="filterCatalog('bags', this)">Túi xách</button>
@@ -367,28 +449,11 @@
     </div>
 
     <div class="catalog-grid" id="catalogGrid">
-      <!-- Featured All-in-one Shop -->
-      <article class="catalog-card featured" data-cat="all">
-        <div>
-          <span class="cat-tag">Kho Tổng Hợp · Leon Pham</span>
-          <h2>Tổng hợp toàn bộ mẫu (Leon Pham Shop)</h2>
-          <p>Xem toàn bộ danh mục sản phẩm cập nhật mới nhất tại một nơi — mở trực tiếp không cần đăng nhập.</p>
-        </div>
-        <div class="card-actions">
-          <a href="https://www.szwego.com/static/index.html?link_type=pc_home&shop_id=A202102161523375310001449&shop_name=Leon+Pham#/shop_detail/_ZgImLKP32-8MDd97K1PrqrVZrwfFyuQQ" target="_blank" rel="noopener" class="btn btn-orange">
-            Mở Kho Tổng Hợp ↗
-          </a>
-          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.22);">
-            ⚡ Nhắn Messenger báo giá
-          </a>
-        </div>
-      </article>
-
       <article class="catalog-card" data-cat="clothes">
         <div>
           <span class="cat-tag">Áo quần</span>
           <h2>Áo quần 01</h2>
-          <p>Bộ sưu tập áo thun, sơ mi, áo khoác, quần thời trang cao cấp cập nhật liên tục.</p>
+          <p>Bộ sưu tập áo thun, sơ mi, áo khoác, quần thời trang nội địa cập nhật liên tục.</p>
         </div>
         <div class="card-actions">
           <a href="https://www.szwego.com/static/index.html?t=1674085651#/shop_detail/_dgxmLR38kZt8f_alN0lrKJiLiv7WDfUc1AEqgHQ" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
@@ -400,7 +465,7 @@
         <div>
           <span class="cat-tag">Áo quần</span>
           <h2>Áo quần 02</h2>
-          <p>Kho mẫu thời trang nam nữ đa dạng phong cách, đủ size và hình ảnh chi tiết.</p>
+          <p>Kho mẫu thời trang nam nữ đa dạng phong cách, có đầy đủ bảng số đo flat size.</p>
         </div>
         <div class="card-actions">
           <a href="https://www.szwego.com/static/index.html?t=1679388706#/shop_detail/_drxmL5haZkix31daMm1C8VtqIOvF_C9cO28m-qw" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
@@ -412,7 +477,7 @@
         <div>
           <span class="cat-tag">Giày dép</span>
           <h2>Giày dép</h2>
-          <p>Thế mạnh sneaker, giày thể thao, giày thời trang nhiều phân khúc — ảnh chụp thật từng góc.</p>
+          <p>Sneaker, giày thể thao, giày thời trang nhiều phân khúc — ảnh chụp thật từng góc.</p>
         </div>
         <div class="card-actions">
           <a href="https://www.szwego.com/static/index.html?t=1679388735#/shop_detail/_ZyDmLKhUI344DS69XuB63RL3esY_jkiM" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
@@ -456,13 +521,112 @@
         </div>
       </article>
     </div>
+
+    <!-- DETAILED ILLUSTRATED GUIDE WITH HOT LINKS -->
+    <section class="guide-section" id="huong-dan">
+      <div class="header-box" style="margin-bottom: 16px;">
+        <div class="eyebrow">HƯỚNG DẪN ĐẶT HÀNG &amp; CHỌN SIZE</div>
+        <h2 style="font-size: clamp(1.6rem, 3.4vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em;">Hướng dẫn tự xem mẫu trên Szwego từ A–Z</h2>
+        <p style="margin-bottom: 0;">Bấm vào từng mục bên dưới hoặc sao chép link mục đó để xem nhanh hướng dẫn.</p>
+      </div>
+
+      <div class="guide-toc">
+        <a href="#huong-dan-tim-mau">1. Cách tìm mẫu (≤ 30 ngày)</a>
+        <a href="#huong-dan-xem-gia">2. Đọc Giá, Ngày đăng &amp; Code</a>
+        <a href="#huong-dan-do-ao">3. Cách đo Flat Size Quần Áo</a>
+        <a href="#huong-dan-chon-giay">4. Chọn Size Giày chuẩn CM</a>
+      </div>
+
+      <!-- Guide 1: Search & 30-day rule -->
+      <article class="guide-card" id="huong-dan-tim-mau">
+        <div>
+          <div class="guide-head">
+            <span class="cat-tag" style="margin-bottom:0;">Mục 01 · Tìm mẫu &amp; Tìm kiếm</span>
+            <button class="copy-link-btn" onclick="copySectionLink('huong-dan-tim-mau', this)">📋 Copy link mục này</button>
+          </div>
+          <h3>Cách tìm sản phẩm mới &amp; Search nhanh trên Szwego</h3>
+          <ul class="guide-list">
+            <li><span class="guide-dot">1</span><span><strong>Bấm vào link danh mục</strong> phía trên để mở thẳng kho mẫu (không cần đăng nhập).</span></li>
+            <li><span class="guide-dot">2</span><span><strong>Ưu tiên mẫu đăng trong vòng 30 ngày:</strong> Lướt xem các bài mới nhất. Các sản phẩm đăng lâu hơn 30 ngày có thể đã hết hàng tại xưởng.</span></li>
+            <li><span class="guide-dot">3</span><span><strong>Mẹo dùng thanh Search:</strong> Bạn có thể dịch tên món đồ từ tiếng Việt sang <strong>tiếng Trung giản thể</strong> rồi dán vào ô tìm kiếm. Nếu tìm theo <strong>tên hãng/thương hiệu</strong>, chỉ cần gõ <strong>3 chữ cái đầu</strong>.</span></li>
+          </ul>
+        </div>
+        <div class="guide-img-box">
+          <img src="assets/images/szwego-guide-search.png" alt="Hướng dẫn dùng thanh Search và xem giá trên Szwego" loading="lazy" />
+          <div class="guide-caption">Ô tìm kiếm ở trên cùng &amp; giá Tệ hiển thị ngay đầu mỗi bài đăng.</div>
+        </div>
+      </article>
+
+      <!-- Guide 2: Price, Date & Product Code -->
+      <article class="guide-card" id="huong-dan-xem-gia">
+        <div>
+          <div class="guide-head">
+            <span class="cat-tag" style="margin-bottom:0;">Mục 02 · Xem giá &amp; Lưu mã</span>
+            <button class="copy-link-btn" onclick="copySectionLink('huong-dan-xem-gia', this)">📋 Copy link mục này</button>
+          </div>
+          <h3>Cách đọc Ngày đăng, Giá về tay &amp; Product Code</h3>
+          <ul class="guide-list">
+            <li><span class="guide-dot">1</span><span><strong>Ngày đăng (Khung đỏ 1):</strong> Nằm ngay dưới tên shop (ví dụ <em>10Hours ago</em>). Kiểm tra đảm bảo bài đăng không quá 30 ngày.</span></li>
+            <li><span class="guide-dot">2</span><span><strong>Giá về tay (Khung đỏ 2):</strong> Lấy con số trên cùng (ví dụ <strong>160</strong>) rồi nhân theo công thức: <strong>Giá × 5 + 100.000đ = Giá về tay</strong> (ví dụ: 160 × 5 + 100k = <strong>900.000đ</strong>).</span></li>
+            <li><span class="guide-dot">3</span><span><strong>Lưu lại Product Code (Khung đỏ 3):</strong> Trong phần mô tả có mã sản phẩm (ví dụ <em>XF8698-013</em>). Hãy nhớ lưu hoặc chụp lại để mình tìm chính xác mẫu bạn cần.</span></li>
+          </ul>
+        </div>
+        <div class="guide-img-box">
+          <img src="assets/images/szwego-guide-detail.png" alt="Minh họa Ngày đăng, Giá Tệ và Product Code trong bài đăng Szwego" loading="lazy" />
+          <div class="guide-caption">3 vị trí cần chú ý khi bấm vào chi tiết một sản phẩm bất kỳ.</div>
+        </div>
+      </article>
+
+      <!-- Guide 3: Clothing Flat Size -->
+      <article class="guide-card" id="huong-dan-do-ao">
+        <div>
+          <div class="guide-head">
+            <span class="cat-tag" style="margin-bottom:0;">Mục 03 · Chọn Size Quần Áo</span>
+            <button class="copy-link-btn" onclick="copySectionLink('huong-dan-do-ao', this)">📋 Copy link mục này</button>
+          </div>
+          <h3>Cách đo Flat Size quần áo chuẩn theo thông số nhà máy</h3>
+          <ul class="guide-list">
+            <li><span class="guide-dot">1</span><span>Tất cả sản phẩm quần áo trên Szwego đều kèm bảng thông số đo trải phẳng (<strong>Flat Size</strong>) từ nhà máy.</span></li>
+            <li><span class="guide-dot">2</span><span>Bạn hãy lấy một chiếc áo ở nhà mà bạn mặc vừa ý nhất, trải phẳng trên mặt bàn và đo 2 thông số chính như hình bên:</span></li>
+            <li><span class="guide-dot">•</span><span><strong>Chiều ngang áo (Số 4)</strong> &amp; <strong>Chiều dài áo / Vai (Số 1 &amp; Số 7)</strong> — đối chiếu trực tiếp với bảng size của mẫu để chọn size vừa vặn nhất.</span></li>
+          </ul>
+        </div>
+        <div class="guide-img-box">
+          <img src="assets/images/flat-size-guide.png" alt="Hình minh họa cách đo Flat Size áo (Số 1, 4, 7)" loading="lazy" />
+          <div class="guide-caption">Đo chiều ngang (4) và chiều dài / vai (1, 7) trên áo đang mặc vừa để so với bảng size.</div>
+        </div>
+      </article>
+
+      <!-- Guide 4: Shoe CM / Insole Length -->
+      <article class="guide-card single" id="huong-dan-chon-giay">
+        <div>
+          <div class="guide-head">
+            <span class="cat-tag" style="margin-bottom:0;">Mục 04 · Chọn Size Giày</span>
+            <button class="copy-link-btn" onclick="copySectionLink('huong-dan-chon-giay', this)">📋 Copy link mục này</button>
+          </div>
+          <h3>Cách chọn Size Giày chuẩn nhất theo tem CM (Insole Length)</h3>
+          <ul class="guide-list">
+            <li><span class="guide-dot">1</span><span><strong>Kiểm tra tem đôi giày bạn đang đi vừa:</strong> Xem ký hiệu <strong>CM</strong> hoặc <strong>CH</strong> trên tem lưỡi gà / hộp giày (ví dụ: <strong>CH 260</strong> tương ứng với <strong>26 cm</strong>).</span></li>
+            <li><span class="guide-dot">2</span><span><strong>Lấy theo thông số CM là chính xác nhất:</strong> Vì size EU / US giữa các hãng (Nike, Adidas, New Balance, Onitsuka...) có thể lệch nhau 0.5–1 size, nhưng chiều dài lót giày (<strong>Insole Length / CM</strong>) thì hoàn toàn đồng nhất.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <div class="guide-cta">
+        <h3>Vẫn còn phân vân về mẫu, giá hoặc chọn size?</h3>
+        <p>Đừng ngại gửi ảnh chụp màn hình hoặc số đo qua Messenger — mình kiểm tra và tư vấn trực tiếp 1-1 cho bạn nhé!</p>
+        <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger để mình hướng dẫn ngay</a>
+      </div>
+    </section>
   </main>
 
   <script>
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
-    window.scrollTo(0, 0);
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
 
     function filterCatalog(cat, btn) {
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -474,6 +638,15 @@
         } else {
           card.style.display = 'none';
         }
+      });
+    }
+
+    function copySectionLink(id, btn) {
+      const url = `${window.location.origin}${window.location.pathname}#${id}`;
+      navigator.clipboard?.writeText(url).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '✓ Đã copy link!';
+        setTimeout(() => { btn.textContent = old; }, 1800);
       });
     }
   </script>
