@@ -794,6 +794,13 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .floating-contact.hide-at-contact {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
     }
 
     .floating-contact .btn {
@@ -1138,9 +1145,33 @@
     window.scrollTo(0, 0);
 
     const coachingSection = document.getElementById('coaching-ai');
+    const contactSection = document.getElementById('contact');
+    const floatingDock = document.querySelector('.floating-contact');
     const horseLight = document.getElementById('horseLight');
     const horseDark = document.getElementById('horseDark');
     const clamp = (v, min = 0, max = 1) => Math.min(Math.max(v, min), max);
+
+    // Smart Device Detection (Mobile vs Desktop)
+    function detectDevice() {
+      const isMobile = window.matchMedia('(pointer: coarse)').matches
+        || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+        || window.innerWidth <= 860;
+      document.body.classList.toggle('is-mobile', isMobile);
+      document.body.classList.toggle('is-desktop', !isMobile);
+      return isMobile;
+    }
+    let isMobileDevice = detectDevice();
+    window.addEventListener('resize', () => { isMobileDevice = detectDevice(); }, { passive: true });
+
+    // Hide floating dock when user reaches #contact so buttons never duplicate
+    if (contactSection && floatingDock) {
+      const contactIO = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          floatingDock.classList.toggle('hide-at-contact', entry.isIntersecting);
+        });
+      }, { threshold: 0.18 });
+      contactIO.observe(contactSection);
+    }
 
     let scrollScheduled = false;
 
@@ -1158,7 +1189,14 @@
         document.body.classList.remove('theme-matte');
       }
 
-      // Compositor-only vertical parallax (zero layout/paint cost)
+      // Skip heavy parallax transforms on mobile for battery-friendly 60fps scrolling
+      if (isMobileDevice) {
+        if (horseLight) horseLight.style.transform = 'scaleX(-1)';
+        if (horseDark) horseDark.style.transform = 'none';
+        return;
+      }
+
+      // Compositor-only vertical parallax on desktop (zero layout/paint cost)
       if (horseLight) {
         const yLight = p * 7;
         const scaleLight = 1.0 + p * 0.05;
