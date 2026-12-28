@@ -213,21 +213,50 @@
     }
 
     .catalog-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
       border-radius: 24px;
       padding: 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 20px;
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
     .catalog-card:hover {
       transform: translateY(-4px);
-      border-color: rgba(255, 85, 0, 0.35);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.07);
+      border-color: rgba(255, 85, 0, 0.4);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-index {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .cat-tag {
@@ -256,9 +285,13 @@
     }
 
     .card-actions {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
       gap: 10px;
+    }
+
+    .card-actions .btn {
+      width: 100%;
     }
 
     /* Detailed Illustrated Guide Section */
@@ -513,7 +546,12 @@
     <div class="catalog-grid" id="catalogGrid">
       <article class="catalog-card" data-cat="clothes">
         <div>
-          <span class="cat-tag">Áo quần</span>
+          <div class="card-top">
+            <span class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+            </span>
+            <span class="card-index">01</span>
+          </div>
           <h2>Áo quần 01</h2>
           <p>Bộ sưu tập áo thun, sơ mi, áo khoác, quần thời trang nội địa cập nhật liên tục.</p>
         </div>
@@ -525,7 +563,12 @@
 
       <article class="catalog-card" data-cat="clothes">
         <div>
-          <span class="cat-tag">Áo quần</span>
+          <div class="card-top">
+            <span class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L8 6H4v14h16V6h-4l-4-4z"/><line x1="12" y1="6" x2="12" y2="20"/></svg>
+            </span>
+            <span class="card-index">02</span>
+          </div>
           <h2>Áo quần 02</h2>
           <p>Kho mẫu thời trang nam nữ đa dạng phong cách, có đầy đủ bảng số đo flat size.</p>
         </div>
@@ -537,7 +580,12 @@
 
       <article class="catalog-card" data-cat="shoes">
         <div>
-          <span class="cat-tag">Giày dép</span>
+          <div class="card-top">
+            <span class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2z"/><path d="M4 17l2-7 5 2 4-4 5 4v5"/></svg>
+            </span>
+            <span class="card-index">03</span>
+          </div>
           <h2>Giày dép</h2>
           <p>Sneaker, giày thể thao, giày thời trang nhiều phân khúc — ảnh chụp thật từng góc.</p>
         </div>
@@ -549,7 +597,12 @@
 
       <article class="catalog-card" data-cat="bags">
         <div>
-          <span class="cat-tag">Túi xách</span>
+          <div class="card-top">
+            <span class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            </span>
+            <span class="card-index">04</span>
+          </div>
           <h2>Túi nam</h2>
           <p>Túi đeo chéo, balo, clutch, cặp công sở nam — đủ mẫu cổ điển đến hiện đại.</p>
         </div>
@@ -561,7 +614,12 @@
 
       <article class="catalog-card" data-cat="bags">
         <div>
-          <span class="cat-tag">Túi xách</span>
+          <div class="card-top">
+            <span class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </span>
+            <span class="card-index">05</span>
+          </div>
           <h2>Túi nữ</h2>
           <p>Túi xách nữ, túi kẹp nách, túi mini và phụ kiện thời trang cập nhật theo mùa.</p>
         </div>
@@ -573,7 +631,12 @@
 
       <article class="catalog-card" data-cat="glasses">
         <div>
-          <span class="cat-tag">Mắt kính</span>
+          <div class="card-top">
+            <span class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="14" r="4"/><circle cx="18" cy="14" r="4"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+            </span>
+            <span class="card-index">06</span>
+          </div>
           <h2>Mắt kính</h2>
           <p>Kính mát, gọng kính cận thời trang — ảnh chi tiết gọng, hộp và phụ kiện đi kèm.</p>
         </div>
