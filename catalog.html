@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Mẫu Chọn Sẵn (Szwego) · Order Trung Việt 1:1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f5f5f7;
+      --text-main: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --orange: #ff5500;
+      --orange-soft: rgba(255, 85, 0, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255, 255, 255, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.55);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(255, 85, 0, 0.26);
+    }
+
+    .btn-dark {
+      background: #1d1d1f;
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 22px 96px;
+    }
+
+    .header-box {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .header-box p {
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 1rem;
+    }
+
+    /* 3-Step Quick Guide Strip */
+    .guide-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .guide-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 18px 20px;
+    }
+
+    .guide-step span {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .guide-step strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+
+    .guide-step p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Category Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .filter-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--orange);
+    }
+
+    .filter-btn.active {
+      background: #1d1d1f;
+      color: #ffffff;
+      border-color: #1d1d1f;
+    }
+
+    /* Catalog Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .catalog-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .catalog-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 85, 0, 0.35);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.07);
+    }
+
+    .catalog-card.featured {
+      grid-column: span 3;
+      background: #121214;
+      color: #ffffff;
+      border-color: rgba(255, 85, 0, 0.45);
+      flex-direction: row;
+      align-items: center;
+      padding: 32px;
+    }
+
+    .catalog-card.featured p {
+      color: #a1a1a6;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .catalog-card h2 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .catalog-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .catalog-grid,
+      .guide-strip {
+        grid-template-columns: 1fr;
+      }
+      .catalog-card.featured {
+        grid-column: span 1;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"></span>
+        <span>Order Trung Việt · 1:1</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Trang chủ</a>
+        <a href="catalog.html" class="active">Kho mẫu Szwego</a>
+        <a href="album.html">Album hàng thật</a>
+      </nav>
+      <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange" style="padding: 9px 18px; font-size: 0.82rem;">
+        ⚡ Nhắn Messenger
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="header-box">
+      <div class="eyebrow">KHO MẪU CÔNG KHAI · KHÔNG CẦN ĐĂNG NHẬP</div>
+      <h1>Lựa mẫu trực tiếp trên Szwego</h1>
+      <p>
+        Tổng hợp đầy đủ các album mẫu công khai để bạn tự do xem hình ảnh chi tiết từng món mà không cần tạo tài khoản hay đăng nhập.
+      </p>
+    </div>
+
+    <div class="guide-strip">
+      <div class="guide-step">
+        <span>Bước 1</span>
+        <strong>Chọn danh mục &amp; mở album</strong>
+        <p>Bấm vào danh mục bên dưới để mở thẳng kho ảnh mẫu công khai trên Szwego.</p>
+      </div>
+      <div class="guide-step">
+        <span>Bước 2</span>
+        <strong>Chụp ảnh hoặc copy link mẫu</strong>
+        <p>Ưng mẫu nào bạn chỉ cần chụp lại màn hình hoặc copy đường link sản phẩm đó.</p>
+      </div>
+      <div class="guide-step">
+        <span>Bước 3</span>
+        <strong>Gửi qua Messenger để chốt đơn</strong>
+        <p>Mình trực tiếp báo giá trọn gói, check size &amp; đặt hàng gửi về tận nhà TP.HCM.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterCatalog('all', this)">Tất cả (7)</button>
+      <button class="filter-btn" onclick="filterCatalog('clothes', this)">Áo quần</button>
+      <button class="filter-btn" onclick="filterCatalog('shoes', this)">Giày dép</button>
+      <button class="filter-btn" onclick="filterCatalog('bags', this)">Túi xách</button>
+      <button class="filter-btn" onclick="filterCatalog('glasses', this)">Mắt kính</button>
+    </div>
+
+    <div class="catalog-grid" id="catalogGrid">
+      <!-- Featured All-in-one Shop -->
+      <article class="catalog-card featured" data-cat="all">
+        <div>
+          <span class="cat-tag">Kho Tổng Hợp · Leon Pham</span>
+          <h2>Tổng hợp toàn bộ mẫu (Leon Pham Shop)</h2>
+          <p>Xem toàn bộ danh mục sản phẩm cập nhật mới nhất tại một nơi — mở trực tiếp không cần đăng nhập.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?link_type=pc_home&shop_id=A202102161523375310001449&shop_name=Leon+Pham#/shop_detail/_ZgImLKP32-8MDd97K1PrqrVZrwfFyuQQ" target="_blank" rel="noopener" class="btn btn-orange">
+            Mở Kho Tổng Hợp ↗
+          </a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.22);">
+            ⚡ Nhắn Messenger báo giá
+          </a>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-cat="clothes">
+        <div>
+          <span class="cat-tag">Áo quần</span>
+          <h2>Áo quần 01</h2>
+          <p>Bộ sưu tập áo thun, sơ mi, áo khoác, quần thời trang cao cấp cập nhật liên tục.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?t=1674085651#/shop_detail/_dgxmLR38kZt8f_alN0lrKJiLiv7WDfUc1AEqgHQ" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Hỏi giá</a>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-cat="clothes">
+        <div>
+          <span class="cat-tag">Áo quần</span>
+          <h2>Áo quần 02</h2>
+          <p>Kho mẫu thời trang nam nữ đa dạng phong cách, đủ size và hình ảnh chi tiết.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?t=1679388706#/shop_detail/_drxmL5haZkix31daMm1C8VtqIOvF_C9cO28m-qw" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Hỏi giá</a>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-cat="shoes">
+        <div>
+          <span class="cat-tag">Giày dép</span>
+          <h2>Giày dép</h2>
+          <p>Thế mạnh sneaker, giày thể thao, giày thời trang nhiều phân khúc — ảnh chụp thật từng góc.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?t=1679388735#/shop_detail/_ZyDmLKhUI344DS69XuB63RL3esY_jkiM" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Hỏi giá</a>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-cat="bags">
+        <div>
+          <span class="cat-tag">Túi xách</span>
+          <h2>Túi nam</h2>
+          <p>Túi đeo chéo, balo, clutch, cặp công sở nam — đủ mẫu cổ điển đến hiện đại.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?t=1672062499#/shop_detail/_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Hỏi giá</a>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-cat="bags">
+        <div>
+          <span class="cat-tag">Túi xách</span>
+          <h2>Túi nữ</h2>
+          <p>Túi xách nữ, túi kẹp nách, túi mini và phụ kiện thời trang cập nhật theo mùa.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?t=1679389034#/shop_detail/_ZbTmLI3AfZFC9fW69kK6d5ySMdz3s9i0" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Hỏi giá</a>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-cat="glasses">
+        <div>
+          <span class="cat-tag">Mắt kính</span>
+          <h2>Mắt kính</h2>
+          <p>Kính mát, gọng kính cận thời trang — ảnh chi tiết gọng, hộp và phụ kiện đi kèm.</p>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.szwego.com/static/index.html?t=1798466662992#/goods_list/_ZgImLKP32-8MDd97K1PrqrVZrwfFyuQQ?tagId=74962527" target="_blank" rel="noopener" class="btn btn-dark">Xem mẫu ↗</a>
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-ghost">Hỏi giá</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    function filterCatalog(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.catalog-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
