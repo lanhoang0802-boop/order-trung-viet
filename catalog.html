@@ -400,6 +400,54 @@
       margin-bottom: 20px;
     }
 
+    /* Clean Men's Shoe Size Table */
+    .size-table-wrap {
+      overflow-x: auto;
+      margin-top: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+    }
+
+    .size-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: center;
+      min-width: 560px;
+    }
+
+    .size-table th,
+    .size-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .size-table th {
+      background: #1d1d1f;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .size-table td.cm-col,
+    .size-table th.cm-col {
+      background: var(--orange);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .size-table tbody tr:hover {
+      background: rgba(255, 85, 0, 0.05);
+    }
+
+    .guide-img-stack {
+      display: grid;
+      gap: 14px;
+    }
+
     @media (max-width: 900px) {
       .catalog-grid,
       .guide-card {
@@ -568,7 +616,8 @@
           <ul class="guide-list">
             <li><span class="guide-dot">1</span><span><strong>Ngày đăng (Khung đỏ 1):</strong> Nằm ngay dưới tên shop (ví dụ <em>10Hours ago</em>). Kiểm tra đảm bảo bài đăng không quá 30 ngày.</span></li>
             <li><span class="guide-dot">2</span><span><strong>Giá về tay (Khung đỏ 2):</strong> Lấy con số trên cùng (ví dụ <strong>160</strong>) rồi nhân theo công thức: <strong>Giá × 5 + 100.000đ = Giá về tay</strong> (ví dụ: 160 × 5 + 100k = <strong>900.000đ</strong>).</span></li>
-            <li><span class="guide-dot">3</span><span><strong>Lưu lại Product Code (Khung đỏ 3):</strong> Trong phần mô tả có mã sản phẩm (ví dụ <em>XF8698-013</em>). Hãy nhớ lưu hoặc chụp lại để mình tìm chính xác mẫu bạn cần.</span></li>
+            <li><span class="guide-dot">3</span><span><strong>Lưu lại Product Code (Khung đỏ 3):</strong> Trong phần mô tả có mã sản phẩm (ví dụ <em>XF8698-013</em>).</span></li>
+            <li><span class="guide-dot">4</span><span><strong>Lưu Search Code ở cuối mỗi bài:</strong> Cuối bài luôn có dòng <strong>Search Code</strong> (ví dụ <em>546835</em> hoặc <em>711298</em>). Hãy lưu mã này để tự tìm lại bài nhanh hơn hoặc gửi cho mình để tìm chính xác món bạn muốn.</span></li>
           </ul>
         </div>
         <div class="guide-img-box">
@@ -577,38 +626,77 @@
         </div>
       </article>
 
-      <!-- Guide 3: Clothing Flat Size -->
+      <!-- Guide 3: Clothing Flat Size (Shirts & Pants) -->
       <article class="guide-card" id="huong-dan-do-ao">
         <div>
           <div class="guide-head">
-            <span class="cat-tag" style="margin-bottom:0;">Mục 03 · Chọn Size Quần Áo</span>
+            <span class="cat-tag" style="margin-bottom:0;">Mục 03 · Chọn Size Quần &amp; Áo</span>
             <button class="copy-link-btn" onclick="copySectionLink('huong-dan-do-ao', this)">📋 Copy link mục này</button>
           </div>
-          <h3>Cách đo Flat Size quần áo chuẩn theo thông số nhà máy</h3>
+          <h3>Cách đo Flat Size Áo &amp; Quần tại nhà đối chiếu bảng size Trung Quốc</h3>
           <ul class="guide-list">
-            <li><span class="guide-dot">1</span><span>Tất cả sản phẩm quần áo trên Szwego đều kèm bảng thông số đo trải phẳng (<strong>Flat Size</strong>) từ nhà máy.</span></li>
-            <li><span class="guide-dot">2</span><span>Bạn hãy lấy một chiếc áo ở nhà mà bạn mặc vừa ý nhất, trải phẳng trên mặt bàn và đo 2 thông số chính như hình bên:</span></li>
-            <li><span class="guide-dot">•</span><span><strong>Chiều ngang áo (Số 4)</strong> &amp; <strong>Chiều dài áo / Vai (Số 1 &amp; Số 7)</strong> — đối chiếu trực tiếp với bảng size của mẫu để chọn size vừa vặn nhất.</span></li>
+            <li><span class="guide-dot">1</span><span><strong>Cách đo Áo:</strong> Trải phẳng chiếc áo mặc vừa nhất ra bàn, đo <strong>Chiều ngang ngực (Số 4)</strong> và <strong>Chiều dài áo / Vai (Số 1 &amp; Số 7)</strong> như hình minh họa.</span></li>
+            <li><span class="guide-dot">2</span><span><strong>Cách đo Quần:</strong> Trải phẳng chiếc quần mặc vừa nhất ra bàn, đo <strong>Ngang cạp quần</strong> (rồi <strong>× 2</strong> để ra vòng lưng), <strong>Dài quần</strong> (từ cạp xuống gấu) và <strong>Ngang mông/đùi</strong>.</span></li>
+            <li><span class="guide-dot">3</span><span><strong>Đọc bảng size nhà máy (xem ảnh chú thích):</strong><br/>• <strong>Áo:</strong> <code>衣长</code> = Dài áo · <code>胸围</code> = Vòng ngực (= Ngang áo × 2, vd 104cm là ngang 52cm) · <code>肩宽</code> = Rộng vai · <code>袖长</code> = Dài tay.<br/>• <strong>Quần:</strong> <code>腰围</code> = Vòng lưng (= Ngang cạp × 2) · <code>裤长</code> = Dài quần · <code>臀围</code> = Vòng mông.</span></li>
           </ul>
         </div>
-        <div class="guide-img-box">
-          <img src="assets/images/flat-size-guide.png" alt="Hình minh họa cách đo Flat Size áo (Số 1, 4, 7)" loading="lazy" />
-          <div class="guide-caption">Đo chiều ngang (4) và chiều dài / vai (1, 7) trên áo đang mặc vừa để so với bảng size.</div>
+        <div class="guide-img-stack">
+          <div class="guide-img-box">
+            <img src="assets/images/szwego-guide-size-code.png" alt="Chú thích tiếng Việt bảng size nhà máy và Search Code trên Szwego" loading="lazy" />
+            <div class="guide-caption">Bảng size tiếng Trung thực tế cuối bài + Search Code ở dưới cùng.</div>
+          </div>
+          <div class="guide-img-box">
+            <img src="assets/images/flat-size-guide.png" alt="Hình minh họa cách đo Flat Size áo (Số 1, 4, 7)" loading="lazy" />
+            <div class="guide-caption">Đo chiều ngang (4) và chiều dài / vai (1, 7) trên áo đang mặc vừa.</div>
+          </div>
         </div>
       </article>
 
-      <!-- Guide 4: Shoe CM / Insole Length -->
+      <!-- Guide 4: Shoe CM / Insole Length + Men's Size Chart -->
       <article class="guide-card single" id="huong-dan-chon-giay">
         <div>
           <div class="guide-head">
             <span class="cat-tag" style="margin-bottom:0;">Mục 04 · Chọn Size Giày</span>
             <button class="copy-link-btn" onclick="copySectionLink('huong-dan-chon-giay', this)">📋 Copy link mục này</button>
           </div>
-          <h3>Cách chọn Size Giày chuẩn nhất theo tem CM (Insole Length)</h3>
+          <h3>Cách chọn Size Giày Nam chuẩn theo tem CM (Nike · Adidas · ASICS)</h3>
           <ul class="guide-list">
-            <li><span class="guide-dot">1</span><span><strong>Kiểm tra tem đôi giày bạn đang đi vừa:</strong> Xem ký hiệu <strong>CM</strong> hoặc <strong>CH</strong> trên tem lưỡi gà / hộp giày (ví dụ: <strong>CH 260</strong> tương ứng với <strong>26 cm</strong>).</span></li>
-            <li><span class="guide-dot">2</span><span><strong>Lấy theo thông số CM là chính xác nhất:</strong> Vì size EU / US giữa các hãng (Nike, Adidas, New Balance, Onitsuka...) có thể lệch nhau 0.5–1 size, nhưng chiều dài lót giày (<strong>Insole Length / CM</strong>) thì hoàn toàn đồng nhất.</span></li>
+            <li><span class="guide-dot">1</span><span><strong>Kiểm tra tem đôi giày bạn đang đi vừa:</strong> Xem ký hiệu <strong>CM / CH / JP</strong> trên tem lưỡi gà (ví dụ <strong>CH 260</strong> nghĩa là <strong>26 cm</strong>).</span></li>
+            <li><span class="guide-dot">2</span><span><strong>Luôn đối chiếu theo cột CM:</strong> Vì cùng một size US hoặc UK nhưng giữa Nike, Adidas và ASICS vẫn có thể lệch 0.5 size — chỉ có chiều dài lót giày (<strong>CM</strong>) là đồng nhất chính xác nhất.</span></li>
           </ul>
+
+          <div class="size-table-wrap">
+            <table class="size-table">
+              <thead>
+                <tr>
+                  <th class="cm-col">CM (Chuẩn)</th>
+                  <th colspan="2">Nike Nam (US / UK)</th>
+                  <th colspan="2">Adidas Nam (US / UK)</th>
+                  <th colspan="2">ASICS Nam (US / UK)</th>
+                </tr>
+                <tr>
+                  <th class="cm-col">CH / JP</th>
+                  <th>US</th><th>UK</th>
+                  <th>US</th><th>UK</th>
+                  <th>US</th><th>UK</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="cm-col">24.5 cm (245)</td><td>6.5</td><td>6</td><td>6.5</td><td>6</td><td>6</td><td>5</td></tr>
+                <tr><td class="cm-col">25.0 cm (250)</td><td>7</td><td>6</td><td>7</td><td>6.5</td><td>6.5</td><td>5.5</td></tr>
+                <tr><td class="cm-col">25.5 cm (255)</td><td>7.5</td><td>6.5</td><td>7.5</td><td>7</td><td>7.5</td><td>6.5</td></tr>
+                <tr><td class="cm-col">26.0 cm (260)</td><td>8</td><td>7</td><td>8</td><td>7.5</td><td>8</td><td>7</td></tr>
+                <tr><td class="cm-col">26.5 cm (265)</td><td>8.5</td><td>7.5</td><td>8.5</td><td>8</td><td>8.5</td><td>7.5</td></tr>
+                <tr><td class="cm-col">27.0 cm (270)</td><td>9</td><td>8</td><td>9</td><td>8.5</td><td>9</td><td>8</td></tr>
+                <tr><td class="cm-col">27.5 cm (275)</td><td>9.5</td><td>8.5</td><td>9.5</td><td>9</td><td>9.5</td><td>8.5</td></tr>
+                <tr><td class="cm-col">28.0 cm (280)</td><td>10</td><td>9</td><td>10</td><td>9.5</td><td>10</td><td>9</td></tr>
+                <tr><td class="cm-col">28.5 cm (285)</td><td>10.5</td><td>9.5</td><td>10.5</td><td>10</td><td>11</td><td>10</td></tr>
+                <tr><td class="cm-col">29.0 cm (290)</td><td>11</td><td>10</td><td>11</td><td>10.5</td><td>11.5</td><td>10.5</td></tr>
+                <tr><td class="cm-col">29.5 cm (295)</td><td>11.5</td><td>10.5</td><td>11.5</td><td>11</td><td>12</td><td>11</td></tr>
+                <tr><td class="cm-col">30.0 cm (300)</td><td>12</td><td>11</td><td>12</td><td>11.5</td><td>12.5</td><td>11.5</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </article>
 
