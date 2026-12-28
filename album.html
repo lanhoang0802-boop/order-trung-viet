@@ -14,13 +14,12 @@
       --text: #1d1d1f;
       --muted: #6e6e73;
       --border: rgba(0, 0, 0, 0.08);
-      --orange: #ff5500;
+      --orange: #e84c00;
+      --orange-soft: rgba(232, 76, 0, 0.11);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { max-width: 100%; overflow-x: hidden; }
+    html { max-width: 100%; overflow-x: clip; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -29,8 +28,10 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
+
+    h1, h2 { text-wrap: balance; }
 
     .navbar {
       position: sticky;
@@ -52,10 +53,95 @@
       flex-wrap: nowrap;
     }
 
-    .nav-inner > strong {
-      font-size: clamp(0.8rem, 3.4vw, 0.98rem);
+    .brand {
+      font-weight: 800;
+      font-size: clamp(0.82rem, 3.6vw, 0.98rem);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 12px rgba(232, 76, 0, 0.55);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-links a.active,
+    .nav-links a:hover {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn.mobile-back-btn,
+    .nav-menu-btn {
+      display: none;
+    }
+
+    .nav-menu-btn {
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .mobile-drawer.open { display: flex; }
+
+    .mobile-drawer a {
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .mobile-drawer a.active,
+    .mobile-drawer a:hover {
+      background: var(--orange-soft);
+      color: var(--orange);
     }
 
     .btn {
@@ -177,6 +263,18 @@
     }
 
     @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .btn.mobile-back-btn,
+      .nav-menu-btn { display: inline-flex; }
+      .nav-inner {
+        flex-wrap: wrap;
+        row-gap: 8px;
+        padding: 10px 14px;
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
       .album-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
@@ -191,9 +289,30 @@
 
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="btn btn-outline">← Quay lại Trang chủ</a>
-      <a href="index.html#contact" class="btn btn-orange">Đặt hàng 1:1</a>
+      <a href="index.html" class="brand">
+        <span class="brand-mark"></span>
+        <span>Dịch Vụ Order Trung Việt</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Trang chủ</a>
+        <a href="catalog.html">Kho mẫu nội địa</a>
+        <a href="blog.html">Blog &amp; Cẩm nang</a>
+        <a href="album.html" class="active">Album hàng thật</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline mobile-back-btn">← Trang chủ</a>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Messenger</a>
+          <button class="nav-menu-btn" aria-label="Mở menu điều hướng" onclick="document.getElementById('mobileDrawer').classList.toggle('open')">☰</button>
+        </div>
+      </div>
     </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+      <a href="index.html">Trang chủ</a>
+      <a href="catalog.html">Kho mẫu nội địa (Szwego)</a>
+      <a href="blog.html">Blog &amp; Cẩm nang</a>
+      <a href="album.html" class="active">Album hàng thật</a>
+    </nav>
   </header>
 
   <main class="container">
@@ -248,9 +367,24 @@
         const card = document.createElement('div');
         card.className = 'photo-card';
         const fallback = `assets/images/haul-${String((idx % 24) + 1).padStart(2, '0')}.jpg`;
-        card.innerHTML = `<img src="${src}" referrerpolicy="no-referrer" alt="Ảnh hàng order thực tế #${idx + 1}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" />`;
+        const img = document.createElement('img');
+        img.src = src;
+        img.referrerPolicy = 'no-referrer';
+        img.alt = `Ảnh hàng order thực tế #${idx + 1}`;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          if (img.dataset.fallbackUsed) return;
+          img.dataset.fallbackUsed = '1';
+          img.src = fallback;
+        };
+        card.appendChild(img);
         card.onclick = () => {
-          lightboxImg.src = src.replace('=w900', '=w1600');
+          const currentSrc = img.dataset.fallbackUsed ? fallback : src.replace('=w900', '=w1600');
+          lightboxImg.onerror = () => {
+            lightboxImg.onerror = null;
+            lightboxImg.src = img.currentSrc || fallback;
+          };
+          lightboxImg.src = currentSrc;
           lightbox.classList.add('open');
         };
         grid.appendChild(card);
@@ -262,6 +396,9 @@
     function closeLightbox() {
       lightbox.classList.remove('open');
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
   </script>
 </body>
 </html>
