@@ -340,19 +340,54 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+      max-width: 100%;
+    }
+
+    body.theme-matte .platform-strip {
+      background: rgba(18, 18, 22, 0.56);
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     .platform-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 0.84rem;
       font-weight: 600;
-      padding: 6px 14px;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      white-space: nowrap;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .platform-tag:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 85, 0, 0.35);
+    }
+
+    body.theme-matte .platform-tag {
+      background: rgba(30, 30, 36, 0.88);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .platform-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     /* Section Headings */
@@ -823,7 +858,27 @@
         display: none;
       }
       .hero {
-        padding: 56px 0 40px;
+        padding: 44px 0 36px;
+      }
+      .hero-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+        padding: 11px 10px;
+        font-size: clamp(0.75rem, 3.2vw, 0.86rem);
+      }
+      .platform-strip {
+        padding: 10px;
+        gap: 8px;
+        border-radius: 22px;
+      }
+      .platform-tag {
+        font-size: 0.78rem;
+        padding: 6px 11px;
       }
       .section-head {
         margin: 48px 0 28px;
@@ -902,17 +957,42 @@
         Làm việc trực tiếp 1:1, tận tâm từng món hàng — hoặc học 1-1 để tự order &amp; làm web với AI.
       </p>
       <div class="hero-actions">
-        <a href="#order-process" class="btn btn-orange">Xem Giá &amp; Quy Trình</a>
-        <a href="catalog.html" class="btn btn-ghost">Lựa mẫu Szwego →</a>
-        <a href="blog.html" class="btn btn-ghost">Cẩm nang &amp; Blog</a>
-        <a href="#coaching-ai" class="btn btn-dark">Học Tự Order &amp; AI Web ↓</a>
+        <a href="#order-process" class="btn btn-orange">Giá &amp; Quy trình</a>
+        <a href="catalog.html" class="btn btn-ghost">Mẫu Szwego →</a>
+        <a href="blog.html" class="btn btn-ghost">Blog &amp; Cẩm nang</a>
+        <a href="#coaching-ai" class="btn btn-dark">Tự Order &amp; AI ↓</a>
       </div>
       <div class="platform-strip">
-        <span class="platform-tag">Taobao</span>
-        <span class="platform-tag">1688</span>
-        <span class="platform-tag">Xianyu</span>
-        <span class="platform-tag">Poizon</span>
-        <span class="platform-tag">+ Mọi sàn TQ khác</span>
+        <span class="platform-tag">
+          <span class="platform-icon" style="background:#ff5500; color:#fff;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          </span>
+          Taobao
+        </span>
+        <span class="platform-tag">
+          <span class="platform-icon" style="background:#ff7a00; color:#fff;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          1688
+        </span>
+        <span class="platform-tag">
+          <span class="platform-icon" style="background:#f5a623; color:#fff;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+          </span>
+          Xianyu
+        </span>
+        <span class="platform-tag">
+          <span class="platform-icon" style="background:#00b8b0; color:#fff;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </span>
+          Poizon
+        </span>
+        <span class="platform-tag">
+          <span class="platform-icon" style="background:#1d1d1f; color:#fff;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          + Mọi sàn TQ khác
+        </span>
       </div>
     </section>
 
