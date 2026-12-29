@@ -19,7 +19,7 @@ jobs:
           python-version: '3.12'
       - name: Install Playwright & Chromium
         run: |
-          pip install playwright
+          pip install playwright deep-translator
           playwright install chromium
       - name: Run incremental Szwego sync
         run: python -u scripts/auto_sync_browser.py --no-push
