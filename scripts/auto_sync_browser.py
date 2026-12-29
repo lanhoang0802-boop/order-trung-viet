@@ -321,7 +321,7 @@ def main():
     # Mask brand names into #001-#023 codes
     BRAND_CODES = {
         "001": ["adidas", "阿迪达斯", "三叶草", "adi", "das"],
-        "002": ["nike", "耐克", "air jordan", "air force"],
+        "002": ["nike", "耐克", "air jordan", "air force", "air max", "sb dunk", "dunk low", "dunk", "jordan", "af1", "nk", "aj", "swoosh"],
         "003": ["balenciaga", "balenciag", "巴黎世家", "balen"],
         "004": ["gucci", "古奇", "古驰"],
         "005": ["louis vuitton", "路易威登"],
@@ -343,6 +343,11 @@ def main():
         "021": ["mlb"],
         "022": ["puma", "彪马"],
         "023": ["ysl", "saint laurent", "圣罗兰"],
+        "024": ["the north face", "north face", "北面", "tnf"],
+        "025": ["stussy", "travis scott", "fragment design", "fragment", "cdg", "comme des garcons"],
+        "026": ["asics", "salomon", "hoka", "vans", "converse", "on running"],
+        "027": ["moncler", "canada goose", "arcteryx", "arc'teryx", "始祖鸟"],
+        "028": ["lacoste", "tommy hilfiger", "fila", "under armour", "champion", "carhartt"],
     }
     aliases = sorted(((n, c) for c, ns in BRAND_CODES.items() for n in ns), key=lambda x: len(x[0]), reverse=True)
     for it in sorted_items:
