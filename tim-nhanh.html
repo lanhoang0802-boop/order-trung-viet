@@ -421,14 +421,40 @@
       hist = hist.slice(0, 8);
       try { localStorage.setItem("leon_search_history", JSON.stringify(hist)); } catch {}
       document.cookie = `leon_search_history=${encodeURIComponent(JSON.stringify(hist))}; max-age=${30*86400}; path=/; SameSite=Lax`;
-      setBag(getBag());
+      // Close any modal when clicking/tapping outside the white dialog box
+    ["galleryModal", "saveDialog", "bagDialog"].forEach(id => {
+      const dlg = document.getElementById(id);
+      if (!dlg) return;
+      dlg.addEventListener("click", (e) => {
+        if (e.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+          dlg.close();
+        }
+      });
+    });
+
+    setBag(getBag());
     renderHistory();
     }
 
     function clearHistory() {
       try { localStorage.removeItem("leon_search_history"); } catch {}
       document.cookie = "leon_search_history=; max-age=0; path=/";
-      setBag(getBag());
+      // Close any modal when clicking/tapping outside the white dialog box
+    ["galleryModal", "saveDialog", "bagDialog"].forEach(id => {
+      const dlg = document.getElementById(id);
+      if (!dlg) return;
+      dlg.addEventListener("click", (e) => {
+        if (e.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+          dlg.close();
+        }
+      });
+    });
+
+    setBag(getBag());
     renderHistory();
     }
 
@@ -850,6 +876,19 @@
       if (entries[0].isIntersecting) loadMore();
     }, { rootMargin: "250px" });
     io.observe(document.getElementById("scrollSentinel"));
+
+    // Close any modal when clicking/tapping outside the white dialog box
+    ["galleryModal", "saveDialog", "bagDialog"].forEach(id => {
+      const dlg = document.getElementById(id);
+      if (!dlg) return;
+      dlg.addEventListener("click", (e) => {
+        if (e.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+          dlg.close();
+        }
+      });
+    });
 
     setBag(getBag());
     renderHistory();
