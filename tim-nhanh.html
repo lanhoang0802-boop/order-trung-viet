@@ -715,7 +715,7 @@
       const it = filteredItems[idx];
       if (!it) return;
       const imgs = (it.images && it.images.length) ? it.images : [it.image];
-      document.getElementById("lbTitle").textContent = `${it.shop_name} · ${it.date}`;
+      document.getElementById("lbTitle").textContent = "";
       const mainImg = document.getElementById("lbMainImg");
       mainImg.src = imgs[0];
       document.getElementById("lbThumbs").innerHTML = imgs.map((src, i) =>
