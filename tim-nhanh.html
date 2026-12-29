@@ -64,9 +64,14 @@
     .card-1 { background: #fff; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
     .card-1 .img-wrap { width: 100%; aspect-ratio: 1/1; }
     .card-1 img { width: 100%; height: 100%; object-fit: cover; }
-    .card-1 .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .card-1 .title { font-size: 0.86rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+    .card-1 .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-1 .title { font-size: 0.84rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; color: var(--text); }
+    .card-1 .title.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .mini-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; overflow: hidden; }
+    .mini-thumbs img { width: 100%; height: 34px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: #f3f4f6; }
+    .mini-more { height: 34px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; color: var(--text); cursor: pointer; }
+    .card-actions { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: auto; padding-top: 4px; align-items: center; }
+    .card-actions .btn { font-size: 0.71rem; padding: 6px 8px; white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
     /* Layout 2: Lookbook */
     .grid-lookbook { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
@@ -164,7 +169,6 @@
       </div>
       <div class="chips" aria-label="Từ khóa gợi ý">
         <button class="chip chip-hot" onclick="pickKw('特价')">🔥 Giảm giá · 特价</button>
-        <button class="chip" onclick="copySaleLink(this)" title="Copy link tự động lọc hàng giảm giá để gửi khách">📋 Copy link giảm giá</button>
         <button class="chip" onclick="pickKw('túi')">túi (包)</button>
         <button class="chip" onclick="pickKw('giày')">giày (鞋)</button>
         <button class="chip" onclick="pickKw('kính')">kính (眼镜/墨镜)</button>
@@ -336,12 +340,55 @@
       renderItems();
     }
 
+    const CN_VI_DICT = [
+      ["手提包", "Túi xách tay"], ["斜挎包", "Túi đeo chéo"], ["单肩包", "Túi đeo vai"],
+      ["邮差包", "Túi đưa thư"], ["双肩包", "Balo"], ["背包", "Balo"],
+      ["男包", "Túi nam"], ["女包", "Túi nữ"], ["钱包", "Ví"], ["卡包", "Ví thẻ"],
+      ["运动鞋", "Giày thể thao"], ["跑步鞋", "Giày chạy bộ"], ["板鞋", "Giày sneaker"],
+      ["休闲鞋", "Giày casual"], ["皮鞋", "Giày da"], ["拖鞋", "Dép"], ["凉鞋", "Sandal"],
+      ["太阳镜", "Kính râm"], ["墨镜", "Kính mát"], ["眼镜", "Mắt kính"],
+      ["羽绒服", "Áo phao"], ["外套", "Áo khoác"], ["夹克", "Áo jacket"],
+      ["卫衣", "Áo nỉ/hoodie"], ["针织衫", "Áo len"], ["毛衣", "Áo len"],
+      ["衬衫", "Áo sơ mi"], ["T恤", "Áo thun"], ["短袖", "Áo tay ngắn"], ["长袖", "Áo tay dài"],
+      ["牛仔裤", "Quần jean"], ["休闲裤", "Quần kaki/tây"], ["短裤", "Quần short"], ["长裤", "Quần dài"],
+      ["皮带", "Thắt lưng"], ["腰带", "Thắt lưng"],
+      ["巴黎世家", "Balenciaga"], ["阿迪达斯", "Adidas"], ["耐克", "Nike"],
+      ["古奇", "Gucci"], ["古驰", "Gucci"], ["路易威登", "Louis Vuitton"], ["迪奥", "Dior"],
+      ["香奈儿", "Chanel"], ["普拉达", "Prada"], ["爱马仕", "Hermès"], ["拉夫劳伦", "Ralph Lauren"],
+      ["头层牛皮", "Da bò lớp 1"], ["纯牛皮", "Da bò thật"], ["真皮", "Da thật"],
+      ["原版包装", "Full hộp/bao bì"], ["附带", "Kèm"], ["特价", "Giảm giá"], ["清仓", "Xả kho"],
+      ["折扣", "Ưu đãi"], ["新款", "Mẫu mới"], ["经典", "Kinh điển"], ["女款", "Nữ"], ["男款", "Nam"],
+      ["颜色", "Màu"], ["尺码", "Size"], ["尺寸", "Kích thước"], ["宽度", "Bản rộng"],
+      ["黑色", "Đen"], ["白色", "Trắng"], ["红色", "Đỏ"], ["蓝色", "Xanh"], ["藏青", "Xanh navy"],
+      ["天蓝", "Xanh da trời"], ["卡其", "Be/Khaki"], ["棕色", "Nâu"], ["灰色", "Xám"],
+      ["包", "Túi"], ["鞋", "Giày"], ["裤", "Quần"]
+    ];
+
+    function translateCnTitle(title) {
+      let out = (title || "").trim();
+      for (const [cn, vi] of CN_VI_DICT) {
+        if (out.includes(cn)) out = out.replaceAll(cn, ` ${vi} `);
+      }
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function buildMiniThumbs(it, idx) {
+      const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
+      if (imgs.length <= 1) return "";
+      const maxThumbs = imgs.length > 10 ? 9 : imgs.length;
+      const shown = imgs.slice(0, maxThumbs).map(src =>
+        `<img src="${src}" referrerpolicy="no-referrer" loading="lazy" onclick="openGallery(${idx})" alt="Ảnh phụ"/>`
+      ).join("");
+      const more = imgs.length > 10 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 9}</div>` : "";
+      return `<div class="mini-thumbs">${shown}${more}</div>`;
+    }
+
     function buildButtons(it) {
       const code = it.search_code || (it.id || "").slice(-8);
       const est = calcEstVnd(it.price_rmb);
-      const priceBtn = est ? `<span class="btn btn-price">~${est} (¥${it.price_rmb})</span>` : "";
+      const priceBtn = est ? `<span class="btn btn-price">~${est}</span>` : "";
       return `
-        <a href="${it.link}" target="_blank" rel="noopener" class="btn btn-ghost">Mã: ${code} ↗</a>
+        <a href="${it.link}" target="_blank" rel="noopener" class="btn btn-ghost">${code} ↗</a>
         ${priceBtn}
         <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">Liên hệ</a>
       `;
@@ -404,19 +451,20 @@
       container.innerHTML = slice.map((it, idx) => {
         const est = calcEstVnd(it.price_rmb);
         const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
-        const imgCount = (it.images && it.images.length > 1) ? `<span class="multi-badge">+${it.images.length} ảnh</span>` : "";
+        const viTitle = translateCnTitle(it.title);
+        const miniThumbs = buildMiniThumbs(it, idx);
         const btns = buildButtons(it);
 
         if (currentLayout === 1) {
-          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title}"/>${priceBadge}${imgCount}</div><div class="body"><div style="font-size:0.74rem;color:var(--orange);font-weight:700;">${it.shop_name} · ${it.date}</div><div class="title">${it.title}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title" onclick="this.classList.toggle('expanded')" title="Bấm để xem đầy đủ">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 2) {
-          return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title}"/>${priceBadge}${imgCount}</div><div class="overlay"><div style="font-weight:700;">${it.shop_name} · ${it.date}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.title}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 3) {
-          return `<article class="card-3"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title}"/>${priceBadge}${imgCount}</div><div><div style="font-size:0.75rem;color:var(--orange);font-weight:700;">${it.shop_name} · ${it.date}</div><div style="font-weight:700;font-size:0.92rem;margin:4px 0;">${it.title}</div></div><div class="card-actions">${btns}</div></article>`;
+          return `<article class="card-3"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div>${miniThumbs}<div style="font-weight:700;font-size:0.9rem;margin-top:6px;cursor:pointer;" onclick="openGallery(${idx})">${viTitle}</div></div><div class="card-actions">${btns}</div></article>`;
         }
-        return `<article class="card-4"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title}"/>${priceBadge}${imgCount}</div><div style="min-width:0;flex:1;"><div style="font-size:0.74rem;color:var(--blue);font-weight:700;">${it.shop_name} · ${it.date}</div><div style="font-weight:700;font-size:0.86rem;margin:4px 0 8px;">${it.title}</div><div class="card-actions">${btns}</div></div></article>`;
+        return `<article class="card-4"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div style="min-width:0;flex:1;">${miniThumbs}<div style="font-weight:700;font-size:0.84rem;margin:6px 0 8px;cursor:pointer;" onclick="openGallery(${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
 
       const sentinel = document.getElementById("scrollSentinel");
