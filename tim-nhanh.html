@@ -185,7 +185,7 @@
       </a>
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="index.html">Trang chủ</a>
-        <a href="catalog.html">Kho mẫu nội địa</a>
+        <a href="catalog.html">Hướng dẫn chọn size</a>
         <a href="tim-nhanh.html" class="active">Tìm sản phẩm</a>
         <a href="blog.html">Blog &amp; Cẩm nang</a>
         <a href="album.html">Album hàng thật</a>
@@ -197,7 +197,7 @@
     </div>
     <nav class="mobile-drawer" id="mobileDrawer">
       <a href="index.html">Trang chủ</a>
-      <a href="catalog.html">Kho mẫu nội địa</a>
+      <a href="catalog.html">Hướng dẫn chọn size</a>
       <a href="tim-nhanh.html" class="active">Tìm sản phẩm</a>
       <a href="blog.html">Blog &amp; Cẩm nang</a>
       <a href="album.html">Album hàng thật</a>
@@ -210,9 +210,6 @@
         <h1 style="font-size:1.65rem;font-weight:800;">Tìm nhanh</h1>
         <span id="lastFetchBadge" style="font-size:0.8rem;font-weight:700;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
       </div>
-      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:14px;">
-        Nhập từ khóa tiếng Việt hoặc tên hãng (ví dụ: <strong>túi, giày, kính, giảm giá, áo, quần, nike, calvin klein</strong>) để tìm nhanh trong <strong>60 ngày gần nhất</strong>. Bấm vào ảnh để xem tất cả hình ảnh gốc sắc nét.
-      </p>
       <div class="search-row">
         <input id="qInput" class="search-input" type="search" placeholder="Nhập: túi, giày, kính, áo, quần, balen, gucci, adidas..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){saveHistory(this.value);}" />
         <button class="btn btn-orange" onclick="saveHistory(document.getElementById('qInput').value); runSearch(true);">🔍 Tìm sản phẩm</button>
@@ -769,7 +766,7 @@
             const preview = g.code ? `#${g.code}` : g.terms.slice(0, 4).join(" / ");
             return `<span class="cn-badge">${g.label} → ${preview}</span>`;
           }).join(" + ")}`
-        : "Đang hiển thị mẫu mới nhất trong kho đã index (60 ngày gần nhất)";
+        : "";
 
       const scoreMatch = (it) => {
         if (!groups.length) return 0;
