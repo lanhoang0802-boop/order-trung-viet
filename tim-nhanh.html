@@ -74,6 +74,12 @@
     .expand-hint { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--orange); margin-top: 2px; }
     .card-1 .title-wrap.expanded .expand-hint::after { content: "▴ Thu gọn"; }
     .card-1 .title-wrap:not(.expanded) .expand-hint::after { content: "▾ Xem thêm"; }
+    .size-box { display: none; margin-top: 8px; overflow-x: auto; }
+    .card-1 .title-wrap.expanded .size-box { display: block; }
+    .size-tbl { width: 100%; border-collapse: collapse; font-size: 0.72rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .size-tbl th, .size-tbl td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+    .size-tbl th { background: var(--surface); font-weight: 700; color: var(--text); }
+    .size-tbl td.kg-col { color: var(--orange); font-weight: 700; }
     .mini-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; overflow: hidden; }
     .mini-thumbs img { width: 100%; height: 34px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: #f3f4f6; }
     .mini-more { height: 34px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; color: var(--text); cursor: pointer; }
@@ -247,6 +253,7 @@
     </div>
     <img id="lbMainImg" class="lb-main" referrerpolicy="no-referrer" alt="Ảnh sản phẩm gốc" />
     <div id="lbThumbs" class="lb-thumbs"></div>
+    <div id="lbSizeBox" style="margin-top:10px;overflow-x:auto;"></div>
     <div id="lbActions" class="card-actions" style="margin-top:12px;"></div>
   </dialog>
 
@@ -365,7 +372,11 @@
       "loewe": ["041", "#041"],
       "celine": ["042", "#042"],
       "givenchy": ["043", "#043"],
-      "bottega": ["044", "#044"]
+      "bottega": ["044", "#044"],
+      "kailas": ["045", "#045"],
+      "kolon": ["046", "#046"],
+      "mammut": ["047", "#047"],
+      "alo": ["048", "#048"]
     };
 
     let REAL_ITEMS = [];
@@ -484,6 +495,48 @@
 
     function translateCnTitle(it) {
       return (it.title_vi || it.title || "").trim();
+    }
+
+    // Parse Chinese size chart rows (converting jin weight ranges ÷ 2 -> kg)
+    function renderSizeTableHtml(it) {
+      const raw = (it.title || "") + "\n" + (it.title_vi || "");
+      const rowRegex = /(?:^|[\s\n])(XS|S|M|L|XL|XXL|XXXL|2XL|3XL|4XL|2X|3X|4X)\s+((?:\d{2,3}(?:\.\d)?(?:\s*[-–~]\s*\d{2,3}(?:\.\d)?)?\s*){2,6})/gi;
+      const rows = [];
+      const seen = new Set();
+      let m;
+      while ((m = rowRegex.exec(raw)) !== null) {
+        const sz = m[1].toUpperCase();
+        if (seen.has(sz)) continue;
+        const cols = m[2].trim().split(/\s+/).filter(Boolean);
+        if (cols.length < 2) continue;
+        seen.add(sz);
+        const formattedCols = cols.map(c => {
+          const rm = c.match(/^(\d{2,3})\s*[-–~]\s*(\d{2,3})$/);
+          if (rm) {
+            const a = parseInt(rm[1], 10), b = parseInt(rm[2], 10);
+            if (a >= 70 && b <= 280 && b >= a) {
+              return `<span class="kg-val">${Math.round(a / 2)}–${Math.round(b / 2)} kg</span>`;
+            }
+          }
+          return c;
+        });
+        rows.push({ sz, cols: formattedCols });
+      }
+      if (rows.length < 2) return "";
+      const maxCols = Math.max(...rows.map(r => r.cols.length));
+      const headers = ["Size", ...Array.from({ length: maxCols }, (_, i) => {
+        const hasKg = rows.some(r => (r.cols[i] || "").includes("kg"));
+        return hasKg ? "Cân nặng (kg)" : `Số đo ${i + 1}`;
+      })];
+      const ths = headers.map(h => `<th>${h}</th>`).join("");
+      const trs = rows.map(r => {
+        const tds = Array.from({ length: maxCols }, (_, i) => {
+          const v = r.cols[i] || "-";
+          return `<td class="${v.includes("kg") ? "kg-col" : ""}">${v}</td>`;
+        }).join("");
+        return `<tr><td><strong>${r.sz}</strong></td>${tds}</tr>`;
+      }).join("");
+      return `<table class="size-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
     }
 
     function buildMiniThumbs(it, idx) {
@@ -639,6 +692,7 @@
       document.getElementById("lbThumbs").innerHTML = imgs.map((src, i) =>
         `<img src="${src}" referrerpolicy="no-referrer" class="${i === 0 ? "active" : ""}" onclick="switchLbImg(this, '${src}')" alt="Ảnh ${i+1}"/>`
       ).join("");
+      document.getElementById("lbSizeBox").innerHTML = renderSizeTableHtml(it);
       document.getElementById("lbActions").innerHTML = buildButtons(it, idx);
       document.getElementById("galleryModal").showModal();
     }
@@ -719,7 +773,9 @@
         const btns = buildButtons(it, idx);
 
         if (currentLayout === 1) {
-          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div><span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
+          const szTbl = renderSizeTableHtml(it);
+          const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
+          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
