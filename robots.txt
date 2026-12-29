@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /order-trung-viet/assets/catalog-index.json
+Disallow: /order-trung-viet/tim-nhanh.html
 
 Sitemap: https://lanhoang0802-boop.github.io/order-trung-viet/sitemap.xml
