@@ -234,6 +234,10 @@ def main():
 
     all_new = []
     all_refreshed = []
+    summary_lines = [
+        "| Shop | Mới theo ID (`known_ids`) | Tổng cũ → mới (`Total`) | Chênh lệch `Total` | Đối chiếu |",
+        "|---|---:|---:|---:|---|",
+    ]
     with sync_playwright() as p:
         browser = launch_browser(p)
         try:
@@ -242,14 +246,30 @@ def main():
                 new_items, refreshed, cur_total = sync_shop(
                     browser, shop, known_ids, fetch_cutoff_ms, retention_cutoff_ms, args.backfill
                 )
-                delta_str = f" | Total delta: {cur_total - prev_total:+d}" if (cur_total is not None and prev_total is not None) else ""
-                print(f"{shop['name']}: +{len(new_items)} new (by ID), {len(refreshed)} refreshed{delta_str} [Total={cur_total}]")
+                n_new = len(new_items)
+                if cur_total is not None and prev_total is not None:
+                    delta = cur_total - prev_total
+                    delta_str = f"{delta:+d}"
+                    tot_str = f"{prev_total} → {cur_total}"
+                    status = "✅ Khớp 100%" if delta == n_new else f"⚠️ Lệch ({n_new - delta:+d} do xóa/ghim bài cũ)"
+                else:
+                    delta_str = "N/A"
+                    tot_str = f"{prev_total or '?'} → {cur_total or '?'}"
+                    status = "ℹ️ Chỉ có ID check"
+                print(f"{shop['name']}: +{n_new} new (by ID) | Total: {tot_str} (delta: {delta_str}) | {status}")
+                summary_lines.append(f"| {shop['name']} | +{n_new} | {tot_str} | {delta_str} | {status} |")
                 if cur_total is not None:
                     shop["last_total"] = cur_total
                 all_new.extend(new_items)
                 all_refreshed.extend(refreshed)
         finally:
             browser.close()
+
+    gh_summary = os.getenv("GITHUB_STEP_SUMMARY")
+    if gh_summary:
+        with open(gh_summary, "a", encoding="utf-8") as sf:
+            sf.write("### Báo cáo Fetch Szwego (Đối chiếu 2 phương án)\n\n")
+            sf.write("\n".join(summary_lines) + "\n\n")
 
     merged = {it["id"]: it for it in data.get("items", [])}
     for it in all_refreshed + all_new:
