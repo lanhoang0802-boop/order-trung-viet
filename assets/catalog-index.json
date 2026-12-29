@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-29T10:06:00+07:00",
+  "rules": {
+    "max_days": 10,
+    "max_per_shop": 300,
+    "max_total": 1800
+  },
+  "shops": [
+    { "id": "_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI", "name": "Túi nam · Ví · Thắt lưng (男包相册)", "url": "https://www.szwego.com/static/index.html?t=1672062499#/shop_detail/_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI" },
+    { "id": "_dgxmLR38kZt8f_alN0lrKJiLiv7WDfUc1AEqgHQ", "name": "Kho mẫu tổng hợp #2", "url": "https://www.szwego.com/static/index.html?t=1674085651#/shop_detail/_dgxmLR38kZt8f_alN0lrKJiLiv7WDfUc1AEqgHQ" },
+    { "id": "_drxmL5haZkix31daMm1C8VtqIOvF_C9cO28m-qw", "name": "Kho mẫu tổng hợp #3", "url": "https://www.szwego.com/static/index.html?t=1679388706#/shop_detail/_drxmL5haZkix31daMm1C8VtqIOvF_C9cO28m-qw" },
+    { "id": "_ZyDmLKhUI344DS69XuB63RL3esY_jkiM", "name": "Kho mẫu tổng hợp #4", "url": "https://www.szwego.com/static/index.html?t=1679388735#/shop_detail/_ZyDmLKhUI344DS69XuB63RL3esY_jkiM" },
+    { "id": "_ZbTmLI3AfZFC9fW69kK6d5ySMdz3s9i0", "name": "Kho mẫu tổng hợp #5", "url": "https://www.szwego.com/static/index.html?t=1679389034#/shop_detail/_ZbTmLI3AfZFC9fW69kK6d5ySMdz3s9i0" },
+    { "id": "_ZgImLKP32-8MDd97K1PrqrVZrwfFyuQQ", "name": "Kho mẫu tổng hợp #6", "url": "https://www.szwego.com/static/index.html?t=1798466662992#/goods_list/_ZgImLKP32-8MDd97K1PrqrVZrwfFyuQQ?tagId=74962527" }
+  ],
+  "items": [
+    {
+      "id": "i1798323362434_1278_0_0",
+      "shop_id": "_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI",
+      "shop_name": "Túi nam · Ví · Thắt lưng",
+      "date": "2026-12-27",
+      "timestamp": 1798323362434,
+      "title": "P100 Ck 美国品牌 纯牛皮名师制作 (附带原版包装) 宽度3.8厘米",
+      "image": "https://xcimg.szwego.com/img/f68ba388/20261227/i1798323362434_1278_0_0.jpg?imageMogr2/auto-orient/thumbnail/!320x320r/quality/100/format/jpg",
+      "link": "https://www.szwego.com/static/index.html?t=1672062499#/shop_detail/_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI"
+    },
+    {
+      "id": "i1798323260371_1899_0_0",
+      "shop_id": "_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI",
+      "shop_name": "Túi nam · Ví · Thắt lưng",
+      "date": "2026-12-27",
+      "timestamp": 1798323260371,
+      "title": "P100 Gucci 古奇新款互扣式G带扣 织纹纯皮腰带 宽度3.8cm 纯牛皮制作",
+      "image": "https://xcimg.szwego.com/img/f68ba388/20261227/i1798323260371_1899_0_0.jpg?imageMogr2/auto-orient/thumbnail/!320x320r/quality/100/format/jpg",
+      "link": "https://www.szwego.com/static/index.html?t=1672062499#/shop_detail/_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI"
+    }
+  ]
+}
