@@ -240,14 +240,14 @@
         <button class="btn btn-orange" onclick="saveHistory(document.getElementById('qInput').value); runSearch(true);">🔍 Tìm sản phẩm</button>
       </div>
       <div class="chips" aria-label="Từ khóa gợi ý">
-        <button class="chip chip-hot" data-kw="特价" onclick="toggleKw('特价', this)">🔥 Giảm giá · 特价</button>
-        <button class="chip" data-kw="túi" onclick="toggleKw('túi', this)">túi (包)</button>
-        <button class="chip" data-kw="giày" onclick="toggleKw('giày', this)">giày (鞋)</button>
-        <button class="chip" data-kw="kính" onclick="toggleKw('kính', this)">kính (眼镜/墨镜)</button>
-        <button class="chip" data-kw="áo" onclick="toggleKw('áo', this)">áo (衣/T恤/外套)</button>
-        <button class="chip" data-kw="quần" onclick="toggleKw('quần', this)">quần (裤/牛仔裤)</button>
-        <button class="chip" data-kw="thắt lưng" onclick="toggleKw('thắt lưng', this)">thắt lưng (皮带/腰带)</button>
-        <button class="chip" data-kw="adidas" onclick="toggleKw('adidas', this)">adidas (阿迪达斯)</button>
+        <button class="chip" data-kw="túi" onclick="pickTag('túi')">túi (包)</button>
+        <button class="chip" data-kw="giày" onclick="pickTag('giày')">giày (鞋)</button>
+        <button class="chip" data-kw="kính" onclick="pickTag('kính')">kính (眼镜/墨镜)</button>
+        <button class="chip" data-kw="áo" onclick="pickTag('áo')">áo (衣/T恤/外套)</button>
+        <button class="chip" data-kw="quần" onclick="pickTag('quần')">quần (裤/牛仔裤)</button>
+        <button class="chip" data-kw="thắt lưng" onclick="pickTag('thắt lưng')">thắt lưng (皮带/腰带)</button>
+        <button class="chip" data-kw="adidas" onclick="pickTag('adidas')">adidas (阿迪达斯)</button>
+        <button class="chip" data-kw="特价" onclick="pickTag('特价')">🔥 Giảm giá · 特价</button>
       </div>
       <div id="historyBar" class="chips" style="display:none;margin-top:10px;"></div>
     </div>
@@ -540,24 +540,15 @@
       debounceTimer = setTimeout(() => runSearch(true), 180);
     }
 
-    function toggleKw(kw) {
+    function pickTag(kw) {
       const input = document.getElementById("qInput");
-      const cur = input.value.trim();
-      const parts = cur ? cur.split(/\s+/) : [];
-      const kwNorm = stripAccents(kw);
-      const curNorm = stripAccents(cur);
-      let next = "";
-      if (curNorm === kwNorm || curNorm.startsWith(kwNorm + " ") || curNorm.endsWith(" " + kwNorm) || curNorm.includes(" " + kwNorm + " ")) {
-        next = cur.replace(new RegExp("(^|\\s)" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|$)", "ig"), " ").replace(/\s+/g, " ").trim();
-      } else {
-        next = (cur ? cur + " " + kw : kw) + " ";
-      }
+      const next = kw + " ";
       input.value = next;
       input.focus();
+      try { input.setSelectionRange(next.length, next.length); } catch {}
       syncChipStates();
       const url = new URL(window.location.href);
-      if (next.trim()) url.searchParams.set("q", next.trim());
-      else url.searchParams.delete("q");
+      url.searchParams.set("q", kw);
       history.replaceState(null, "", url.toString());
       runSearch(true);
     }
