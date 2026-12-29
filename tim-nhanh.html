@@ -682,7 +682,12 @@
     fetch("assets/catalog-index.json")
       .then(r => r.json())
       .then(d => {
-        REAL_ITEMS = d.items || [];
+        if (d.items_b64) {
+          const bytes = Uint8Array.from(atob(d.items_b64), c => c.charCodeAt(0));
+          REAL_ITEMS = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        } else {
+          REAL_ITEMS = d.items || [];
+        }
         document.getElementById("lastFetchBadge").textContent = `Cập nhật lần cuối: ${d.generated_at || "Hôm nay"} (${REAL_ITEMS.length} mẫu)`;
         runSearch(true);
       })
