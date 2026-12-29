@@ -266,7 +266,6 @@
         <button class="tab-btn" data-layout="2" onclick="setLayout(2, this)">3 cột</button>
         <button class="tab-btn" data-layout="3" onclick="setLayout(3, this)">5 cột</button>
       </div>
-      <button type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:0.78rem;" onclick="copyShareLink(this)">🔗 Copy link gửi khách</button>
     </div>
 
     <div class="meta-strip">
@@ -566,15 +565,6 @@
       if (currentLayout !== 1) url.searchParams.set("view", viewName);
       else url.searchParams.delete("view");
       history.replaceState(null, "", url.toString());
-    }
-
-    function copyShareLink(btn) {
-      syncUrlState();
-      navigator.clipboard?.writeText(window.location.href).then(() => {
-        const old = btn.textContent;
-        btn.textContent = "✓ Đã copy link!";
-        setTimeout(() => { btn.textContent = old; }, 1800);
-      });
     }
 
     function onTypeSearch() {
