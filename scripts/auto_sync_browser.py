@@ -29,7 +29,11 @@ MAX_TOTAL = 5000
 
 def load_index():
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+        d = json.load(f)
+    if "items" not in d and d.get("items_b64"):
+        raw = base64.b64decode(d["items_b64"]).decode("utf-8")
+        d["items"] = json.loads(raw)
+    return d
 
 
 def to_full_res(url: str) -> str:
@@ -355,13 +359,16 @@ def main():
             it[fld] = val
         it["brand_codes"] = sorted(codes)
 
-    data["items"] = sorted_items
+    data.pop("items", None)
+    data["items_b64"] = base64.b64encode(
+        json.dumps(sorted_items, ensure_ascii=False).encode("utf-8")
+    ).decode("ascii")
     data["rules"] = {"fetch_days": FETCH_DAYS, "retention_days": RETENTION_DAYS, "max_total": MAX_TOTAL}
     data["generated_at"] = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M")
 
     with open(INDEX_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"Saved {len(data['items'])} total items (pruned > {RETENTION_DAYS} days).")
+    print(f"Saved {len(sorted_items)} encoded items (pruned > {RETENTION_DAYS} days).")
 
     if not args.no_push:
         push_to_github()
