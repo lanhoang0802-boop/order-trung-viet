@@ -324,19 +324,19 @@ def main():
         "002": ["nike", "耐克", "air jordan", "air force", "air max", "sb dunk", "dunk low", "dunk", "jordan", "af1", "nk", "aj", "swoosh"],
         "003": ["balenciaga", "balenciag", "巴黎世家", "balen"],
         "004": ["gucci", "古奇", "古驰"],
-        "005": ["louis vuitton", "路易威登"],
+        "005": ["louis vuitton", "louisvuitton", "路易威登"],
         "006": ["dior", "迪奥"],
         "007": ["chanel", "香奈儿"],
         "008": ["prada", "普拉达"],
         "009": ["hermes", "hermès", "爱马仕"],
         "010": ["fear of god", "essentials", "essential", "fog"],
-        "011": ["ralph lauren", "拉夫劳伦", "polo"],
+        "011": ["ralph lauren", "ralphlauren", "拉夫劳伦", "polo"],
         "012": ["lululemon", "lulu"],
         "013": ["calvin klein", "ck"],
         "014": ["fendi", "芬迪"],
         "015": ["burberry", "博柏利", "巴宝莉"],
-        "016": ["chrome hearts", "克罗心"],
-        "017": ["stone island", "石头岛"],
+        "016": ["chrome hearts", "chromehearts", "克罗心"],
+        "017": ["stone island", "stoneisland", "石头岛"],
         "018": ["off-white", "off white"],
         "019": ["supreme"],
         "020": ["new balance", "新百伦", "nb"],
@@ -348,6 +348,12 @@ def main():
         "026": ["asics", "salomon", "hoka", "vans", "converse", "on running"],
         "027": ["moncler", "canada goose", "arcteryx", "arc'teryx", "始祖鸟"],
         "028": ["lacoste", "tommy hilfiger", "fila", "under armour", "champion", "carhartt"],
+        "029": ["miu miu", "miumiu", "缪缪"],
+        "030": ["versace", "范思哲"],
+        "031": ["loewe", "罗意威"],
+        "032": ["celine", "思琳", "赛琳"],
+        "033": ["givenchy", "纪梵希"],
+        "034": ["bottega veneta", "bottega"],
     }
     aliases = sorted(((n, c) for c, ns in BRAND_CODES.items() for n in ns), key=lambda x: len(x[0]), reverse=True)
     for it in sorted_items:
@@ -356,6 +362,7 @@ def main():
             val = it.get(fld)
             if not val:
                 continue
+            val = val.replace("\xa0", " ")
             for alias, code in aliases:
                 pat = re.compile((r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])") if (alias.isascii() and len(alias) <= 4) else re.escape(alias), re.I)
                 if pat.search(val):
