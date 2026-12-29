@@ -104,8 +104,8 @@
     @media (max-width: 720px) {
       .container { padding: 14px 10px 88px; }
       .search-panel { padding: 14px 12px; border-radius: 18px; margin-bottom: 14px; }
-      .chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
-      .chips::-webkit-scrollbar { display: none; }
+      .chips { flex-wrap: wrap; gap: 6px; }
+      .chip { padding: 5px 10px; font-size: 0.74rem; }
       .layout-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; width: 100%; }
       .tab-btn { padding: 8px 6px; font-size: 0.76rem; text-align: center; }
       .grid-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -409,13 +409,23 @@
     renderHistory();
     }
 
+    let historyExpanded = false;
+    function toggleHistoryExpand() {
+      historyExpanded = !historyExpanded;
+      renderHistory();
+    }
     function renderHistory() {
       const bar = document.getElementById("historyBar");
       const hist = getHistory();
       if (!hist.length) { bar.style.display = "none"; return; }
       bar.style.display = "flex";
+      const shown = historyExpanded ? hist : hist.slice(0, 3);
+      const moreBtn = hist.length > 3
+        ? `<button class="chip" onclick="toggleHistoryExpand()">${historyExpanded ? "▴ Thu gọn" : `+${hist.length - 3} xem thêm`}</button>`
+        : "";
       bar.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);font-weight:700;">Tìm gần đây:</span>`
-        + hist.map(h => `<button class="chip chip-hist" onclick="pickKw('${h.replace(/'/g, "\\'")}')">${h}</button>`).join("")
+        + shown.map(h => `<button class="chip chip-hist" onclick="pickKw('${h.replace(/'/g, "\\'")}')">${h}</button>`).join("")
+        + moreBtn
         + `<button class="chip" onclick="clearHistory()" title="Xóa lịch sử">✕ Xóa</button>`;
     }
 
