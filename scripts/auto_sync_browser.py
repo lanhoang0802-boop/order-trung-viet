@@ -95,6 +95,7 @@ def parse_item(it: dict, shop: dict):
         return None
     if any(p in low for p in (
         "add friends", "qr code", "wechat", "whatsapp", "telegram", "viber",
+        "cross-border wholesale", "our main markets include", "wholesale business",
         "二维码", "扫码", "加微信", "加微", "加v", "微信号", "相册共享",
         "wgstores.com", "wecatalog.cn", "yupoo.com", "szwego.com"
     )):
