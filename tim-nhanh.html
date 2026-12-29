@@ -285,17 +285,17 @@
 
   <script>
     const VN_TO_CN = {
-      "túi": ["包", "男包", "女包", "手提包", "斜挎包", "背包", "单肩包"],
-      "túi xách": ["包", "手提包", "女包", "单肩包"],
-      "giày": ["鞋", "运动鞋", "板鞋", "跑步鞋", "皮鞋", "休闲鞋"],
-      "giày dép": ["鞋", "拖鞋", "凉鞋", "运动鞋"],
-      "kính": ["眼镜", "墨镜", "太阳镜", "镜框"],
-      "mắt kính": ["眼镜", "墨镜", "太阳镜"],
+      "túi": ["男包", "女包", "手提包", "斜挎包", "单肩包", "双肩包", "背包", "托特包", "水桶包", "邮差包", "小方包", "链条包"],
+      "túi xách": ["手提包", "女包", "单肩包", "斜挎包", "链条包"],
+      "giày": ["运动鞋", "板鞋", "跑步鞋", "皮鞋", "休闲鞋", "拖鞋", "凉鞋", "老爹鞋", "帆布鞋"],
+      "giày dép": ["运动鞋", "板鞋", "拖鞋", "凉鞋", "皮鞋"],
+      "kính": ["眼镜", "墨镜", "太阳镜", "镜框", "光学镜"],
+      "mắt kính": ["眼镜", "墨镜", "太阳镜", "镜框"],
       "giảm giá": ["特价", "清仓", "折扣", "秒杀", "福利"],
       "特价": ["特价", "清仓", "折扣"],
       "sale": ["特价", "清仓", "折扣"],
-      "áo": ["衣", "T恤", "卫衣", "外套", "衬衫", "夹克", "羽绒服"],
-      "quần": ["裤", "牛仔裤", "休闲裤", "短裤", "长裤"],
+      "áo": ["外套", "夹克", "卫衣", "针织衫", "毛衣", "衬衫", "t恤", "短袖", "羽绒服", "棉服", "上衣"],
+      "quần": ["牛仔裤", "休闲裤", "短裤", "长裤", "运动裤", "阔腿裤", "西裤"],
       "thắt lưng": ["皮带", "腰带"],
       "dây nịt": ["皮带", "腰带"],
       "ví": ["钱包", "卡包", "短夹"],
@@ -434,7 +434,7 @@
       }
       for (const tok of rest.split(/\s+/).filter(Boolean)) {
         const mapped = VN_TO_CN[tok] ? VN_TO_CN[tok].map(x => x.toLowerCase()) : [tok];
-        groups.push({ label: tok, terms: Array.from(new Set([tok, ...mapped])) });
+        groups.push({ label: tok, terms: Array.from(new Set(mapped)) });
       }
       return groups;
     }
@@ -656,6 +656,12 @@
         ? `Khớp (7 ngày): ${groups.map(g => `<span class="cn-badge">${g.label} → ${g.terms.slice(0, 4).join(" / ")}</span>`).join(" + ")}`
         : "Đang hiển thị mẫu mới nhất trong 7 ngày gần nhất";
 
+      const scoreMatch = (it) => {
+        if (!groups.length) return 0;
+        const head = ((it.title || "").slice(0, 55) + " " + (it.title_vi || "").slice(0, 55)).toLowerCase();
+        return groups.reduce((acc, g) => acc + (g.terms.some(t => head.includes(t)) ? 1 : 0), 0);
+      };
+
       filteredItems = REAL_ITEMS
         .filter(it => {
           if (isSpamOrQr(it)) return false;
@@ -663,7 +669,7 @@
           const text = ((it.title || "") + " " + (it.title_vi || "") + " " + (it.brand_codes || []).join(" ")).toLowerCase();
           return groups.every(g => g.terms.some(t => text.includes(t)));
         })
-        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        .sort((a, b) => (scoreMatch(b) - scoreMatch(a)) || ((b.timestamp || 0) - (a.timestamp || 0)));
 
       renderItems();
     }
