@@ -375,11 +375,11 @@
     function buildMiniThumbs(it, idx) {
       const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
       if (imgs.length <= 1) return "";
-      const maxThumbs = imgs.length > 10 ? 9 : imgs.length;
+      const maxThumbs = imgs.length > 5 ? 4 : imgs.length;
       const shown = imgs.slice(0, maxThumbs).map(src =>
         `<img src="${src}" referrerpolicy="no-referrer" loading="lazy" onclick="openGallery(${idx})" alt="Ảnh phụ"/>`
       ).join("");
-      const more = imgs.length > 10 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 9}</div>` : "";
+      const more = imgs.length > 5 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 4}</div>` : "";
       return `<div class="mini-thumbs">${shown}${more}</div>`;
     }
 
