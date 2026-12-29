@@ -109,7 +109,7 @@
         <button class="tab-btn" onclick="setLayout(4, this)">Mẫu 4: So Sánh 2 Cột</button>
       </div>
       <label style="font-size:0.82rem;font-weight:600;color:var(--muted);">
-        <input type="checkbox" id="useDemo100" checked onchange="runSearch(true)" /> Dùng 120 mẫu test để thử Infinite Scroll (30 → 100)
+        <input type="checkbox" id="useDemo100" onchange="runSearch(true)" /> Dùng thêm 120 mẫu giả lập để test cuộn 100 kết quả
       </label>
     </div>
 
@@ -191,7 +191,10 @@
     });
 
     let REAL_ITEMS = [];
-    fetch("assets/catalog-index.json").then(r => r.json()).then(d => { REAL_ITEMS = d.items || []; }).catch(() => {});
+    fetch("assets/catalog-index.json")
+      .then(r => r.json())
+      .then(d => { REAL_ITEMS = d.items || []; runSearch(true); })
+      .catch(() => {});
 
     let currentLayout = 1;
     let filteredItems = [];
