@@ -195,7 +195,17 @@
     let REAL_ITEMS = [];
     fetch("assets/catalog-index.json")
       .then(r => r.json())
-      .then(d => { REAL_ITEMS = d.items || []; runSearch(true); })
+      .then(d => {
+        if (d.items_b64) {
+          const bin = atob(d.items_b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          REAL_ITEMS = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        } else {
+          REAL_ITEMS = d.items || [];
+        }
+        runSearch(true);
+      })
       .catch(() => {});
 
     let currentLayout = 1;
