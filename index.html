@@ -156,9 +156,39 @@
       z-index: 50;
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.85);
       border-bottom: 1px solid var(--border-subtle);
       transition: background-color 0.6s ease, border-color 0.6s ease;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--orange);
+      background: var(--orange-soft);
+      transform: translateY(-1px);
+    }
+
+    .nav-links a.active {
+      color: var(--orange);
+      background: var(--orange-soft);
+      font-weight: 700;
     }
 
     body.theme-matte .navbar {
@@ -1427,9 +1457,9 @@
         <span>Dịch Vụ Order Trung Việt</span>
       </div>
       <nav class="nav-links">
-        <a href="#order-process">Chi phí &amp; Quy trình</a>
-        <a href="#coaching-ai">Học Tự Order &amp; Web AI</a>
+        <a href="index.html" class="active">Trang chủ</a>
         <a href="catalog.html">Kho mẫu nội địa</a>
+        <a href="tim-nhanh.html">Tìm sản phẩm</a>
         <a href="blog.html">Blog &amp; Cẩm nang</a>
         <a href="album.html">Album hàng thật</a>
       </nav>
@@ -1441,9 +1471,9 @@
       </div>
     </div>
     <nav class="mobile-drawer" id="mobileDrawer">
-      <a href="#order-process" onclick="this.parentElement.classList.remove('open')">01 · Chi phí &amp; Quy trình Order</a>
-      <a href="#coaching-ai" onclick="this.parentElement.classList.remove('open')">02 · Học Tự Order &amp; Web AI</a>
+      <a href="index.html" class="active">Trang chủ</a>
       <a href="catalog.html">Kho mẫu nội địa (Szwego)</a>
+      <a href="tim-nhanh.html">Tìm sản phẩm (VN → 中文)</a>
       <a href="blog.html">Blog &amp; Cẩm nang</a>
       <a href="album.html">Album hàng thật</a>
     </nav>
@@ -1722,6 +1752,45 @@
           </div>
         </article>
       </div>
+
+      <!-- Full Course Pricing Box (50 Million VND) -->
+      <article class="custom-option-card reveal" style="margin-bottom: 24px; border-color: rgba(232,76,0,0.28);">
+        <div>
+          <div class="story-kicker">Trọn Khóa Kèm 1-1 · Tự Chủ Hoàn Toàn 100%</div>
+          <h3>Học phí Trọn Khóa: <span style="color:var(--orange-bright);">50.000.000đ</span></h3>
+          <p style="color: var(--text-muted); margin-bottom: 14px; font-size: 0.96rem;">
+            Đây không chỉ là khóa học lý thuyết, mà là <strong>chuyển giao trọn bộ hệ thống kinh doanh thực chiến 1-1</strong> giúp chủ shop tự chủ từ nguồn hàng đến công nghệ AI:
+          </p>
+          <ul class="step-list" style="margin-bottom: 16px;">
+            <li><span class="step-num">1</span><span><strong>Tiết kiệm chi phí làm Web &amp; Công cụ:</strong> Thuê ngoài thiết kế một Website tích hợp tìm kiếm kho hàng tự động như trang này tốn từ <strong>20 – 35 triệu</strong>. Trong khóa học, bạn được hướng dẫn tự dựng và làm chủ hoàn toàn bằng AI.</span></li>
+            <li><span class="step-num">2</span><span><strong>Cắt đứt phí trung gian vĩnh viễn:</strong> Order qua dịch vụ ngoài tốn 5%–15% mỗi đơn; chỉ cần nhập vài lô hàng đầu tiên là bạn đã <strong>hoàn vốn học phí</strong> và giữ lại toàn bộ biên lợi nhuận cho shop.</span></li>
+            <li><span class="step-num">3</span><span><strong>Kèm 1-1 đến khi chạy thật:</strong> Cầm tay chỉ việc cả 3 học phần (Alipay/vận chuyển + Tìm nguồn gốc Taobao/1688/Poizon/Szwego + Gemini AI quản trị Web &amp; Fanpage).</span></li>
+          </ul>
+          <div>
+            <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange btn-attention">⚡ Đăng ký tư vấn Khóa Trọn Gói 50tr →</a>
+          </div>
+        </div>
+        <div class="custom-steps-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 4px;">
+            <strong style="font-size:0.86rem;">So sánh đầu tư 1 lần vs. Phụ thuộc lâu dài</strong>
+            <span class="status-dot">Hoàn vốn nhanh</span>
+          </div>
+          <div class="custom-step-item">
+            <span class="custom-step-num">✓</span>
+            <div>
+              <strong>Trọn gói 3 Học phần (50.000.000đ)</strong>
+              <span>Sở hữu tài khoản gốc + kỹ năng tìm xưởng + Website riêng + AI tự động hóa.</span>
+            </div>
+          </div>
+          <div class="custom-step-item">
+            <span class="custom-step-num">→</span>
+            <div>
+              <strong>Không phụ thuộc bên thứ ba</strong>
+              <span>Chủ động nhập hàng 24/7, tự chỉnh sửa web &amp; chạy nội dung bất cứ lúc nào.</span>
+            </div>
+          </div>
+        </div>
+      </article>
 
       <!-- Extra Option: On-Demand / Custom Troubleshooting 1-1 -->
       <article class="custom-option-card reveal">
