@@ -24,8 +24,9 @@ GITHUB_REPO = "lanhoang0802-boop/order-trung-viet"
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
 FETCH_DAYS = 10
+MAX_PER_SHOP = 500
 RETENTION_DAYS = 60
-MAX_TOTAL = 5000
+MAX_TOTAL = 15000
 
 
 def load_index():
@@ -161,28 +162,30 @@ def sync_shop(browser, shop: dict, known_ids: set, fetch_cutoff_ms: int, retenti
         if not items:
             return
 
-        all_past_retention = True
+        all_past_cutoff = True
         for raw in items:
             parsed = parse_item(raw, shop)
             if not parsed:
                 continue
             if parsed["timestamp"] and parsed["timestamp"] < retention_cutoff_ms:
                 continue
-            all_past_retention = False
             if parsed["id"] in seen_local:
                 continue
             seen_local.add(parsed["id"])
 
             if parsed["id"] in known_ids:
+                all_past_cutoff = False
                 # Refresh existing item with full images/price/search_code
                 updated_existing.append(parsed)
             else:
                 if backfill_target > 0:
+                    all_past_cutoff = False
                     captured_new.append(parsed)
                 elif not parsed["timestamp"] or parsed["timestamp"] >= fetch_cutoff_ms:
+                    all_past_cutoff = False
                     captured_new.append(parsed)
 
-        if all_past_retention and (len(captured_new) > 0 or len(updated_existing) > 0):
+        if all_past_cutoff and (len(captured_new) > 0 or len(updated_existing) > 0):
             stop_paging = True
 
     page.on("response", on_response)
@@ -201,12 +204,51 @@ def sync_shop(browser, shop: dict, known_ids: set, fetch_cutoff_ms: int, retenti
                 pass
 
         max_scrolls = 55 if backfill_target > 0 else 35
-        target_cap = backfill_target if backfill_target > 0 else 600
+        target_cap = backfill_target if backfill_target > 0 else MAX_PER_SHOP
         for _ in range(max_scrolls):
             if stop_paging or len(captured_new) >= target_cap:
                 break
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             page.wait_for_timeout(1200)
+
+        # Fallback: if shop_detail scroll didn't trigger list API (e.g. Shop #2), query /album/personal/all directly
+        if len(captured_new) == 0 and len(updated_existing) == 0:
+            page_idx = 1
+            while len(captured_new) < target_cap and page_idx <= 25:
+                res = page.evaluate(
+                    """async ([albumId, pageIdx]) => {
+                        const u = `/album/personal/all?albumId=${encodeURIComponent(albumId)}&searchValue=&pageIndex=${pageIdx}`;
+                        const r = await fetch(u, { credentials: 'include' });
+                        return await r.json();
+                    }""",
+                    [shop["id"], page_idx],
+                )
+                items = (res.get("result") or {}).get("items") or [] if res.get("errcode") == 0 else []
+                if not items:
+                    break
+                hit_stop = False
+                for raw in items:
+                    parsed = parse_item(raw, shop)
+                    if not parsed:
+                        continue
+                    if parsed["timestamp"] and parsed["timestamp"] < retention_cutoff_ms:
+                        hit_stop = True
+                        continue
+                    if parsed["id"] in seen_local:
+                        continue
+                    seen_local.add(parsed["id"])
+                    if parsed["id"] in known_ids:
+                        updated_existing.append(parsed)
+                        if backfill_target == 0:
+                            hit_stop = True
+                    elif backfill_target > 0 or not parsed["timestamp"] or parsed["timestamp"] >= fetch_cutoff_ms:
+                        captured_new.append(parsed)
+                    else:
+                        hit_stop = True
+                if hit_stop or len(items) < 20:
+                    break
+                page_idx += 1
+                page.wait_for_timeout(400)
     finally:
         context.close()
 
@@ -248,10 +290,18 @@ def main():
     args = parser.parse_args()
 
     data = load_index()
-    known_ids = {it["id"] for it in data.get("items", [])}
+    existing_items = data.get("items", [])
+    known_ids = {it["id"] for it in existing_items}
     now_utc = datetime.now(timezone.utc)
-    fetch_cutoff_ms = int((now_utc - timedelta(days=FETCH_DAYS)).timestamp() * 1000)
+    default_fetch_cutoff_ms = int((now_utc - timedelta(days=FETCH_DAYS)).timestamp() * 1000)
     retention_cutoff_ms = int((now_utc - timedelta(days=RETENTION_DAYS)).timestamp() * 1000)
+
+    newest_by_shop = {}
+    for it in existing_items:
+        sid = it.get("shop_id")
+        ts = it.get("timestamp") or 0
+        if sid and ts > newest_by_shop.get(sid, 0):
+            newest_by_shop[sid] = ts
 
     all_new = []
     all_refreshed = []
@@ -264,8 +314,9 @@ def main():
         try:
             for shop in data["shops"]:
                 prev_total = shop.get("last_total")
+                shop_cutoff_ms = newest_by_shop.get(shop["id"]) or default_fetch_cutoff_ms
                 new_items, refreshed, cur_total = sync_shop(
-                    browser, shop, known_ids, fetch_cutoff_ms, retention_cutoff_ms, args.backfill
+                    browser, shop, known_ids, shop_cutoff_ms, retention_cutoff_ms, args.backfill
                 )
                 n_new = len(new_items)
                 if cur_total is not None and prev_total is not None:
