@@ -12,6 +12,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -362,7 +363,7 @@ def main():
             val = it.get(fld)
             if not val:
                 continue
-            val = val.replace("\xa0", " ")
+            val = unicodedata.normalize("NFKC", val.replace("\xa0", " "))
             for alias, code in aliases:
                 pat = re.compile((r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])") if (alias.isascii() and len(alias) <= 4) else re.escape(alias), re.I)
                 if pat.search(val):
