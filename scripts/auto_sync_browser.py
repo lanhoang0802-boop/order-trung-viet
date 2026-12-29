@@ -314,6 +314,47 @@ def main():
                 pass
             time.sleep(0.08)
 
+    # Mask brand names into #001-#023 codes
+    BRAND_CODES = {
+        "001": ["adidas", "阿迪达斯", "三叶草", "adi", "das"],
+        "002": ["nike", "耐克", "air jordan", "air force"],
+        "003": ["balenciaga", "balenciag", "巴黎世家", "balen"],
+        "004": ["gucci", "古奇", "古驰"],
+        "005": ["louis vuitton", "路易威登"],
+        "006": ["dior", "迪奥"],
+        "007": ["chanel", "香奈儿"],
+        "008": ["prada", "普拉达"],
+        "009": ["hermes", "hermès", "爱马仕"],
+        "010": ["fear of god", "essentials", "essential", "fog"],
+        "011": ["ralph lauren", "拉夫劳伦", "polo"],
+        "012": ["lululemon", "lulu"],
+        "013": ["calvin klein", "ck"],
+        "014": ["fendi", "芬迪"],
+        "015": ["burberry", "博柏利", "巴宝莉"],
+        "016": ["chrome hearts", "克罗心"],
+        "017": ["stone island", "石头岛"],
+        "018": ["off-white", "off white"],
+        "019": ["supreme"],
+        "020": ["new balance", "新百伦", "nb"],
+        "021": ["mlb"],
+        "022": ["puma", "彪马"],
+        "023": ["ysl", "saint laurent", "圣罗兰"],
+    }
+    aliases = sorted(((n, c) for c, ns in BRAND_CODES.items() for n in ns), key=lambda x: len(x[0]), reverse=True)
+    for it in sorted_items:
+        codes = set(it.get("brand_codes") or [])
+        for fld in ("title", "title_vi"):
+            val = it.get(fld)
+            if not val:
+                continue
+            for alias, code in aliases:
+                pat = re.compile((r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])") if (alias.isascii() and len(alias) <= 4) else re.escape(alias), re.I)
+                if pat.search(val):
+                    codes.add(code)
+                    val = pat.sub(f"#{code}", val)
+            it[fld] = val
+        it["brand_codes"] = sorted(codes)
+
     data["items"] = sorted_items
     data["rules"] = {"fetch_days": FETCH_DAYS, "retention_days": RETENTION_DAYS, "max_total": MAX_TOTAL}
     data["generated_at"] = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M")
