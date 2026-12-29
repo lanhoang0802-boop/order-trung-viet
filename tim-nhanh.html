@@ -255,10 +255,11 @@
 
     <div class="controls-bar">
       <div class="layout-tabs">
-        <button class="tab-btn active" onclick="setLayout(1, this)">Grid</button>
-        <button class="tab-btn" onclick="setLayout(2, this)">3 cột</button>
-        <button class="tab-btn" onclick="setLayout(3, this)">5 cột</button>
+        <button class="tab-btn active" data-layout="1" onclick="setLayout(1, this)">Grid</button>
+        <button class="tab-btn" data-layout="2" onclick="setLayout(2, this)">3 cột</button>
+        <button class="tab-btn" data-layout="3" onclick="setLayout(3, this)">5 cột</button>
       </div>
+      <button type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:0.78rem;" onclick="copyShareLink(this)">🔗 Copy link gửi khách</button>
     </div>
 
     <div class="meta-strip">
@@ -535,10 +536,33 @@
       });
     }
 
+    function syncUrlState() {
+      const url = new URL(window.location.href);
+      const q = document.getElementById("qInput").value.trim();
+      if (q) url.searchParams.set("q", q);
+      else url.searchParams.delete("q");
+      const viewName = currentLayout === 2 ? "3col" : currentLayout === 3 ? "5col" : "grid";
+      if (currentLayout !== 1) url.searchParams.set("view", viewName);
+      else url.searchParams.delete("view");
+      history.replaceState(null, "", url.toString());
+    }
+
+    function copyShareLink(btn) {
+      syncUrlState();
+      navigator.clipboard?.writeText(window.location.href).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✓ Đã copy link!";
+        setTimeout(() => { btn.textContent = old; }, 1800);
+      });
+    }
+
     function onTypeSearch() {
       syncChipStates();
       clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => runSearch(true), 180);
+      debounceTimer = setTimeout(() => {
+        syncUrlState();
+        runSearch(true);
+      }, 180);
     }
 
     function pickTag(kw) {
@@ -548,24 +572,21 @@
       input.focus();
       try { input.setSelectionRange(next.length, next.length); } catch {}
       syncChipStates();
-      const url = new URL(window.location.href);
-      url.searchParams.set("q", kw);
-      history.replaceState(null, "", url.toString());
+      syncUrlState();
       runSearch(true);
     }
 
     function pickHistory(kw) {
       document.getElementById("qInput").value = kw;
       syncChipStates();
-      const url = new URL(window.location.href);
-      url.searchParams.set("q", kw);
-      history.replaceState(null, "", url.toString());
+      syncUrlState();
       saveHistory(kw);
       runSearch(true);
     }
 
     function copySaleLink(btn) {
-      const url = `${window.location.origin}${window.location.pathname}?q=${encodeURIComponent("特价")}`;
+      const viewName = currentLayout === 2 ? "3col" : currentLayout === 3 ? "5col" : "grid";
+      const url = `${window.location.origin}${window.location.pathname}?q=${encodeURIComponent("特价")}&view=${viewName}`;
       navigator.clipboard?.writeText(url).then(() => {
         const old = btn.textContent;
         btn.textContent = "✓ Đã copy link giảm giá!";
@@ -576,7 +597,8 @@
     function setLayout(num, btn) {
       currentLayout = num;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
+      syncUrlState();
       renderItems();
     }
 
@@ -930,10 +952,18 @@
 
     setBag(getBag());
     renderHistory();
-    const initQ = new URLSearchParams(window.location.search).get("q");
+    const urlParams = new URLSearchParams(window.location.search);
+    const initQ = urlParams.get("q");
     if (initQ) {
       document.getElementById("qInput").value = initQ;
+      syncChipStates();
     }
+    const initView = (urlParams.get("view") || urlParams.get("layout") || "").toLowerCase();
+    if (initView === "2" || initView === "3col") currentLayout = 2;
+    else if (initView === "3" || initView === "5col") currentLayout = 3;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", Number(b.getAttribute("data-layout")) === currentLayout);
+    });
     fetch("assets/catalog-index.json")
       .then(r => r.json())
       .then(d => {
