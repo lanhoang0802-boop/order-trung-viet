@@ -69,7 +69,11 @@
     .card-1 img { width: 100%; height: 100%; object-fit: cover; }
     .card-1 .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .card-1 .title { font-size: 0.84rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; color: var(--text); }
-    .card-1 .title.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .card-1 .title-wrap { cursor: pointer; }
+    .card-1 .title-wrap.expanded .title { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .expand-hint { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--orange); margin-top: 2px; }
+    .card-1 .title-wrap.expanded .expand-hint::after { content: "▴ Thu gọn"; }
+    .card-1 .title-wrap:not(.expanded) .expand-hint::after { content: "▾ Xem thêm"; }
     .mini-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; overflow: hidden; }
     .mini-thumbs img { width: 100%; height: 34px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: #f3f4f6; }
     .mini-more { height: 34px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; color: var(--text); cursor: pointer; }
@@ -698,7 +702,7 @@
         const btns = buildButtons(it, idx);
 
         if (currentLayout === 1) {
-          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title" onclick="this.classList.toggle('expanded')" title="Bấm để xem đầy đủ">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div><span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
