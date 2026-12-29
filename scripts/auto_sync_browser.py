@@ -319,13 +319,10 @@ def main():
                 pass
             time.sleep(0.08)
 
-    # Mask brand names into #001-#023 codes
+    # Universal Rule: Mask ONLY core brand trademarks (#001-#035);
+    # keep all model/silhouette names (Dunk, Samba, 2002R, Track, XT-6, etc.) intact for exact search.
     BRAND_CODES = {
         "001": ["adidas", "阿迪达斯", "三叶草", "adi", "das"],
-        "002D": ["sb dunk", "dunk low", "dunk"],
-        "002A": ["air jordan", "jordan", "aj"],
-        "002F": ["air force", "af1"],
-        "002M": ["air max"],
         "002": ["nike", "耐克", "nk", "swoosh"],
         "003": ["balenciaga", "balenciag", "巴黎世家", "balen"],
         "004": ["gucci", "古奇", "古驰"],
@@ -349,16 +346,26 @@ def main():
         "022": ["puma", "彪马"],
         "023": ["ysl", "saint laurent", "圣罗兰"],
         "024": ["the north face", "north face", "北面", "tnf"],
-        "025": ["stussy", "travis scott", "fragment design", "fragment", "cdg", "comme des garcons"],
-        "026": ["asics", "salomon", "hoka", "vans", "converse", "on running"],
-        "027": ["moncler", "canada goose", "arcteryx", "arc'teryx", "始祖鸟"],
-        "028": ["lacoste", "tommy hilfiger", "fila", "under armour", "champion", "carhartt"],
-        "029": ["miu miu", "miumiu", "缪缪"],
-        "030": ["versace", "范思哲"],
-        "031": ["loewe", "罗意威"],
-        "032": ["celine", "思琳", "赛琳"],
-        "033": ["givenchy", "纪梵希"],
-        "034": ["bottega veneta", "bottega"],
+        "025": ["stussy", "travis scott", "fragment design", "cdg", "comme des garcons"],
+        "026": ["asics"],
+        "027": ["salomon"],
+        "028": ["hoka"],
+        "029": ["vans"],
+        "030": ["converse"],
+        "031": ["moncler"],
+        "032": ["canada goose"],
+        "033": ["arcteryx", "arc'teryx", "始祖鸟"],
+        "034": ["lacoste"],
+        "035": ["jordan", "air jordan", "aj"],
+        "036": ["fila"],
+        "037": ["champion"],
+        "038": ["carhartt"],
+        "039": ["miu miu", "miumiu", "缪缪"],
+        "040": ["versace", "范思哲"],
+        "041": ["loewe", "罗意威"],
+        "042": ["celine", "思琳", "赛琳"],
+        "043": ["givenchy", "纪梵希"],
+        "044": ["bottega veneta", "bottega"],
     }
     aliases = sorted(((n, c) for c, ns in BRAND_CODES.items() for n in ns), key=lambda x: len(x[0]), reverse=True)
     for it in sorted_items:
