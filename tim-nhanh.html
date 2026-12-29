@@ -385,11 +385,8 @@
 
     function buildButtons(it) {
       const code = it.search_code || (it.id || "").slice(-8);
-      const est = calcEstVnd(it.price_rmb);
-      const priceBtn = est ? `<span class="btn btn-price">~${est}</span>` : "";
       return `
         <a href="${it.link}" target="_blank" rel="noopener" class="btn btn-ghost">${code} ↗</a>
-        ${priceBtn}
         <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">Liên hệ</a>
       `;
     }
