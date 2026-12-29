@@ -22,7 +22,7 @@ jobs:
           pip install playwright
           playwright install chromium
       - name: Run incremental Szwego sync
-        run: python scripts/auto_sync_browser.py --no-push
+        run: python -u scripts/auto_sync_browser.py --no-push
       - name: Commit and push updated catalog-index.json
         run: |
           git config user.name "github-actions[bot]"
