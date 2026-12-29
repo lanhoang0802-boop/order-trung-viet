@@ -219,8 +219,6 @@
       <div class="layout-tabs">
         <button class="tab-btn active" onclick="setLayout(1, this)">Mẫu 1: Grid Thẻ</button>
         <button class="tab-btn" onclick="setLayout(2, this)">Mẫu 2: Lookbook Ảnh</button>
-        <button class="tab-btn" onclick="setLayout(3, this)">Mẫu 3: Danh Sách Chi Tiết</button>
-        <button class="tab-btn" onclick="setLayout(4, this)">Mẫu 4: So Sánh 2 Cột</button>
       </div>
     </div>
 
@@ -676,7 +674,7 @@
 
     function renderItems() {
       const container = document.getElementById("resultsContainer");
-      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : currentLayout === 3 ? "grid-list" : "grid-compare";
+      container.className = currentLayout === 1 ? "grid-cards" : "grid-lookbook";
 
       const slice = filteredItems.slice(0, visibleCount);
       document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả (7 ngày gần nhất)`;
@@ -702,13 +700,7 @@
         if (currentLayout === 1) {
           return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title" onclick="this.classList.toggle('expanded')" title="Bấm để xem đầy đủ">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
-        if (currentLayout === 2) {
-          return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
-        }
-        if (currentLayout === 3) {
-          return `<article class="card-3"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div>${miniThumbs}<div style="font-weight:700;font-size:0.9rem;margin-top:6px;cursor:pointer;" onclick="openGallery(${idx})">${viTitle}</div></div><div class="card-actions">${btns}</div></article>`;
-        }
-        return `<article class="card-4"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div style="min-width:0;flex:1;">${miniThumbs}<div style="font-weight:700;font-size:0.84rem;margin:6px 0 8px;cursor:pointer;" onclick="openGallery(${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+        return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
 
       const sentinel = document.getElementById("scrollSentinel");
