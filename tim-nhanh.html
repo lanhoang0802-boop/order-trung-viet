@@ -497,6 +497,15 @@
       return Math.round(priceRmb * 5000 + 100000).toLocaleString("vi-VN") + "đ";
     }
 
+    function calcCompactVnd(priceRmb) {
+      if (!priceRmb || priceRmb <= 0) return null;
+      const vnd = Math.round(priceRmb * 5000 + 100000);
+      if (vnd >= 1000000) {
+        return parseFloat((vnd / 1000000).toFixed(3)) + "tr";
+      }
+      return Math.round(vnd / 1000) + "k";
+    }
+
     function buildQueryGroups(query) {
       let rest = stripAccents(query);
       if (!rest) return [];
@@ -967,7 +976,9 @@
 
       container.innerHTML = slice.map((it, idx) => {
         const est = calcEstVnd(it.price_rmb);
+        const estCompact = calcCompactVnd(it.price_rmb);
         const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
+        const compactPriceBadge = estCompact ? `<span class="price-overlay">~${estCompact}</span>` : "";
         const viTitle = translateCnTitle(it);
         const miniThumbs = buildMiniThumbs(it, idx);
         const btns = buildButtons(it, idx);
@@ -978,9 +989,9 @@
           return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 3) {
-          return `<article class="card-compact"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="openGallery(${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-compact"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="openGallery(${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
-        return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+        return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
 
       const sentinel = document.getElementById("scrollSentinel");
