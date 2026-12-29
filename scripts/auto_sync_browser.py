@@ -11,6 +11,8 @@ import base64
 import json
 import os
 import re
+import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
@@ -272,15 +274,42 @@ def main():
             sf.write("\n".join(summary_lines) + "\n\n")
 
     merged = {it["id"]: it for it in data.get("items", [])}
+    old_vi_map = {it["id"]: it.get("title_vi", "") for it in data.get("items", []) if it.get("title_vi")}
     for it in all_refreshed + all_new:
+        if it["id"] in old_vi_map and not it.get("title_vi"):
+            it["title_vi"] = old_vi_map[it["id"]]
         merged[it["id"]] = it
 
     active_items = [
         it for it in merged.values()
         if not it.get("timestamp") or it["timestamp"] >= retention_cutoff_ms
     ]
-    sorted_items = sorted(active_items, key=lambda x: x.get("timestamp", 0), reverse=True)
-    data["items"] = sorted_items[:MAX_TOTAL]
+    sorted_items = sorted(active_items, key=lambda x: x.get("timestamp", 0), reverse=True)[:MAX_TOTAL]
+
+    # Translate any item missing title_vi (zh-CN -> vi) in batches via gtx
+    to_translate = [it for it in sorted_items if it.get("title") and not it.get("title_vi")]
+    if to_translate:
+        print(f"Translating {len(to_translate)} items to Vietnamese...")
+        def gtx_translate(text: str) -> str:
+            url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=vi&dt=t"
+            body = urllib.parse.urlencode({"q": text}).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                res = json.loads(r.read().decode("utf-8"))
+            return "".join(seg[0] for seg in res[0] if seg[0])
+        for i in range(0, len(to_translate), 12):
+            chunk = to_translate[i:i+12]
+            try:
+                out = gtx_translate("\n###\n".join(it["title"][:280].replace("\n", " ") for it in chunk))
+                parts = [x.strip() for x in out.split("###")]
+                if len(parts) == len(chunk):
+                    for it, vi in zip(chunk, parts):
+                        it["title_vi"] = vi
+            except Exception:
+                pass
+            time.sleep(0.08)
+
+    data["items"] = sorted_items
     data["rules"] = {"fetch_days": FETCH_DAYS, "retention_days": RETENTION_DAYS, "max_total": MAX_TOTAL}
     data["generated_at"] = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M")
 
