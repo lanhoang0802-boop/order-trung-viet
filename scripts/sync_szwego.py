@@ -63,7 +63,7 @@ def fetch_shop_items(shop_id: str, cookie: str, known_ids: set, cutoff_ms: int):
                 "image": imgs[0] if imgs else "",
                 "timestamp": ts,
                 "date": datetime.fromtimestamp(ts / 1000, tz=timezone(timedelta(hours=7))).strftime("%Y-%m-%d") if ts else "",
-                "link": f"https://www.szwego.com/static/index.html#/shop_detail/{shop_id}",
+                "link": f"https://www.szwego.com/static/index.html#/theme_detail/{shop_id}/{item_id}",
             })
         if hit_known_or_old:
             break
