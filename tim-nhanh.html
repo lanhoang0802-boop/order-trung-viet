@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Tìm nhanh · Kho Hàng Nội Địa Trung Quốc Taobao, Szwego (Quận 7 TP.HCM)</title>
   <meta name="description" content="Tìm nhanh hàng nội địa Trung Quốc bằng tiếng Việt (tự động dịch sang tiếng Trung giản thể), hiển thị giá dự tính VNĐ, mã sản phẩm và hình ảnh gốc chất lượng cao." />
   <meta name="keywords" content="tìm nhanh hàng nội địa, order Szwego Quận 7, tìm hàng Trung Quốc bằng tiếng Việt, order Taobao TP.HCM" />
@@ -282,21 +283,40 @@
       "thắt lưng": ["皮带", "腰带"],
       "dây nịt": ["皮带", "腰带"],
       "ví": ["钱包", "卡包", "短夹"],
-      "balen": ["balen", "balenciaga", "巴黎世家"],
-      "balenciaga": ["balenciaga", "巴黎世家"],
-      "adidas": ["adidas", "阿迪达斯", "三叶草"],
-      "nike": ["nike", "耐克"],
-      "gucci": ["gucci", "古奇", "古驰"],
-      "lv": ["lv", "louis vuitton", "路易威登", "老花"],
-      "dior": ["dior", "迪奥"],
-      "ysl": ["ysl", "圣罗兰"],
-      "chanel": ["chanel", "香奈儿"],
-      "prada": ["prada", "普拉达"],
-      "hermes": ["hermes", "爱马仕"],
-      "nb": ["nb", "new balance", "新百伦"],
-      "ck": ["ck", "calvin"],
-      "fog": ["fog", "fear of god", "essential", "essentials"],
-      "essential": ["essential", "essentials", "fear of god", "fog"]
+      "balen": ["003", "#003"],
+      "balenciaga": ["003", "#003"],
+      "adidas": ["001", "#001"],
+      "adi": ["001", "#001"],
+      "das": ["001", "#001"],
+      "nike": ["002", "#002"],
+      "gucci": ["004", "#004"],
+      "lv": ["005", "#005"],
+      "louis vuitton": ["005", "#005"],
+      "dior": ["006", "#006"],
+      "chanel": ["007", "#007"],
+      "prada": ["008", "#008"],
+      "hermes": ["009", "#009"],
+      "fog": ["010", "#010"],
+      "essential": ["010", "#010"],
+      "essentials": ["010", "#010"],
+      "fear of god": ["010", "#010"],
+      "ralph lauren": ["011", "#011"],
+      "polo": ["011", "#011"],
+      "lulu": ["012", "#012"],
+      "lululemon": ["012", "#012"],
+      "ck": ["013", "#013"],
+      "fendi": ["014", "#014"],
+      "burberry": ["015", "#015"],
+      "chrome hearts": ["016", "#016"],
+      "stone island": ["017", "#017"],
+      "off-white": ["018", "#018"],
+      "off white": ["018", "#018"],
+      "supreme": ["019", "#019"],
+      "nb": ["020", "#020"],
+      "new balance": ["020", "#020"],
+      "mlb": ["021", "#021"],
+      "puma": ["022", "#022"],
+      "ysl": ["023", "#023"]
     };
 
     let REAL_ITEMS = [];
@@ -593,7 +613,7 @@
         .filter(it => {
           if (isSpamOrQr(it)) return false;
           if (it.timestamp && it.timestamp < sevenDaysAgo) return false;
-          const text = ((it.title || "") + " " + (it.title_vi || "")).toLowerCase();
+          const text = ((it.title || "") + " " + (it.title_vi || "") + " " + (it.brand_codes || []).join(" ")).toLowerCase();
           return groups.every(g => g.terms.some(t => text.includes(t)));
         })
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
