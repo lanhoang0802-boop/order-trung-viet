@@ -40,6 +40,8 @@
     .search-input:focus { border-color: var(--orange); }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 999px; font-weight: 600; font-size: 0.82rem; cursor: pointer; border: 1px solid transparent; text-decoration: none; }
     .btn-orange { background: var(--orange); color: #fff; }
+    .btn-save { background: #ffffff; color: #1d1d1f; border: 1.5px solid var(--orange); font-weight: 700; }
+    .btn-save:hover { background: #fff7ed; color: var(--orange); }
     .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-price { background: #fff7ed; color: #c2410c; border-color: #fed7aa; font-weight: 700; cursor: default; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
@@ -103,6 +105,22 @@
     .lb-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }
     .lb-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
     .lb-thumbs img.active { border-color: var(--orange); }
+
+    /* Floating Bag Button & Modals */
+    .bag-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: #1d1d1f; color: #fff; border: 2px solid var(--orange); font-weight: 800; font-size: 0.9rem; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
+    .bag-fab:hover { background: var(--orange); }
+    .bag-count { background: var(--orange); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 0.78rem; font-weight: 800; }
+    .bag-fab:hover .bag-count { background: #fff; color: var(--orange); }
+    dialog.form-modal { border: none; border-radius: 22px; padding: 22px; max-width: 520px; width: 94%; margin: auto; box-shadow: 0 28px 60px rgba(0,0,0,0.35); }
+    dialog.form-modal::backdrop { background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); }
+    .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 16px; }
+    .field-grid label { font-size: 0.78rem; font-weight: 700; color: var(--muted); display: grid; gap: 4px; }
+    .field-grid input { padding: 9px 12px; border-radius: 10px; border: 1.5px solid #d2d2d7; font-size: 0.88rem; outline: none; }
+    .field-grid input:focus { border-color: var(--orange); }
+    .bag-list { display: grid; gap: 10px; max-height: 50vh; overflow-y: auto; margin: 12px 0; }
+    .bag-item { display: grid; grid-template-columns: 60px 1fr; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; align-items: start; }
+    .bag-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
+    .bag-summary { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 12px; font-size: 0.86rem; margin-bottom: 12px; }
   
     /* Unified Header Hover & Highlight Effects */
     .navbar { position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: rgba(255, 255, 255, 0.88); border-bottom: 1px solid rgba(0,0,0,0.08); }
@@ -208,6 +226,46 @@
     <div id="lbActions" class="card-actions" style="margin-top:12px;"></div>
   </dialog>
 
+  <!-- Floating Bag Button -->
+  <button class="bag-fab" onclick="openBag()" aria-label="Mở túi hàng đã lưu">
+    🛍️ Túi hàng <span id="bagCount" class="bag-count">0</span>
+  </button>
+
+  <!-- Save Product Specs Dialog -->
+  <dialog id="saveDialog" class="form-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:1.05rem;">Lưu sản phẩm vào Túi hàng</strong>
+      <button onclick="document.getElementById('saveDialog').close()" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+    </div>
+    <p id="saveItemPreview" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></p>
+    <div class="field-grid">
+      <label>Size giày <input id="spShoe" type="text" placeholder="VD: 38, 41, 26cm" /></label>
+      <label>Size quần áo <input id="spClothes" type="text" placeholder="VD: M, L, XL" /></label>
+      <label>Màu <input id="spColor" type="text" placeholder="VD: Đen, Trắng" /></label>
+      <label>Cân nặng <input id="spWeight" type="text" placeholder="VD: 62kg" /></label>
+      <label style="grid-column:1/-1;">Chiều cao <input id="spHeight" type="text" placeholder="VD: 1m70 (Không điền cũng được)" /></label>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('saveDialog').close()">Thoát</button>
+      <button type="button" class="btn btn-orange" onclick="confirmSaveItem()">Lưu</button>
+    </div>
+  </dialog>
+
+  <!-- Bag / Cart Dialog -->
+  <dialog id="bagDialog" class="form-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="font-size:1.05rem;">🛍️ Túi hàng đã lưu</strong>
+      <button onclick="document.getElementById('bagDialog').close()" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+    </div>
+    <div id="bagList" class="bag-list"></div>
+    <div id="bagSummary" class="bag-summary"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" class="btn btn-ghost" onclick="clearBag()">Xóa hết</button>
+      <button type="button" class="btn btn-save" id="copyAllBagBtn" onclick="copyAllBag()">📋 Copy tất cả gửi Leon</button>
+      <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Mở Messenger</a>
+    </div>
+  </dialog>
+
   <script>
     const VN_TO_CN = {
       "túi": ["包", "男包", "女包", "手提包", "斜挎包", "背包", "单肩包"],
@@ -268,13 +326,15 @@
       hist = hist.slice(0, 8);
       try { localStorage.setItem("leon_search_history", JSON.stringify(hist)); } catch {}
       document.cookie = `leon_search_history=${encodeURIComponent(JSON.stringify(hist))}; max-age=${30*86400}; path=/; SameSite=Lax`;
-      renderHistory();
+      setBag(getBag());
+    renderHistory();
     }
 
     function clearHistory() {
       try { localStorage.removeItem("leon_search_history"); } catch {}
       document.cookie = "leon_search_history=; max-age=0; path=/";
-      renderHistory();
+      setBag(getBag());
+    renderHistory();
     }
 
     function renderHistory() {
@@ -340,36 +400,8 @@
       renderItems();
     }
 
-    const CN_VI_DICT = [
-      ["手提包", "Túi xách tay"], ["斜挎包", "Túi đeo chéo"], ["单肩包", "Túi đeo vai"],
-      ["邮差包", "Túi đưa thư"], ["双肩包", "Balo"], ["背包", "Balo"],
-      ["男包", "Túi nam"], ["女包", "Túi nữ"], ["钱包", "Ví"], ["卡包", "Ví thẻ"],
-      ["运动鞋", "Giày thể thao"], ["跑步鞋", "Giày chạy bộ"], ["板鞋", "Giày sneaker"],
-      ["休闲鞋", "Giày casual"], ["皮鞋", "Giày da"], ["拖鞋", "Dép"], ["凉鞋", "Sandal"],
-      ["太阳镜", "Kính râm"], ["墨镜", "Kính mát"], ["眼镜", "Mắt kính"],
-      ["羽绒服", "Áo phao"], ["外套", "Áo khoác"], ["夹克", "Áo jacket"],
-      ["卫衣", "Áo nỉ/hoodie"], ["针织衫", "Áo len"], ["毛衣", "Áo len"],
-      ["衬衫", "Áo sơ mi"], ["T恤", "Áo thun"], ["短袖", "Áo tay ngắn"], ["长袖", "Áo tay dài"],
-      ["牛仔裤", "Quần jean"], ["休闲裤", "Quần kaki/tây"], ["短裤", "Quần short"], ["长裤", "Quần dài"],
-      ["皮带", "Thắt lưng"], ["腰带", "Thắt lưng"],
-      ["巴黎世家", "Balenciaga"], ["阿迪达斯", "Adidas"], ["耐克", "Nike"],
-      ["古奇", "Gucci"], ["古驰", "Gucci"], ["路易威登", "Louis Vuitton"], ["迪奥", "Dior"],
-      ["香奈儿", "Chanel"], ["普拉达", "Prada"], ["爱马仕", "Hermès"], ["拉夫劳伦", "Ralph Lauren"],
-      ["头层牛皮", "Da bò lớp 1"], ["纯牛皮", "Da bò thật"], ["真皮", "Da thật"],
-      ["原版包装", "Full hộp/bao bì"], ["附带", "Kèm"], ["特价", "Giảm giá"], ["清仓", "Xả kho"],
-      ["折扣", "Ưu đãi"], ["新款", "Mẫu mới"], ["经典", "Kinh điển"], ["女款", "Nữ"], ["男款", "Nam"],
-      ["颜色", "Màu"], ["尺码", "Size"], ["尺寸", "Kích thước"], ["宽度", "Bản rộng"],
-      ["黑色", "Đen"], ["白色", "Trắng"], ["红色", "Đỏ"], ["蓝色", "Xanh"], ["藏青", "Xanh navy"],
-      ["天蓝", "Xanh da trời"], ["卡其", "Be/Khaki"], ["棕色", "Nâu"], ["灰色", "Xám"],
-      ["包", "Túi"], ["鞋", "Giày"], ["裤", "Quần"]
-    ];
-
-    function translateCnTitle(title) {
-      let out = (title || "").trim();
-      for (const [cn, vi] of CN_VI_DICT) {
-        if (out.includes(cn)) out = out.replaceAll(cn, ` ${vi} `);
-      }
-      return out.replace(/\s+/g, " ").trim();
+    function translateCnTitle(it) {
+      return (it.title_vi || it.title || "").trim();
     }
 
     function buildMiniThumbs(it, idx) {
@@ -383,12 +415,136 @@
       return `<div class="mini-thumbs">${shown}${more}</div>`;
     }
 
-    function buildButtons(it) {
+    function buildButtons(it, idx) {
       const code = it.search_code || (it.id || "").slice(-8);
       return `
         <a href="${it.link}" target="_blank" rel="noopener" class="btn btn-ghost">${code} ↗</a>
-        <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">Liên hệ</a>
+        <button type="button" class="btn btn-save" onclick="openSaveDialog(${idx})">Lưu sp</button>
       `;
+    }
+
+    // Bag (localStorage) logic
+    let pendingSaveIdx = null;
+    function getBag() {
+      try { return JSON.parse(localStorage.getItem("leon_saved_bag") || "[]"); } catch { return []; }
+    }
+    function setBag(items) {
+      try { localStorage.setItem("leon_saved_bag", JSON.stringify(items)); } catch {}
+      document.getElementById("bagCount").textContent = items.length;
+    }
+    function openSaveDialog(idx) {
+      pendingSaveIdx = idx;
+      const it = filteredItems[idx];
+      if (!it) return;
+      document.getElementById("saveItemPreview").textContent = `${it.search_code || it.id.slice(-8)} · ${translateCnTitle(it).slice(0, 90)}`;
+      ["spShoe", "spClothes", "spColor", "spWeight", "spHeight"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("saveDialog").showModal();
+    }
+    function confirmSaveItem() {
+      const it = filteredItems[pendingSaveIdx];
+      if (!it) return;
+      const bag = getBag();
+      bag.unshift({
+        id: it.id,
+        code: it.search_code || (it.id || "").slice(-8),
+        title_vi: translateCnTitle(it).slice(0, 110),
+        image: it.image,
+        link: it.link,
+        price_rmb: it.price_rmb || null,
+        shoe: document.getElementById("spShoe").value.trim(),
+        clothes: document.getElementById("spClothes").value.trim(),
+        color: document.getElementById("spColor").value.trim(),
+        weight: document.getElementById("spWeight").value.trim(),
+        height: document.getElementById("spHeight").value.trim()
+      });
+      setBag(bag);
+      document.getElementById("saveDialog").close();
+    }
+    function formatSpecs(b) {
+      const parts = [];
+      if (b.shoe) parts.push(`Size giày: ${b.shoe}`);
+      if (b.clothes) parts.push(`Size áo/quần: ${b.clothes}`);
+      if (b.color) parts.push(`Màu: ${b.color}`);
+      if (b.weight) parts.push(`Nặng: ${b.weight}`);
+      if (b.height) parts.push(`Cao: ${b.height}`);
+      return parts.join(" · ") || "Chưa ghi thông số";
+    }
+    function formatItemLine(b, i) {
+      const est = calcEstVnd(b.price_rmb);
+      const priceTxt = est ? `~${est}` : "Chưa có giá (nhờ Leon báo giá)";
+      return `${i + 1}. [${b.code}] ${b.title_vi}\n   Giá dự tính: ${priceTxt}\n   Thông số: ${formatSpecs(b)}\n   Link: ${b.link}`;
+    }
+    function openBag() {
+      const bag = getBag();
+      const list = document.getElementById("bagList");
+      const sumBox = document.getElementById("bagSummary");
+      if (!bag.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">Túi hàng đang trống. Bấm "Lưu sp" trên sản phẩm để thêm vào đây.</p>`;
+        sumBox.innerHTML = `Tổng dự tính: <strong>0đ</strong>`;
+        document.getElementById("bagDialog").showModal();
+        return;
+      }
+      let knownTotal = 0;
+      let unknownCount = 0;
+      bag.forEach(b => {
+        if (b.price_rmb && b.price_rmb > 0) knownTotal += Math.round(b.price_rmb * 5000 + 100000);
+        else unknownCount++;
+      });
+      list.innerHTML = bag.map((b, i) => {
+        const est = calcEstVnd(b.price_rmb);
+        return `
+          <div class="bag-item">
+            <img src="${b.image}" referrerpolicy="no-referrer" alt="${b.code}"/>
+            <div style="min-width:0;">
+              <div style="font-size:0.78rem;font-weight:800;color:var(--orange);">${b.code} · ${est ? `~${est}` : "Chưa có giá"}</div>
+              <div style="font-size:0.82rem;font-weight:600;margin:2px 0;">${b.title_vi}</div>
+              <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">${formatSpecs(b)}</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.74rem;" onclick="copyOneBag(${i}, this)">📋 Copy món</button>
+                <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.74rem;color:#dc2626;" onclick="removeBagItem(${i})">🗑 Xóa</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      const note = unknownCount > 0 ? `<div style="color:#b45309;margin-top:4px;">⚠️ Lưu ý: Có <strong>${unknownCount} món chưa có giá</strong> (sẽ báo giá cụ thể khi nhắn Messenger).</div>` : "";
+      sumBox.innerHTML = `<strong>Tổng dự tính (${bag.length - unknownCount} món có giá): ${knownTotal.toLocaleString("vi-VN")}đ</strong>${note}`;
+      document.getElementById("bagDialog").showModal();
+    }
+    function removeBagItem(i) {
+      const bag = getBag();
+      bag.splice(i, 1);
+      setBag(bag);
+      openBag();
+    }
+    function clearBag() {
+      setBag([]);
+      openBag();
+    }
+    function copyOneBag(i, btn) {
+      const bag = getBag();
+      if (!bag[i]) return;
+      navigator.clipboard?.writeText(formatItemLine(bag[i], 0)).then(() => {
+        const old = btn.textContent; btn.textContent = "✓ Đã copy!";
+        setTimeout(() => { btn.textContent = old; }, 1500);
+      });
+    }
+    function copyAllBag() {
+      const bag = getBag();
+      if (!bag.length) return;
+      let knownTotal = 0, unknownCount = 0;
+      bag.forEach(b => {
+        if (b.price_rmb && b.price_rmb > 0) knownTotal += Math.round(b.price_rmb * 5000 + 100000);
+        else unknownCount++;
+      });
+      const header = "Chào Leon, mình muốn hỏi đặt các mẫu sau:\n\n";
+      const body = bag.map((b, i) => formatItemLine(b, i)).join("\n\n");
+      const footer = `\n\n--- Tổng dự tính (${bag.length - unknownCount} món có giá): ${knownTotal.toLocaleString("vi-VN")}đ` + (unknownCount ? ` (+ ${unknownCount} món chưa có giá)` : "") + " ---";
+      navigator.clipboard?.writeText(header + body + footer).then(() => {
+        const btn = document.getElementById("copyAllBagBtn");
+        const old = btn.textContent; btn.textContent = "✓ Đã copy tất cả!";
+        setTimeout(() => { btn.textContent = old; }, 1800);
+      });
     }
 
     function openGallery(idx) {
@@ -401,7 +557,7 @@
       document.getElementById("lbThumbs").innerHTML = imgs.map((src, i) =>
         `<img src="${src}" referrerpolicy="no-referrer" class="${i === 0 ? "active" : ""}" onclick="switchLbImg(this, '${src}')" alt="Ảnh ${i+1}"/>`
       ).join("");
-      document.getElementById("lbActions").innerHTML = buildButtons(it);
+      document.getElementById("lbActions").innerHTML = buildButtons(it, idx);
       document.getElementById("galleryModal").showModal();
     }
 
@@ -424,7 +580,7 @@
       filteredItems = REAL_ITEMS
         .filter(it => {
           if (it.timestamp && it.timestamp < sevenDaysAgo) return false;
-          const text = (it.title || "").toLowerCase();
+          const text = ((it.title || "") + " " + (it.title_vi || "")).toLowerCase();
           return groups.every(g => g.terms.some(t => text.includes(t)));
         })
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -448,9 +604,9 @@
       container.innerHTML = slice.map((it, idx) => {
         const est = calcEstVnd(it.price_rmb);
         const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
-        const viTitle = translateCnTitle(it.title);
+        const viTitle = translateCnTitle(it);
         const miniThumbs = buildMiniThumbs(it, idx);
-        const btns = buildButtons(it);
+        const btns = buildButtons(it, idx);
 
         if (currentLayout === 1) {
           return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title" onclick="this.classList.toggle('expanded')" title="Bấm để xem đầy đủ">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
@@ -484,6 +640,7 @@
     }, { rootMargin: "250px" });
     io.observe(document.getElementById("scrollSentinel"));
 
+    setBag(getBag());
     renderHistory();
     const initQ = new URLSearchParams(window.location.search).get("q");
     if (initQ) {
