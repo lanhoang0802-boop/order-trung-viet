@@ -154,7 +154,14 @@
     /* Multi-image Lightbox */
     dialog.gallery-modal { border: none; border-radius: 22px; padding: 20px; max-width: 860px; width: 94%; margin: auto; box-shadow: 0 28px 60px rgba(0,0,0,0.35); }
     dialog.gallery-modal::backdrop { background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); }
-    .lb-main { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; background: #f5f5f7; }
+    .lb-stage { position: relative; border-radius: 14px; overflow: hidden; background: #f5f5f7; user-select: none; touch-action: pan-y; }
+    .lb-main { width: 100%; max-height: 62vh; object-fit: contain; display: block; cursor: grab; -webkit-user-drag: none; }
+    .lb-main:active { cursor: grabbing; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; border: none; background: rgba(0,0,0,0.52); color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; display: grid; place-items: center; transition: background 0.15s; }
+    .lb-nav:hover { background: rgba(0,0,0,0.78); }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-counter { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.62); color: #fff; font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
     .lb-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }
     .lb-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
     .lb-thumbs img.active { border-color: var(--orange); }
@@ -276,7 +283,12 @@
       <strong id="lbTitle" style="font-size:0.95rem;">Xem ảnh sản phẩm</strong>
       <button onclick="document.getElementById('galleryModal').close()" style="border:none;background:none;font-size:22px;cursor:pointer;">✕</button>
     </div>
-    <img id="lbMainImg" class="lb-main" referrerpolicy="no-referrer" alt="Ảnh sản phẩm gốc" />
+    <div class="lb-stage" id="lbStage">
+      <img id="lbMainImg" class="lb-main" referrerpolicy="no-referrer" draggable="false" alt="Ảnh sản phẩm gốc" />
+      <button type="button" id="lbPrevBtn" class="lb-nav lb-prev" onclick="stepLbImg(-1)" aria-label="Ảnh trước">‹</button>
+      <button type="button" id="lbNextBtn" class="lb-nav lb-next" onclick="stepLbImg(1)" aria-label="Ảnh sau">›</button>
+      <span id="lbCounter" class="lb-counter"></span>
+    </div>
     <div id="lbThumbs" class="lb-thumbs"></div>
     <div id="lbSizeBox" style="margin-top:10px;overflow-x:auto;"></div>
     <div id="lbActions" class="card-actions" style="margin-top:12px;"></div>
@@ -791,26 +803,80 @@
       });
     }
 
+    let lbImages = [];
+    let lbCurrentIdx = 0;
+
+    function updateLbView() {
+      if (!lbImages.length) return;
+      document.getElementById("lbMainImg").src = lbImages[lbCurrentIdx];
+      const thumbs = document.querySelectorAll("#lbThumbs img");
+      thumbs.forEach((img, i) => {
+        const active = i === lbCurrentIdx;
+        img.classList.toggle("active", active);
+        if (active) img.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      });
+      const multi = lbImages.length > 1;
+      document.getElementById("lbPrevBtn").style.display = multi ? "grid" : "none";
+      document.getElementById("lbNextBtn").style.display = multi ? "grid" : "none";
+      document.getElementById("lbCounter").textContent = multi ? `${lbCurrentIdx + 1} / ${lbImages.length}` : "";
+      document.getElementById("lbCounter").style.display = multi ? "inline-block" : "none";
+    }
+
+    function stepLbImg(delta) {
+      if (lbImages.length <= 1) return;
+      lbCurrentIdx = (lbCurrentIdx + delta + lbImages.length) % lbImages.length;
+      updateLbView();
+    }
+
     function openGallery(idx) {
       const it = filteredItems[idx];
       if (!it) return;
-      const imgs = (it.images && it.images.length) ? it.images : [it.image];
+      lbImages = (it.images && it.images.length) ? it.images : [it.image];
+      lbCurrentIdx = 0;
       document.getElementById("lbTitle").textContent = "";
-      const mainImg = document.getElementById("lbMainImg");
-      mainImg.src = imgs[0];
-      document.getElementById("lbThumbs").innerHTML = imgs.map((src, i) =>
-        `<img src="${src}" referrerpolicy="no-referrer" class="${i === 0 ? "active" : ""}" onclick="switchLbImg(this, '${src}')" alt="Ảnh ${i+1}"/>`
+      document.getElementById("lbThumbs").innerHTML = lbImages.map((src, i) =>
+        `<img src="${src}" referrerpolicy="no-referrer" class="${i === 0 ? "active" : ""}" onclick="switchLbImg(${i})" alt="Ảnh ${i+1}"/>`
       ).join("");
+      updateLbView();
       document.getElementById("lbSizeBox").innerHTML = renderSizeTableHtml(it);
       document.getElementById("lbActions").innerHTML = buildButtons(it, idx);
       document.getElementById("galleryModal").showModal();
     }
 
-    function switchLbImg(el, src) {
-      document.getElementById("lbMainImg").src = src;
-      document.querySelectorAll("#lbThumbs img").forEach(img => img.classList.remove("active"));
-      el.classList.add("active");
+    function switchLbImg(i) {
+      lbCurrentIdx = i;
+      updateLbView();
     }
+
+    (function initLbSwipe() {
+      const stage = document.getElementById("lbStage");
+      let startX = null;
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) startX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (startX === null || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 40) stepLbImg(dx < 0 ? 1 : -1);
+      });
+      stage.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        startX = e.clientX;
+      });
+      window.addEventListener("mouseup", (e) => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 40) stepLbImg(dx < 0 ? 1 : -1);
+      });
+      window.addEventListener("keydown", (e) => {
+        const dlg = document.getElementById("galleryModal");
+        if (!dlg || !dlg.open) return;
+        if (e.key === "ArrowLeft") stepLbImg(-1);
+        else if (e.key === "ArrowRight") stepLbImg(1);
+      });
+    })();
 
     const SPAM_QR_PATTERNS = [
       "add friends", "qr code", "wechat", "whatsapp", "telegram", "viber",
