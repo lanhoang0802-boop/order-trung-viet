@@ -366,6 +366,7 @@
     };
 
     let REAL_ITEMS = [];
+    let DATA_LOADED = false;
     let currentLayout = 1;
     let filteredItems = [];
     let visibleCount = 30;
@@ -674,6 +675,11 @@
       const slice = filteredItems.slice(0, visibleCount);
       document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả (7 ngày gần nhất)`;
 
+      if (!DATA_LOADED) {
+        container.innerHTML = `<p style="color:var(--muted);">⏳ Đang tải dữ liệu kho hàng, vui lòng đợi vài giây...</p>`;
+        document.getElementById("scrollSentinel").textContent = "";
+        return;
+      }
       if (!slice.length) {
         container.innerHTML = `<p style="color:var(--muted);">Không tìm thấy mẫu phù hợp trong 7 ngày gần nhất.</p>`;
         document.getElementById("scrollSentinel").textContent = "";
@@ -729,16 +735,20 @@
       .then(r => r.json())
       .then(d => {
         if (d.items_b64) {
-          const bytes = Uint8Array.from(atob(d.items_b64), c => c.charCodeAt(0));
+          const bin = atob(d.items_b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           REAL_ITEMS = JSON.parse(new TextDecoder("utf-8").decode(bytes));
         } else {
           REAL_ITEMS = d.items || [];
         }
+        DATA_LOADED = true;
         document.getElementById("lastFetchBadge").textContent = `Cập nhật lần cuối: ${d.generated_at || "Hôm nay"} (${REAL_ITEMS.length} mẫu)`;
         runSearch(true);
       })
-      .catch(() => {
-        document.getElementById("lastFetchBadge").textContent = "Không tải được dữ liệu";
+      .catch(err => {
+        console.error(err);
+        document.getElementById("lastFetchBadge").textContent = "Lỗi tải dữ liệu";
       });
   </script>
 </body>
