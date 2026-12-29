@@ -89,7 +89,15 @@ def parse_item(it: dict, shop: dict):
     )
     title = (it.get("title") or "").strip()
     low = title.lower()
-    if any(p in low for p in ("add friends", "qr code", "wechat", "whatsapp", "二维码", "扫码", "加微信", "加微", "加v", "微信号", "相册共享")):
+    if not title:
+        return None
+    if any(p in low for p in (
+        "add friends", "qr code", "wechat", "whatsapp", "telegram", "viber",
+        "二维码", "扫码", "加微信", "加微", "加v", "微信号", "相册共享",
+        "wgstores.com", "wecatalog.cn", "yupoo.com", "szwego.com"
+    )):
+        return None
+    if len(re.sub(r"https?://\S+", "", title).strip()) < 10 and not extract_price_rmb(it, title):
         return None
     if it.get("is_top") or it.get("top_flag") == 1:
         return None
