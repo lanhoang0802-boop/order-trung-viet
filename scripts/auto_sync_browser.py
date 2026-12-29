@@ -1,0 +1,276 @@
+"""Automated Szwego Catalog Sync & GitHub Publisher.
+
+Features:
+- Dual verification: tracks both `known_ids` (exact new items) and shop `Total` count.
+- Extracts all full-res hotlink `images`, `price_rmb`, and `search_code` per post.
+- Supports `--backfill N` to fetch N older items per shop below existing `known_ids`.
+- Prunes items older than 60 days; caps total index at 5,000 items.
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from playwright.sync_api import sync_playwright
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+INDEX_PATH = os.path.join(REPO_DIR, "assets", "catalog-index.json")
+GITHUB_REPO = "lanhoang0802-boop/order-trung-viet"
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+
+FETCH_DAYS = 10
+RETENTION_DAYS = 60
+MAX_TOTAL = 5000
+
+
+def load_index():
+    with open(INDEX_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def to_full_res(url: str) -> str:
+    return url.split("?")[0] if url else ""
+
+
+def extract_price_rmb(it: dict, title: str):
+    for key in ("price", "wholesale_price", "personal_price", "goods_price"):
+        val = it.get(key)
+        if val:
+            m = re.search(r"(\d+(?:\.\d+)?)", str(val))
+            if m and float(m.group(1)) > 0:
+                return float(m.group(1))
+    m = re.search(r"(?:^|[\s💰¥￥])(?:P|p|¥|￥)\s*(\d{2,5})\b", title)
+    if m:
+        return float(m.group(1))
+    m2 = re.search(r"💰\s*(\d{2,5})\b", title)
+    if m2:
+        return float(m2.group(1))
+    return None
+
+
+def extract_search_code(it: dict, title: str, item_id: str) -> str:
+    for key in ("goods_num", "search_code", "commodity_code", "item_no"):
+        val = it.get(key)
+        if val:
+            return str(val).strip()
+    m = re.search(r"(?:Search\s*Code|货号|款号)[:：\s]+([A-Za-z0-9_-]+)", title, re.I)
+    if m:
+        return m.group(1)
+    return item_id[-8:] if len(item_id) > 8 else item_id
+
+
+def parse_item(it: dict, shop: dict):
+    item_id = str(it.get("goods_id") or it.get("id") or "")
+    raw_imgs = it.get("imgsSrc") or it.get("imgs") or []
+    full_imgs = [to_full_res(u) for u in raw_imgs if u]
+    if not item_id and full_imgs:
+        m = re.search(r"(i\d+_\d+_\d+_\d+)", full_imgs[0])
+        if m:
+            item_id = m.group(1)
+    if not item_id:
+        return None
+    ts = int(it.get("time_stamp") or it.get("update_time") or 0)
+    if not ts and full_imgs:
+        m = re.search(r"i(\d{13})_", full_imgs[0])
+        if m:
+            ts = int(m.group(1))
+    date_str = (
+        datetime.fromtimestamp(ts / 1000, tz=timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+        if ts else datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+    )
+    title = (it.get("title") or "").strip()
+    return {
+        "id": item_id,
+        "shop_id": shop["id"],
+        "shop_name": shop["name"],
+        "date": date_str,
+        "timestamp": ts,
+        "title": title,
+        "price_rmb": extract_price_rmb(it, title),
+        "search_code": extract_search_code(it, title, item_id),
+        "image": raw_imgs[0] if raw_imgs else "",
+        "images": full_imgs[:12],
+        "link": f"https://www.szwego.com/static/index.html#/theme_detail/{shop['id']}/{item_id}",
+    }
+
+
+def launch_browser(p):
+    for ch in ("chrome", "msedge", None):
+        try:
+            kw = {"headless": True}
+            if ch:
+                kw["channel"] = ch
+            return p.chromium.launch(**kw)
+        except Exception:
+            continue
+    raise RuntimeError("No Chromium/Chrome/Edge browser available.")
+
+
+def sync_shop(browser, shop: dict, known_ids: set, fetch_cutoff_ms: int, retention_cutoff_ms: int, backfill_target: int = 0):
+    context = browser.new_context(
+        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        viewport={"width": 1280, "height": 900},
+    )
+    page = context.new_page()
+    captured_new = []
+    updated_existing = []
+    seen_local = set()
+    stop_paging = False
+    current_total = None
+
+    def on_response(resp):
+        nonlocal stop_paging, current_total
+        if "szwego.com" not in resp.url:
+            return
+        if not any(k in resp.url for k in ("/album/personal/all", "get_album", "goods_list", "commodity")):
+            return
+        try:
+            data = resp.json()
+        except Exception:
+            return
+        res = data.get("result")
+        if isinstance(res, dict):
+            for tk in ("total", "totalCount", "all_count", "goods_count"):
+                if isinstance(res.get(tk), int):
+                    current_total = res[tk]
+                    break
+        items = res.get("items") or [] if isinstance(res, dict) else []
+        if not items:
+            return
+
+        all_past_retention = True
+        for raw in items:
+            parsed = parse_item(raw, shop)
+            if not parsed:
+                continue
+            if parsed["timestamp"] and parsed["timestamp"] < retention_cutoff_ms:
+                continue
+            all_past_retention = False
+            if parsed["id"] in seen_local:
+                continue
+            seen_local.add(parsed["id"])
+
+            if parsed["id"] in known_ids:
+                # Refresh existing item with full images/price/search_code
+                updated_existing.append(parsed)
+            else:
+                if backfill_target > 0:
+                    captured_new.append(parsed)
+                elif not parsed["timestamp"] or parsed["timestamp"] >= fetch_cutoff_ms:
+                    captured_new.append(parsed)
+
+        if all_past_retention and (len(captured_new) > 0 or len(updated_existing) > 0):
+            stop_paging = True
+
+    page.on("response", on_response)
+    try:
+        page.goto(shop["url"], wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_timeout(3500)
+
+        # Also read Total from DOM header if API didn't return it
+        if current_total is None:
+            try:
+                body_txt = page.inner_text("body")[:1200]
+                m = re.search(r"Total\s+(\d+)", body_txt, re.I)
+                if m:
+                    current_total = int(m.group(1))
+            except Exception:
+                pass
+
+        max_scrolls = 55 if backfill_target > 0 else 35
+        target_cap = backfill_target if backfill_target > 0 else 600
+        for _ in range(max_scrolls):
+            if stop_paging or len(captured_new) >= target_cap:
+                break
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(1200)
+    finally:
+        context.close()
+
+    return captured_new[:target_cap], updated_existing, current_total
+
+
+def push_to_github():
+    def gh(path, method="GET", body=None):
+        url = f"https://api.github.com/repos/{GITHUB_REPO}/{path}"
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(
+            url, data=data, method=method,
+            headers={
+                "Authorization": f"Bearer {GITHUB_TOKEN}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    with open(INDEX_PATH, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    sha = gh("contents/assets/catalog-index.json")["sha"]
+    res = gh("contents/assets/catalog-index.json", method="PUT", body={
+        "message": "Auto-sync Szwego catalog-index.json",
+        "content": b64,
+        "sha": sha,
+        "branch": "main",
+    })
+    print("Pushed to GitHub:", res["commit"]["sha"])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--backfill", type=int, default=0, help="Fetch N older items per shop below existing ones")
+    parser.add_argument("--no-push", action="store_true")
+    args = parser.parse_args()
+
+    data = load_index()
+    known_ids = {it["id"] for it in data.get("items", [])}
+    now_utc = datetime.now(timezone.utc)
+    fetch_cutoff_ms = int((now_utc - timedelta(days=FETCH_DAYS)).timestamp() * 1000)
+    retention_cutoff_ms = int((now_utc - timedelta(days=RETENTION_DAYS)).timestamp() * 1000)
+
+    all_new = []
+    all_refreshed = []
+    with sync_playwright() as p:
+        browser = launch_browser(p)
+        try:
+            for shop in data["shops"]:
+                prev_total = shop.get("last_total")
+                new_items, refreshed, cur_total = sync_shop(
+                    browser, shop, known_ids, fetch_cutoff_ms, retention_cutoff_ms, args.backfill
+                )
+                delta_str = f" | Total delta: {cur_total - prev_total:+d}" if (cur_total is not None and prev_total is not None) else ""
+                print(f"{shop['name']}: +{len(new_items)} new (by ID), {len(refreshed)} refreshed{delta_str} [Total={cur_total}]")
+                if cur_total is not None:
+                    shop["last_total"] = cur_total
+                all_new.extend(new_items)
+                all_refreshed.extend(refreshed)
+        finally:
+            browser.close()
+
+    merged = {it["id"]: it for it in data.get("items", [])}
+    for it in all_refreshed + all_new:
+        merged[it["id"]] = it
+
+    active_items = [
+        it for it in merged.values()
+        if not it.get("timestamp") or it["timestamp"] >= retention_cutoff_ms
+    ]
+    sorted_items = sorted(active_items, key=lambda x: x.get("timestamp", 0), reverse=True)
+    data["items"] = sorted_items[:MAX_TOTAL]
+    data["rules"] = {"fetch_days": FETCH_DAYS, "retention_days": RETENTION_DAYS, "max_total": MAX_TOTAL}
+    data["generated_at"] = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M")
+
+    with open(INDEX_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"Saved {len(data['items'])} total items (pruned > {RETENTION_DAYS} days).")
+
+    if not args.no_push:
+        push_to_github()
+
+
+if __name__ == "__main__":
+    main()
