@@ -235,14 +235,14 @@
         <button class="btn btn-orange" onclick="saveHistory(document.getElementById('qInput').value); runSearch(true);">🔍 Tìm sản phẩm</button>
       </div>
       <div class="chips" aria-label="Từ khóa gợi ý">
-        <button class="chip chip-hot" onclick="pickKw('特价')">🔥 Giảm giá · 特价</button>
-        <button class="chip" onclick="pickKw('túi')">túi (包)</button>
-        <button class="chip" onclick="pickKw('giày')">giày (鞋)</button>
-        <button class="chip" onclick="pickKw('kính')">kính (眼镜/墨镜)</button>
-        <button class="chip" onclick="pickKw('áo')">áo (衣/T恤/外套)</button>
-        <button class="chip" onclick="pickKw('quần')">quần (裤/牛仔裤)</button>
-        <button class="chip" onclick="pickKw('thắt lưng')">thắt lưng (皮带/腰带)</button>
-        <button class="chip" onclick="pickKw('adidas')">adidas (阿迪达斯)</button>
+        <button class="chip chip-hot" data-kw="特价" onclick="toggleKw('特价', this)">🔥 Giảm giá · 特价</button>
+        <button class="chip" data-kw="túi" onclick="toggleKw('túi', this)">túi (包)</button>
+        <button class="chip" data-kw="giày" onclick="toggleKw('giày', this)">giày (鞋)</button>
+        <button class="chip" data-kw="kính" onclick="toggleKw('kính', this)">kính (眼镜/墨镜)</button>
+        <button class="chip" data-kw="áo" onclick="toggleKw('áo', this)">áo (衣/T恤/外套)</button>
+        <button class="chip" data-kw="quần" onclick="toggleKw('quần', this)">quần (裤/牛仔裤)</button>
+        <button class="chip" data-kw="thắt lưng" onclick="toggleKw('thắt lưng', this)">thắt lưng (皮带/腰带)</button>
+        <button class="chip" data-kw="adidas" onclick="toggleKw('adidas', this)">adidas (阿迪达斯)</button>
       </div>
       <div id="historyBar" class="chips" style="display:none;margin-top:10px;"></div>
     </div>
@@ -340,7 +340,7 @@
       "004": ["gucci", "古奇", "古驰"],
       "005": ["louis vuitton", "louisvuitton", "路易威登", "lv"],
       "006": ["dior", "迪奥"],
-      "007": ["chanel", "香奈儿"],
+      "007": ["chanel", "channel", "chan", "香奈儿"],
       "008": ["prada", "普拉达"],
       "009": ["hermes", "hermès", "爱马仕"],
       "010": ["fear of god", "essentials", "essential", "fog"],
@@ -468,7 +468,7 @@
         ? `<button class="chip" onclick="toggleHistoryExpand()">${historyExpanded ? "▴ Thu gọn" : `+${hist.length - 3} xem thêm`}</button>`
         : "";
       bar.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);font-weight:700;">Tìm gần đây:</span>`
-        + shown.map(h => `<button class="chip chip-hist" onclick="pickKw('${h.replace(/'/g, "\\'")}')">${h}</button>`).join("")
+        + shown.map(h => `<button class="chip chip-hist" onclick="pickHistory('${h.replace(/'/g, "\\'")}')">${h}</button>`).join("")
         + moreBtn
         + `<button class="chip" onclick="clearHistory()" title="Xóa lịch sử">✕ Xóa</button>`;
     }
@@ -490,9 +490,9 @@
           const afterOk = afterIdx === rest.length || rest[afterIdx] === " ";
           if (beforeOk && afterOk) {
             if (mp.type === "brand") {
-              groups.push({ label: mp.key, code: mp.code, terms: [] });
+              groups.push({ label: mp.key, codes: [mp.code], terms: [] });
             } else {
-              groups.push({ label: mp.key, code: null, terms: Array.from(new Set(mp.terms)) });
+              groups.push({ label: mp.key, codes: [], terms: Array.from(new Set(mp.terms)) });
             }
             rest = (rest.slice(0, idx) + " " + rest.slice(afterIdx)).replace(/\s+/g, " ").trim();
           }
@@ -501,25 +501,65 @@
       for (const tok of rest.split(/\s+/).filter(Boolean)) {
         const codeMatch = tok.match(/^#?(\d{3})$/);
         if (codeMatch && BRAND_ALIASES[codeMatch[1]]) {
-          groups.push({ label: tok, code: codeMatch[1], terms: [] });
+          groups.push({ label: tok, codes: [codeMatch[1]], terms: [] });
         } else if (NORM_BRAND_TO_CODE[tok]) {
-          groups.push({ label: tok, code: NORM_BRAND_TO_CODE[tok], terms: [] });
+          groups.push({ label: tok, codes: [NORM_BRAND_TO_CODE[tok]], terms: [] });
         } else if (NORM_CAT[tok]) {
-          groups.push({ label: tok, code: null, terms: Array.from(new Set(NORM_CAT[tok])) });
+          groups.push({ label: tok, codes: [], terms: Array.from(new Set(NORM_CAT[tok])) });
+        } else if (tok.length >= 3) {
+          const prefixCodes = Array.from(new Set(
+            Object.entries(NORM_BRAND_TO_CODE)
+              .filter(([alias]) => alias.startsWith(tok))
+              .map(([, code]) => code)
+          ));
+          groups.push({ label: tok, codes: prefixCodes, terms: [tok] });
         } else {
-          groups.push({ label: tok, code: null, terms: [tok] });
+          groups.push({ label: tok, codes: [], terms: [tok] });
         }
       }
       return groups;
     }
 
+    function syncChipStates() {
+      const val = stripAccents(document.getElementById("qInput").value);
+      document.querySelectorAll(".chips .chip[data-kw]").forEach(btn => {
+        const kw = stripAccents(btn.getAttribute("data-kw"));
+        const has = val === kw || val.startsWith(kw + " ") || val.endsWith(" " + kw) || val.includes(" " + kw + " ");
+        btn.style.outline = has ? "2px solid var(--orange)" : "";
+      });
+    }
+
     function onTypeSearch() {
+      syncChipStates();
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => runSearch(true), 180);
     }
 
-    function pickKw(kw) {
+    function toggleKw(kw) {
+      const input = document.getElementById("qInput");
+      const cur = input.value.trim();
+      const parts = cur ? cur.split(/\s+/) : [];
+      const kwNorm = stripAccents(kw);
+      const curNorm = stripAccents(cur);
+      let next = "";
+      if (curNorm === kwNorm || curNorm.startsWith(kwNorm + " ") || curNorm.endsWith(" " + kwNorm) || curNorm.includes(" " + kwNorm + " ")) {
+        next = cur.replace(new RegExp("(^|\\s)" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|$)", "ig"), " ").replace(/\s+/g, " ").trim();
+      } else {
+        next = (cur ? cur + " " + kw : kw) + " ";
+      }
+      input.value = next;
+      input.focus();
+      syncChipStates();
+      const url = new URL(window.location.href);
+      if (next.trim()) url.searchParams.set("q", next.trim());
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url.toString());
+      runSearch(true);
+    }
+
+    function pickHistory(kw) {
       document.getElementById("qInput").value = kw;
+      syncChipStates();
       const url = new URL(window.location.href);
       url.searchParams.set("q", kw);
       history.replaceState(null, "", url.toString());
@@ -771,9 +811,10 @@
     }
 
     function matchesGroup(it, g) {
-      if (g.code) {
-        if (it._brandSet && it._brandSet.has(g.code)) return true;
-        if (it._searchText && it._searchText.includes("#" + g.code)) return true;
+      if (g.codes && g.codes.length) {
+        if (g.codes.some(c => (it._brandSet && it._brandSet.has(c)) || (it._searchText && it._searchText.includes("#" + c)))) {
+          return true;
+        }
       }
       return g.terms.some(t => it._searchText.includes(t));
     }
@@ -785,7 +826,9 @@
 
       document.getElementById("mappedInfo").innerHTML = groups.length
         ? `Khớp: ${groups.map(g => {
-            const preview = g.code ? `#${g.code}` : g.terms.slice(0, 4).join(" / ");
+            const codePreview = (g.codes && g.codes.length) ? g.codes.map(c => `#${c}`).join("/") : "";
+            const termPreview = g.terms.slice(0, 3).join(" / ");
+            const preview = [codePreview, termPreview].filter(Boolean).join(" · ");
             return `<span class="cn-badge">${g.label} → ${preview}</span>`;
           }).join(" + ")}`
         : "";
@@ -793,7 +836,7 @@
       const scoreMatch = (it) => {
         if (!groups.length) return 0;
         return groups.reduce((acc, g) => {
-          if (g.code && it._brandSet && it._brandSet.has(g.code)) return acc + 1;
+          if (g.codes && g.codes.some(c => it._brandSet && it._brandSet.has(c))) return acc + 1;
           return acc + (g.terms.some(t => it._headText.includes(t)) ? 1 : 0);
         }, 0);
       };
