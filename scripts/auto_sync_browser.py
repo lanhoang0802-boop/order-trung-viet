@@ -83,6 +83,11 @@ def parse_item(it: dict, shop: dict):
         if ts else datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
     )
     title = (it.get("title") or "").strip()
+    low = title.lower()
+    if any(p in low for p in ("add friends", "qr code", "wechat", "whatsapp", "二维码", "扫码", "加微信", "加微", "加v", "微信号", "相册共享")):
+        return None
+    if it.get("is_top") or it.get("top_flag") == 1:
+        return None
     return {
         "id": item_id,
         "shop_id": shop["id"],
