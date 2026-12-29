@@ -202,7 +202,7 @@
     <div class="search-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
         <h1 style="font-size:1.65rem;font-weight:800;">Tìm nhanh</h1>
-        <span id="lastFetchBadge" style="font-size:0.8rem;font-weight:700;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">Cập nhật lần cuối: đang tải...</span>
+        <span id="lastFetchBadge" style="font-size:0.8rem;font-weight:700;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
       </div>
       <p style="font-size:0.9rem;color:var(--muted);margin-bottom:14px;">
         Nhập từ khóa tiếng Việt (ví dụ: <strong>túi, giày, kính, giảm giá, áo, quần</strong>) để tìm nhanh trong <strong>7 ngày gần nhất</strong>. Bấm vào ảnh để xem tất cả hình ảnh gốc sắc nét.
@@ -750,7 +750,7 @@
           REAL_ITEMS = d.items || [];
         }
         DATA_LOADED = true;
-        document.getElementById("lastFetchBadge").textContent = `Cập nhật lần cuối: ${d.generated_at || "Hôm nay"} (${REAL_ITEMS.length} mẫu)`;
+        document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
         runSearch(true);
       })
       .catch(err => {
