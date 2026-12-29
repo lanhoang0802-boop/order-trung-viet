@@ -211,7 +211,7 @@
         <span id="lastFetchBadge" style="font-size:0.8rem;font-weight:700;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
       </div>
       <p style="font-size:0.9rem;color:var(--muted);margin-bottom:14px;">
-        Nhập từ khóa tiếng Việt (ví dụ: <strong>túi, giày, kính, giảm giá, áo, quần</strong>) để tìm nhanh trong <strong>7 ngày gần nhất</strong>. Bấm vào ảnh để xem tất cả hình ảnh gốc sắc nét.
+        Nhập từ khóa tiếng Việt hoặc tên hãng (ví dụ: <strong>túi, giày, kính, giảm giá, áo, quần, nike, calvin klein</strong>) để tìm nhanh trong <strong>60 ngày gần nhất</strong>. Bấm vào ảnh để xem tất cả hình ảnh gốc sắc nét.
       </p>
       <div class="search-row">
         <input id="qInput" class="search-input" type="search" placeholder="Nhập: túi, giày, kính, áo, quần, balen, gucci, adidas..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){saveHistory(this.value);}" />
@@ -298,7 +298,7 @@
   </dialog>
 
   <script>
-    const VN_TO_CN = {
+    const CATEGORY_SYNONYMS = {
       "túi": ["男包", "女包", "手提包", "斜挎包", "单肩包", "双肩包", "背包", "托特包", "水桶包", "邮差包", "小方包", "链条包"],
       "túi xách": ["手提包", "女包", "单肩包", "斜挎包", "链条包"],
       "giày": ["运动鞋", "板鞋", "跑步鞋", "皮鞋", "休闲鞋", "拖鞋", "凉鞋", "老爹鞋", "帆布鞋"],
@@ -307,77 +307,92 @@
       "mắt kính": ["眼镜", "墨镜", "太阳镜", "镜框"],
       "giảm giá": ["特价", "清仓", "折扣", "秒杀", "福利"],
       "特价": ["特价", "清仓", "折扣"],
-      "sale": ["特价", "清仓", "折扣"],
+      "sale": ["特价", "清仓", "折扣", "sale"],
       "áo": ["外套", "夹克", "卫衣", "针织衫", "毛衣", "衬衫", "t恤", "短袖", "羽绒服", "棉服", "上衣"],
       "quần": ["牛仔裤", "休闲裤", "短裤", "长裤", "运动裤", "阔腿裤", "西裤"],
       "thắt lưng": ["皮带", "腰带"],
       "dây nịt": ["皮带", "腰带"],
-      "ví": ["钱包", "卡包", "短夹"],
-      "balen": ["003", "#003"],
-      "balenciaga": ["003", "#003"],
-      "adidas": ["001", "#001"],
-      "adi": ["001", "#001"],
-      "das": ["001", "#001"],
-      "nike": ["002", "#002"],
-      "nk": ["002", "#002"],
-      "jordan": ["035", "#035"],
-      "aj": ["035", "#035"],
-      "gucci": ["004", "#004"],
-      "lv": ["005", "#005"],
-      "louis vuitton": ["005", "#005"],
-      "dior": ["006", "#006"],
-      "chanel": ["007", "#007"],
-      "prada": ["008", "#008"],
-      "hermes": ["009", "#009"],
-      "fog": ["010", "#010"],
-      "essential": ["010", "#010"],
-      "essentials": ["010", "#010"],
-      "fear of god": ["010", "#010"],
-      "ralph lauren": ["011", "#011"],
-      "polo": ["011", "#011"],
-      "lulu": ["012", "#012"],
-      "lululemon": ["012", "#012"],
-      "ck": ["013", "#013"],
-      "fendi": ["014", "#014"],
-      "burberry": ["015", "#015"],
-      "chrome hearts": ["016", "#016"],
-      "stone island": ["017", "#017"],
-      "off-white": ["018", "#018"],
-      "off white": ["018", "#018"],
-      "supreme": ["019", "#019"],
-      "nb": ["020", "#020"],
-      "new balance": ["020", "#020"],
-      "mlb": ["021", "#021"],
-      "puma": ["022", "#022"],
-      "ysl": ["023", "#023"],
-      "north face": ["024", "#024"],
-      "tnf": ["024", "#024"],
-      "stussy": ["025", "#025"],
-      "travis": ["025", "#025"],
-      "asics": ["026", "#026"],
-      "salomon": ["027", "#027"],
-      "hoka": ["028", "#028"],
-      "vans": ["029", "#029"],
-      "converse": ["030", "#030"],
-      "moncler": ["031", "#031"],
-      "canada goose": ["032", "#032"],
-      "arcteryx": ["033", "#033"],
-      "lacoste": ["034", "#034"],
-      "fila": ["036", "#036"],
-      "champion": ["037", "#037"],
-      "carhartt": ["038", "#038"],
-      "miu miu": ["039", "#039"],
-      "miumiu": ["039", "#039"],
-      "versace": ["040", "#040"],
-      "loewe": ["041", "#041"],
-      "celine": ["042", "#042"],
-      "givenchy": ["043", "#043"],
-      "bottega": ["044", "#044"],
-      "kailas": ["045", "#045"],
-      "kolon": ["046", "#046"],
-      "mammut": ["047", "#047"],
-      "alo": ["048", "#048"]
+      "ví": ["钱包", "卡包", "短夹"]
     };
+
+    const BRAND_ALIASES = {
+      "001": ["adidas", "阿迪达斯", "三叶草", "adi", "das"],
+      "002": ["nike", "耐克", "nk", "swoosh"],
+      "003": ["balenciaga", "balenciag", "巴黎世家", "balen"],
+      "004": ["gucci", "古奇", "古驰"],
+      "005": ["louis vuitton", "louisvuitton", "路易威登", "lv"],
+      "006": ["dior", "迪奥"],
+      "007": ["chanel", "香奈儿"],
+      "008": ["prada", "普拉达"],
+      "009": ["hermes", "hermès", "爱马仕"],
+      "010": ["fear of god", "essentials", "essential", "fog"],
+      "011": ["ralph lauren", "ralphlauren", "拉夫劳伦", "polo"],
+      "012": ["lululemon", "lulu"],
+      "013": ["calvin klein", "ck"],
+      "014": ["fendi", "芬迪"],
+      "015": ["burberry", "博柏利", "巴宝莉", "bbr"],
+      "016": ["chrome hearts", "chromehearts", "克罗心"],
+      "017": ["stone island", "stoneisland", "石头岛"],
+      "018": ["off-white", "off white", "offwhite"],
+      "019": ["supreme"],
+      "020": ["new balance", "新百伦", "nb"],
+      "021": ["mlb"],
+      "022": ["puma", "彪马"],
+      "023": ["ysl", "saint laurent", "圣罗兰"],
+      "024": ["the north face", "north face", "北面", "tnf"],
+      "025": ["stussy", "travis scott", "travis", "fragment design", "cdg", "comme des garcons"],
+      "026": ["asics"],
+      "027": ["salomon"],
+      "028": ["hoka"],
+      "029": ["vans"],
+      "030": ["converse"],
+      "031": ["moncler"],
+      "032": ["canada goose"],
+      "033": ["arcteryx", "arc'teryx", "始祖鸟"],
+      "034": ["lacoste"],
+      "035": ["air jordan", "jordan", "aj"],
+      "036": ["fila"],
+      "037": ["champion"],
+      "038": ["carhartt"],
+      "039": ["miu miu", "miumiu", "缪缪"],
+      "040": ["versace", "范思哲"],
+      "041": ["loewe", "罗意威"],
+      "042": ["celine", "思琳", "赛琳"],
+      "043": ["givenchy", "纪梵希"],
+      "044": ["bottega veneta", "bottega", "bv"],
+      "045": ["kailas", "凯乐石"],
+      "046": ["kolon", "可隆"],
+      "047": ["mammut", "猛犸象"],
+      "048": ["alo yoga", "alo"]
+    };
+
+    function stripAccents(str) {
+      return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d")
+        .replace(/['’`]/g, "")
+        .replace(/[-_]+/g, " ")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // Build normalized lookup maps for both categories and brands
+    const NORM_CAT = {};
+    for (const [k, vals] of Object.entries(CATEGORY_SYNONYMS)) {
+      NORM_CAT[stripAccents(k)] = vals.map(v => stripAccents(v));
+    }
+    const NORM_BRAND_TO_CODE = {};
+    for (const [code, aliases] of Object.entries(BRAND_ALIASES)) {
+      for (const a of aliases) {
+        NORM_BRAND_TO_CODE[stripAccents(a)] = code;
+      }
+    }
+    const MULTI_PHRASES = [
+      ...Object.keys(NORM_BRAND_TO_CODE).filter(k => k.includes(" ")).map(k => ({ key: k, type: "brand", code: NORM_BRAND_TO_CODE[k] })),
+      ...Object.keys(NORM_CAT).filter(k => k.includes(" ")).map(k => ({ key: k, type: "cat", terms: NORM_CAT[k] }))
+    ].sort((a, b) => b.key.length - a.key.length);
 
     let REAL_ITEMS = [];
     let DATA_LOADED = false;
@@ -446,19 +461,36 @@
     }
 
     function buildQueryGroups(query) {
-      let rest = query.trim().toLowerCase();
+      let rest = stripAccents(query);
       if (!rest) return [];
       const groups = [];
-      const multiKeys = Object.keys(VN_TO_CN).filter(k => k.includes(" ")).sort((a, b) => b.length - a.length);
-      for (const mk of multiKeys) {
-        if (rest.includes(mk)) {
-          groups.push({ label: mk, terms: VN_TO_CN[mk].map(x => x.toLowerCase()) });
-          rest = rest.replaceAll(mk, " ").trim();
+      for (const mp of MULTI_PHRASES) {
+        const idx = rest.indexOf(mp.key);
+        if (idx !== -1) {
+          const beforeOk = idx === 0 || rest[idx - 1] === " ";
+          const afterIdx = idx + mp.key.length;
+          const afterOk = afterIdx === rest.length || rest[afterIdx] === " ";
+          if (beforeOk && afterOk) {
+            if (mp.type === "brand") {
+              groups.push({ label: mp.key, code: mp.code, terms: [] });
+            } else {
+              groups.push({ label: mp.key, code: null, terms: Array.from(new Set(mp.terms)) });
+            }
+            rest = (rest.slice(0, idx) + " " + rest.slice(afterIdx)).replace(/\s+/g, " ").trim();
+          }
         }
       }
       for (const tok of rest.split(/\s+/).filter(Boolean)) {
-        const mapped = VN_TO_CN[tok] ? VN_TO_CN[tok].map(x => x.toLowerCase()) : [tok];
-        groups.push({ label: tok, terms: Array.from(new Set(mapped)) });
+        const codeMatch = tok.match(/^#?(\d{3})$/);
+        if (codeMatch && BRAND_ALIASES[codeMatch[1]]) {
+          groups.push({ label: tok, code: codeMatch[1], terms: [] });
+        } else if (NORM_BRAND_TO_CODE[tok]) {
+          groups.push({ label: tok, code: NORM_BRAND_TO_CODE[tok], terms: [] });
+        } else if (NORM_CAT[tok]) {
+          groups.push({ label: tok, code: null, terms: Array.from(new Set(NORM_CAT[tok])) });
+        } else {
+          groups.push({ label: tok, code: null, terms: [tok] });
+        }
       }
       return groups;
     }
@@ -719,28 +751,38 @@
       return false;
     }
 
+    function matchesGroup(it, g) {
+      if (g.code) {
+        if (it._brandSet && it._brandSet.has(g.code)) return true;
+        if (it._searchText && it._searchText.includes("#" + g.code)) return true;
+      }
+      return g.terms.some(t => it._searchText.includes(t));
+    }
+
     function runSearch(reset) {
       if (reset) visibleCount = INITIAL_LIMIT;
       const q = document.getElementById("qInput").value;
       const groups = buildQueryGroups(q);
-      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
       document.getElementById("mappedInfo").innerHTML = groups.length
-        ? `Khớp (7 ngày): ${groups.map(g => `<span class="cn-badge">${g.label} → ${g.terms.slice(0, 4).join(" / ")}</span>`).join(" + ")}`
-        : "Đang hiển thị mẫu mới nhất trong 7 ngày gần nhất";
+        ? `Khớp: ${groups.map(g => {
+            const preview = g.code ? `#${g.code}` : g.terms.slice(0, 4).join(" / ");
+            return `<span class="cn-badge">${g.label} → ${preview}</span>`;
+          }).join(" + ")}`
+        : "Đang hiển thị mẫu mới nhất trong kho đã index (60 ngày gần nhất)";
 
       const scoreMatch = (it) => {
         if (!groups.length) return 0;
-        const head = ((it.title || "").slice(0, 55) + " " + (it.title_vi || "").slice(0, 55)).toLowerCase();
-        return groups.reduce((acc, g) => acc + (g.terms.some(t => head.includes(t)) ? 1 : 0), 0);
+        return groups.reduce((acc, g) => {
+          if (g.code && it._brandSet && it._brandSet.has(g.code)) return acc + 1;
+          return acc + (g.terms.some(t => it._headText.includes(t)) ? 1 : 0);
+        }, 0);
       };
 
       filteredItems = REAL_ITEMS
         .filter(it => {
-          if (isSpamOrQr(it)) return false;
-          if (it.timestamp && it.timestamp < sevenDaysAgo) return false;
-          const text = ((it.title || "") + " " + (it.title_vi || "") + " " + (it.brand_codes || []).join(" ")).toLowerCase();
-          return groups.every(g => g.terms.some(t => text.includes(t)));
+          if (it._isSpam) return false;
+          return groups.every(g => matchesGroup(it, g));
         })
         .sort((a, b) => (scoreMatch(b) - scoreMatch(a)) || ((b.timestamp || 0) - (a.timestamp || 0)));
 
@@ -752,7 +794,7 @@
       container.className = currentLayout === 1 ? "grid-cards" : "grid-lookbook";
 
       const slice = filteredItems.slice(0, visibleCount);
-      document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả (7 ngày gần nhất)`;
+      document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả`;
 
       if (!DATA_LOADED) {
         container.innerHTML = `<p style="color:var(--muted);">⏳ Đang tải dữ liệu kho hàng, vui lòng đợi vài giây...</p>`;
@@ -760,7 +802,18 @@
         return;
       }
       if (!slice.length) {
-        container.innerHTML = `<p style="color:var(--muted);">Không tìm thấy mẫu phù hợp trong 7 ngày gần nhất.</p>`;
+        const qVal = document.getElementById("qInput").value.trim().replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        container.innerHTML = `
+          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;">
+            <p style="font-weight:700;margin-bottom:6px;">Không tìm thấy mẫu "${qVal}" trong dữ liệu mới nhất.</p>
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
+              Kho tìm nhanh chỉ lưu các bài đăng gần đây (~2.700+ mẫu mới nhất). Mẫu bạn tìm có thể nằm ở các bài cũ hơn trên Szwego.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Leon tìm giúp trên Szwego</a>
+              <a href="catalog.html" class="btn btn-ghost">📂 Xem toàn bộ 7 kho Szwego</a>
+            </div>
+          </div>`;
         document.getElementById("scrollSentinel").textContent = "";
         return;
       }
@@ -784,7 +837,7 @@
       if (visibleCount < filteredItems.length) {
         sentinel.innerHTML = `Cuộn xuống để tải thêm... <button class="btn btn-ghost" style="margin-left:8px;padding:6px 14px;font-size:0.8rem;" onclick="loadMore()">Tải thêm (+${STEP_SIZE})</button>`;
       } else {
-        sentinel.textContent = `Đã hiển thị tất cả ${filteredItems.length} kết quả trong 7 ngày gần nhất.`;
+        sentinel.textContent = `Đã hiển thị tất cả ${filteredItems.length} kết quả.`;
       }
     }
 
@@ -817,6 +870,12 @@
         } else {
           REAL_ITEMS = d.items || [];
         }
+        REAL_ITEMS.forEach(it => {
+          it._isSpam = isSpamOrQr(it);
+          it._brandSet = new Set(it.brand_codes || []);
+          it._searchText = stripAccents((it.title || "") + " " + (it.title_vi || "") + " " + (it.search_code || ""));
+          it._headText = stripAccents((it.title || "").slice(0, 60) + " " + (it.title_vi || "").slice(0, 60));
+        });
         DATA_LOADED = true;
         document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
         runSearch(true);
