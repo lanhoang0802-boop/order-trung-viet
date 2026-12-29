@@ -48,12 +48,13 @@ def extract_price_rmb(it: dict, title: str):
             m = re.search(r"(\d+(?:\.\d+)?)", str(val))
             if m and float(m.group(1)) > 0:
                 return float(m.group(1))
-    m = re.search(r"(?:^|[\s💰¥￥])(?:P|p|¥|￥)\s*(\d{2,5})\b", title)
-    if m:
-        return float(m.group(1))
-    m2 = re.search(r"💰\s*(\d{2,5})\b", title)
-    if m2:
-        return float(m2.group(1))
+    for pat in (
+        r"(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)",
+        r"(?:¥|￥|💰)\s*(\d{2,5})(?!\d)",
+    ):
+        m = re.search(pat, title, re.I)
+        if m and 10 <= float(m.group(1)) <= 50000:
+            return float(m.group(1))
     return None
 
 
@@ -374,6 +375,10 @@ def main():
         "042": ["celine", "思琳", "赛琳"],
         "043": ["givenchy", "纪梵希"],
         "044": ["bottega veneta", "bottega"],
+        "045": ["kailas", "凯乐石"],
+        "046": ["kolon", "可隆"],
+        "047": ["mammut", "猛犸象"],
+        "048": ["alo yoga", "alo"],
     }
     aliases = sorted(((n, c) for c, ns in BRAND_CODES.items() for n in ns), key=lambda x: len(x[0]), reverse=True)
     for it in sorted_items:
