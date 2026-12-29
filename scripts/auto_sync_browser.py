@@ -322,7 +322,11 @@ def main():
     # Mask brand names into #001-#023 codes
     BRAND_CODES = {
         "001": ["adidas", "阿迪达斯", "三叶草", "adi", "das"],
-        "002": ["nike", "耐克", "air jordan", "air force", "air max", "sb dunk", "dunk low", "dunk", "jordan", "af1", "nk", "aj", "swoosh"],
+        "002D": ["sb dunk", "dunk low", "dunk"],
+        "002A": ["air jordan", "jordan", "aj"],
+        "002F": ["air force", "af1"],
+        "002M": ["air max"],
+        "002": ["nike", "耐克", "nk", "swoosh"],
         "003": ["balenciaga", "balenciag", "巴黎世家", "balen"],
         "004": ["gucci", "古奇", "古驰"],
         "005": ["louis vuitton", "louisvuitton", "路易威登"],
