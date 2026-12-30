@@ -136,7 +136,12 @@
     .img-wrap { position: relative; cursor: zoom-in; overflow: hidden; background: #f3f4f6; }
     @keyframes imgShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
     .img-shimmer { background: linear-gradient(90deg, #f0f0f2 25%, #e4e4e8 50%, #f0f0f2 75%); background-size: 200% 100%; animation: imgShimmer 1.3s ease-in-out infinite; }
-    img[data-failed="1"] { opacity: 0.25; }
+    img[data-failed="1"] { opacity: 0.22; }
+    .img-retry-btn { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(245, 245, 247, 0.72); border: none; cursor: pointer; font-size: 1.35rem; color: var(--orange); font-weight: 800; }
+    .img-retry-btn span { font-size: 0.66rem; color: var(--text); background: #fff; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); }
+    .img-retry-btn:hover { background: rgba(255, 247, 237, 0.88); }
+    .hd-toggle { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .hd-toggle.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
     .retry-fab { position: fixed; left: 16px; bottom: 20px; z-index: 62; display: none; align-items: center; gap: 8px; padding: 10px 15px; border-radius: 999px; background: #1d1d1f; color: #fff; border: 1.5px solid var(--orange); font-size: 0.8rem; font-weight: 700; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
     .retry-fab.show { display: inline-flex; }
     .retry-fab:hover { background: var(--orange); }
@@ -363,10 +368,13 @@
         <button class="tab-btn desktop-only-tab" data-layout="4" onclick="setLayout(4, this)">⊞ Adaptive</button>
         <button class="tab-btn" data-layout="5" onclick="setLayout(5, this)">⊟ <span class="hide-mob">Full </span>Expand</button>
       </div>
-      <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
-        <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
-        <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
-        <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="hdToggleBtn" class="hd-toggle" onclick="toggleHdMode()" title="Bật/tắt ảnh gốc sắc nét tối đa cho máy tính mạng mạnh">✨ Ảnh gốc HD</button>
+        <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
+          <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
+          <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
+          <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
+        </div>
       </div>
     </div>
 
@@ -603,6 +611,7 @@
       try { localStorage.setItem("leon_search_history", JSON.stringify(hist)); } catch {}
       document.cookie = `leon_search_history=${encodeURIComponent(JSON.stringify(hist))}; max-age=${30*86400}; path=/; SameSite=Lax`;
       setBag(getBag());
+    syncHdToggleBtn();
     renderHistory();
     }
 
@@ -610,6 +619,7 @@
       try { localStorage.removeItem("leon_search_history"); } catch {}
       document.cookie = "leon_search_history=; max-age=0; path=/";
       setBag(getBag());
+    syncHdToggleBtn();
     renderHistory();
     }
 
@@ -893,10 +903,30 @@
       return `<table class="size-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
     }
 
-    /* ========== LIGHTWEIGHT THUMBNAILS + AUTO-RETRY + CONTINUE LOAD ========== */
-    function toThumbUrl(src, width = 360) {
+    /* ========== LIGHTWEIGHT THUMBNAILS / PC HD + AUTO-RETRY + CONTINUE LOAD ========== */
+    let hdOriginalMode = localStorage.getItem("leon_hd_mode") === "1";
+
+    function syncHdToggleBtn() {
+      const btn = document.getElementById("hdToggleBtn");
+      if (!btn) return;
+      btn.classList.toggle("active", hdOriginalMode);
+      btn.textContent = hdOriginalMode ? "✨ Ảnh gốc HD: BẬT" : "✨ Ảnh gốc HD";
+    }
+
+    function toggleHdMode() {
+      hdOriginalMode = !hdOriginalMode;
+      try { localStorage.setItem("leon_hd_mode", hdOriginalMode ? "1" : "0"); } catch {}
+      syncHdToggleBtn();
+      renderItems();
+    }
+
+    function toThumbUrl(src, width = 480) {
       if (!src || !/^https?:\/\//i.test(src)) return src || "";
-      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${width}&q=75&output=webp`;
+      if (hdOriginalMode) return src;
+      const isDesktop = window.innerWidth > 720;
+      const w = isDesktop ? Math.max(width, 540) : width;
+      const q = isDesktop ? 86 : 80;
+      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${w}&q=${q}&output=webp`;
     }
 
     function updateRetryFab() {
@@ -908,9 +938,33 @@
       btn.classList.toggle("show", failed.length > 0);
     }
 
+    function removeImgRetryOverlay(img) {
+      const host = img && img.parentElement;
+      if (!host) return;
+      const existing = host.querySelector(".img-retry-btn");
+      if (existing) existing.remove();
+    }
+
+    function showImgRetryOverlay(img) {
+      const host = img && img.parentElement;
+      if (!host || host.querySelector(".img-retry-btn")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "img-retry-btn";
+      btn.title = "Bấm để tải lại toàn bộ ảnh chưa load xong";
+      btn.innerHTML = `🔄<span>Tải lại</span>`;
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        continueLoadImages();
+      };
+      host.appendChild(btn);
+    }
+
     function onGridImgLoad(img) {
       img.classList.remove("img-shimmer");
       img.removeAttribute("data-failed");
+      removeImgRetryOverlay(img);
       if (img.parentElement) img.parentElement.classList.remove("img-shimmer");
       updateRetryFab();
     }
@@ -919,19 +973,20 @@
       const orig = img.getAttribute("data-orig") || "";
       const tries = parseInt(img.getAttribute("data-tries") || "0", 10);
       if (tries === 0 && orig) {
-        // Fallback 1: switch from CDN thumbnail to original Szwego URL
+        // Fallback 1: switch between CDN thumbnail and original Szwego URL
         img.setAttribute("data-tries", "1");
-        setTimeout(() => { img.src = orig; }, 450);
+        setTimeout(() => { img.src = hdOriginalMode ? toThumbUrl(orig, 600) : orig; }, 450);
         return;
       }
       if (tries === 1 && orig) {
         // Fallback 2: retry CDN thumbnail with cache-buster after short delay
         img.setAttribute("data-tries", "2");
-        setTimeout(() => { img.src = toThumbUrl(orig, 320) + "&r=" + Date.now(); }, 1500);
+        setTimeout(() => { img.src = `https://wsrv.nl/?url=${encodeURIComponent(orig)}&w=480&q=82&output=webp&r=${Date.now()}`; }, 1400);
         return;
       }
       img.classList.remove("img-shimmer");
       img.setAttribute("data-failed", "1");
+      showImgRetryOverlay(img);
       updateRetryFab();
     }
 
@@ -942,10 +997,13 @@
         const orig = img.getAttribute("data-orig") || img.src;
         img.removeAttribute("data-failed");
         img.setAttribute("data-tries", "0");
+        removeImgRetryOverlay(img);
         img.classList.add("img-shimmer");
         // Stagger reloads slightly so weak connections don't choke again
         setTimeout(() => {
-          img.src = toThumbUrl(orig, 320) + "&retry=" + Date.now();
+          img.src = hdOriginalMode
+            ? orig + (orig.includes("?") ? "&" : "?") + "retry=" + Date.now()
+            : `https://wsrv.nl/?url=${encodeURIComponent(orig)}&w=540&q=84&output=webp&retry=${Date.now()}`;
         }, Math.min(idx * 90, 2500));
       });
       updateRetryFab();
@@ -1845,6 +1903,7 @@
     });
 
     setBag(getBag());
+    syncHdToggleBtn();
     renderHistory();
     const urlParams = new URLSearchParams(window.location.search);
     const initQ = urlParams.get("q");
