@@ -1425,9 +1425,20 @@
       return { boxes, totalH: Math.max(100, curY - gap) };
     }
 
+    let cachedSiteQrImg = null;
+    function loadSiteQrImage() {
+      if (cachedSiteQrImg) return Promise.resolve(cachedSiteQrImg);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { cachedSiteQrImg = img; resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = "assets/images/site-qr.png";
+      });
+    }
+
     async function renderProductCollage(item) {
       const urls = (item.images && item.images.length) ? item.images : (item.image ? [item.image] : []);
-      const imgs = await loadAllImagesBatched(urls);
+      const [imgs, qrImg] = await Promise.all([loadAllImagesBatched(urls), loadSiteQrImage()]);
       if (!imgs.length) throw new Error("Không tải được ảnh sản phẩm");
 
       const n = imgs.length;
@@ -1438,9 +1449,8 @@
       const innerW = canvasW - pad * 2;
 
       const { boxes, totalH } = computeAdaptiveCollageBoxes(n, innerW, gap);
-      const footerH = n >= 16 ? 104 : 94;
-      const contactBarH = n >= 16 ? 56 : 52;
-      const canvasH = Math.round(pad * 2 + totalH + footerH + contactBarH);
+      const footerH = n >= 16 ? 142 : 128;
+      const canvasH = Math.round(pad * 2 + totalH + footerH);
 
       const canvas = document.createElement("canvas");
       canvas.width = canvasW;
@@ -1457,8 +1467,8 @@
         if (b) drawCoverImage(ctx, img, pad + b.x, pad + b.y, b.w, b.h, radius);
       });
 
-      // Bottom matte-black footer bar with Search Code & Price Tag on bottom-right corner
-      const fy = canvasH - footerH - contactBarH;
+      // Bottom matte-black footer bar with Site QR (left) & Search Code + Price Tag (bottom-right)
+      const fy = canvasH - footerH;
       ctx.fillStyle = "#121214";
       ctx.fillRect(0, fy, canvasW, footerH);
 
@@ -1470,23 +1480,43 @@
       const est = calcEstVnd(item.price_rmb);
       const priceLabel = est ? `~${est}` : "Liên hệ báo giá";
 
-      // Left side: Brand + Photo count
+      // Left side: Website QR Code + Brand & Scan prompt
+      let textStartX = pad;
+      if (qrImg) {
+        const qrSize = footerH - 24;
+        const qrX = pad;
+        const qrY = fy + 14;
+        ctx.save();
+        drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.clip();
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+        ctx.restore();
+        textStartX = qrX + qrSize + 18;
+      }
+
+      const centerY = fy + footerH / 2 + 2;
       ctx.fillStyle = "#e84c00";
       ctx.beginPath();
-      ctx.arc(pad + 10, fy + footerH / 2 + 2, 8, 0, Math.PI * 2);
+      ctx.arc(textStartX + 8, centerY - 26, 7, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#ffffff";
       ctx.font = `800 ${n >= 16 ? 28 : 25}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
       ctx.textBaseline = "middle";
-      ctx.fillText("Dịch Vụ Order Trung Việt", pad + 30, fy + footerH / 2 - 10);
+      ctx.fillText("Dịch Vụ Order Trung Việt", textStartX + 24, centerY - 26);
+
+      ctx.fillStyle = "#f5f5f7";
+      ctx.font = `600 ${n >= 16 ? 20 : 18}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText("Quét mã QR để xem thêm mẫu & liên hệ đặt hàng", textStartX, centerY + 4);
 
       ctx.fillStyle = "#a1a1a6";
-      ctx.font = `600 ${n >= 16 ? 20 : 18}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText(`Tổng hợp ${n} ảnh sản phẩm`, pad + 30, fy + footerH / 2 + 20);
+      ctx.font = `600 ${n >= 16 ? 18 : 16}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(`Tổng hợp ${n} ảnh sản phẩm`, textStartX, centerY + 32);
 
       // Bottom-right corner: Search Code Pill + Price Tag Pill
-      const pillH = n >= 16 ? 56 : 52;
+      const pillH = n >= 16 ? 58 : 54;
       const pillY = fy + (footerH - pillH) / 2 + 2;
       const pillFont = `800 ${n >= 16 ? 28 : 25}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
       ctx.font = pillFont;
@@ -1522,20 +1552,6 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(priceText, priceX + priceW / 2, pillY + pillH / 2 + 1);
-      ctx.restore();
-
-      // Bottom Contact Sub-Bar: Phone / Zalo / Facebook
-      const cy = fy + footerH;
-      ctx.save();
-      ctx.fillStyle = "#09090b";
-      ctx.fillRect(0, cy, canvasW, contactBarH);
-      ctx.fillStyle = "rgba(255,255,255,0.12)";
-      ctx.fillRect(0, cy, canvasW, 1.5);
-      ctx.fillStyle = "#e5e5ea";
-      ctx.font = `700 ${n >= 16 ? 23 : 21}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("📞 Phone / Zalo: 0773 612 793   •   💬 Facebook: fb.com/leon.pham.775208", canvasW / 2, cy + contactBarH / 2 + 1);
       ctx.restore();
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
