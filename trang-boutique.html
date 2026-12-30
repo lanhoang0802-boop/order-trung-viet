@@ -749,12 +749,12 @@
 
     function calcEstVnd(priceRmb) {
       if (!priceRmb || priceRmb <= 0) return null;
-      return Math.round(priceRmb * 5500 + 100000).toLocaleString("vi-VN") + "đ";
+      return Math.round(priceRmb * 6000 + 100000).toLocaleString("vi-VN") + "đ";
     }
 
     function calcCompactVnd(priceRmb) {
       if (!priceRmb || priceRmb <= 0) return null;
-      const vnd = Math.round(priceRmb * 5500 + 100000);
+      const vnd = Math.round(priceRmb * 6000 + 100000);
       if (vnd >= 1000000) {
         return parseFloat((vnd / 1000000).toFixed(3)) + "tr";
       }
@@ -1293,7 +1293,7 @@
       let knownTotal = 0;
       let unknownCount = 0;
       bag.forEach(b => {
-        if (b.price_rmb && b.price_rmb > 0) knownTotal += Math.round(b.price_rmb * 5500 + 100000);
+        if (b.price_rmb && b.price_rmb > 0) knownTotal += Math.round(b.price_rmb * 6000 + 100000);
         else unknownCount++;
       });
       list.innerHTML = bag.map((b, i) => {
@@ -1340,7 +1340,7 @@
       if (!bag.length) return;
       let knownTotal = 0, unknownCount = 0;
       bag.forEach(b => {
-        if (b.price_rmb && b.price_rmb > 0) knownTotal += Math.round(b.price_rmb * 5500 + 100000);
+        if (b.price_rmb && b.price_rmb > 0) knownTotal += Math.round(b.price_rmb * 6000 + 100000);
         else unknownCount++;
       });
       const header = `Chào ${AFFILIATE_CONFIG.shopName || "Trang Boutique"}, mình muốn hỏi đặt các mẫu sau:\n\n`;
