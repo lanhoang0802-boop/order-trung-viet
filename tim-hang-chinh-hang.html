@@ -321,12 +321,16 @@
       "quat cong nghiep": "quạt công nghiệp",
       "khuyen mai": "khuyến mãi",
       "giam gia": "giảm giá",
-      "quat": "quạt",
-      "cong nghiep": "công nghiệp",
+      "chinh hang": "chính hãng",
+      "chay bo": "chạy bộ",
+      "cau long": "cầu lông",
+      "bong ro": "bóng rổ",
       "binh giu nhiet": "bình giữ nhiệt",
       "may pha ca phe": "máy pha cà phê",
       "ghe cong thai hoc": "ghế công thái học",
       "den trang tri": "đèn trang trí",
+      "quat": "quạt",
+      "cong nghiep": "công nghiệp",
       "den": "đèn",
       "giay": "giày",
       "tui": "túi",
@@ -337,39 +341,76 @@
       "may": "máy"
     };
 
-    const TERM_MAP = {
+    // Brands & e-commerce terms replaced BEFORE Google Translate so English/VN brand names are NEVER mistranslated
+    const BRAND_FIRST_MAP = {
       "air jordan 1": "Air Jordan 1 AJ1",
       "air jordan": "Air Jordan",
       "jordan 1": "Air Jordan 1 AJ1",
       "jordan": "Jordan AJ",
-      "lining": "李宁",
       "li-ning": "李宁",
       "li ning": "李宁",
+      "lining": "李宁",
+      "anta": "安踏",
+      "xtep": "特步",
+      "peak": "匹克",
+      "nike": "耐克 Nike",
+      "adidas": "阿迪达斯 Adidas",
+      "asics": "亚瑟士 ASICS",
+      "new balance": "新百伦 New Balance",
+      "under armour": "安德玛",
+      "puma": "彪马 Puma",
+      "skechers": "斯凯奇",
+      "vans": "万斯 Vans",
+      "converse": "匡威 Converse",
+      "salomon": "萨洛蒙 Salomon",
+      "hoka": "HOKA",
+      "the north face": "北面 The North Face",
+      "north face": "北面",
+      "patagonia": "巴塔哥尼亚 Patagonia",
+      "arcteryx": "始祖鸟",
+      "arc'teryx": "始祖鸟",
+      "lululemon": "Lululemon",
+      "uniqlo": "优衣库",
+      "starbucks": "星巴克",
+      "stanley": "Stanley",
+      "pop mart": "泡泡玛特",
+      "popmart": "泡泡玛特",
+      "labubu": "LABUBU",
+      "coach": "COACH 蔻驰",
+      "charles & keith": "Charles Keith 小CK",
+      "mlb": "MLB",
+      "gentle monster": "Gentle Monster",
+      "xiaomi": "小米",
+      "anker": "安克 Anker",
+      "baseus": "倍思 Baseus",
+      "ugreen": "绿联 Ugreen",
+      "black and white": "黑白 熊猫",
+      "đen trắng": "黑白",
       "khuyến mãi": "特价 折扣",
       "giảm giá": "特价 折扣",
-      "black and white": "黑白 熊猫",
+      "sale": "特价 折扣",
+      "chính hãng": "官方 正品",
+      "trending": "爆款 热门"
+    };
+
+    const TERM_MAP = {
+      ...BRAND_FIRST_MAP,
       "black": "黑",
       "white": "白",
-      "đen trắng": "黑白",
       "đen": "黑",
       "trắng": "白",
       "panda": "熊猫 黑白",
-      "starbucks": "星巴克",
       "cup": "杯子",
       "cups": "杯子",
       "mug": "马克杯",
       "tumbler": "吸管杯",
       "thermos": "保温杯",
-      "trending": "爆款 热门",
       "quạt công nghiệp": "工业风扇",
       "quạt": "风扇",
       "ly": "杯子",
       "cốc": "杯子",
       "giữ nhiệt": "保温杯",
-      "giày": "鞋",
-      "nike": "耐克 Nike",
-      "adidas": "阿迪达斯 Adidas",
-      "asics": "亚瑟士 ASICS"
+      "giày": "鞋"
     };
 
     let SYNCED_ITEMS = [];
@@ -396,17 +437,36 @@
     async function translateToChineseAuto(raw) {
       const q = (raw || "").trim();
       if (!q) return "";
-      if (/[\u4e00-\u9fff]/.test(q)) return q;
+      if (/[\u4e00-\u9fff]/.test(q) && !/[a-zA-Z]{2,}/.test(q)) return q;
+
       const fixedVi = normalizeViNoAccent(q);
-      try {
-        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=${encodeURIComponent(fixedVi)}`);
-        if (res.ok) {
-          const d = await res.json();
-          const cn = (d && Array.isArray(d[0])) ? d[0].map(s => s[0] || "").join("").trim() : "";
-          if (cn) return cn;
+      // Step 1: Extract known brands & e-commerce terms FIRST so Google Translate never mangles them
+      let rest = fixedVi.toLowerCase();
+      const lockedCn = [];
+      const brandKeys = Object.keys(BRAND_FIRST_MAP).sort((a, b) => b.length - a.length);
+      for (const k of brandKeys) {
+        const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(^|[\\s,/+-])${escaped}(?=$|[\\s,/+-])`, "gi");
+        if (re.test(rest)) {
+          lockedCn.push(BRAND_FIRST_MAP[k]);
+          rest = rest.replace(re, " ").replace(/\s+/g, " ").trim();
         }
-      } catch {}
-      return translateToChinese(fixedVi);
+      }
+
+      // Step 2: Translate only the remaining generic words (if any) via Google Translate
+      let restCn = "";
+      if (rest) {
+        try {
+          const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=${encodeURIComponent(rest)}`);
+          if (res.ok) {
+            const d = await res.json();
+            restCn = (d && Array.isArray(d[0])) ? d[0].map(s => s[0] || "").join("").trim() : "";
+          }
+        } catch {}
+        if (!restCn) restCn = translateToChinese(rest);
+      }
+
+      return Array.from(new Set([...lockedCn, restCn].filter(Boolean))).join(" ").trim() || translateToChinese(fixedVi);
     }
 
     function getLastLiveFetchTs() {
