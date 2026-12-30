@@ -306,18 +306,18 @@
     .nav-links a:hover { color: #e84c00; background: rgba(232, 76, 0, 0.1); transform: translateY(-1px); }
     .nav-links a.active { color: #e84c00; background: rgba(232, 76, 0, 0.12); font-weight: 700; }
     .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
-    .aff-contact-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(0,0,0,0.1); background: #fff; color: #1d1d1f; white-space: nowrap; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .aff-contact-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(0,0,0,0.1); background: #fff; color: #1d1d1f; white-space: nowrap; transition: transform 0.15s ease, opacity 0.15s ease; }
     .aff-contact-btn:hover { transform: translateY(-1px); }
     .aff-contact-btn.aff-zalo { background: #0068ff; color: #fff; border-color: #0068ff; }
+    .aff-contact-btn.aff-fb { background: #1877f2; color: #fff; border-color: #1877f2; }
     .aff-contact-btn.aff-msgr { background: #e84c00; color: #fff; border-color: #e84c00; }
     .aff-contact-btn.aff-phone { background: #18181b; color: #fff; border-color: #18181b; }
     .aff-contact-btn.is-empty { opacity: 0.55; cursor: default; pointer-events: none; }
-    @media (max-width: 640px) {
-      .nav-inner { gap: 6px; padding: 10px 12px; }
-      .brand { min-width: 0; flex: 1; font-size: 0.88rem; }
-      .brand span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .aff-contact-btn { padding: 6px 9px; font-size: 0.72rem; gap: 4px; }
-      .aff-contact-btn .aff-hide-sm { display: none; }
+    @media (max-width: 680px) {
+      .nav-inner { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+      .brand { font-size: 0.94rem; }
+      .nav-actions { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .aff-contact-btn { padding: 6px 4px; font-size: 0.68rem; gap: 3px; }
     }
 
   </style>
@@ -330,9 +330,10 @@
         <span id="shopBrandName">Trang Boutique</span>
       </div>
       <div class="nav-actions" id="affHeaderContacts">
-        <a id="affPhoneLink" href="#" class="aff-contact-btn aff-phone is-empty" aria-disabled="true">📞 <span id="affPhoneText">SĐT</span></a>
-        <a id="affZaloLink" href="#" target="_blank" rel="noopener" class="aff-contact-btn aff-zalo is-empty" aria-disabled="true">💬 <span>Zalo</span></a>
-        <a id="affMsgrLink" href="#" target="_blank" rel="noopener" class="aff-contact-btn aff-msgr is-empty" aria-disabled="true">⚡ <span>Messenger</span></a>
+        <a id="affPhoneLink" href="tel:0901753037" class="aff-contact-btn aff-phone">📞 <span id="affPhoneText">0901753037</span></a>
+        <a id="affZaloLink" href="https://zalo.me/0901753037" target="_blank" rel="noopener" class="aff-contact-btn aff-zalo">💬 <span>Zalo</span></a>
+        <a id="affFbLink" href="https://www.facebook.com/trang.ang.464783" target="_blank" rel="noopener" class="aff-contact-btn aff-fb">📘 <span>Facebook</span></a>
+        <a id="affMsgrLink" href="https://m.me/trang.ang.464783" target="_blank" rel="noopener" class="aff-contact-btn aff-msgr">⚡ <span>Messenger</span></a>
       </div>
     </div>
   </header>
@@ -478,12 +479,14 @@
   </dialog>
 
   <script>
-    // Cấu hình thông tin liên hệ riêng của đối tác (để trống khi chưa cung cấp)
+    // Cấu hình thông tin liên hệ riêng của Trang Boutique
     const AFFILIATE_CONFIG = {
       shopName: "Trang Boutique",
-      phone: "",       // VD: "0901234567"
-      zalo: "",        // VD: "https://zalo.me/0901234567" hoặc số Zalo
-      messenger: ""    // VD: "https://m.me/ten.facebook"
+      phone: "0901753037",
+      zalo: "https://zalo.me/0901753037",
+      facebook: "https://www.facebook.com/trang.ang.464783",
+      messenger: "https://m.me/trang.ang.464783",
+      qrImage: "assets/images/trang-boutique-qr.png"
     };
 
     function applyAffiliateContacts() {
@@ -517,6 +520,20 @@
         if (!el) return;
         if (zaloUrl) {
           el.href = zaloUrl;
+          el.classList.remove("is-empty");
+          el.removeAttribute("aria-disabled");
+        } else {
+          el.href = "#";
+          el.classList.add("is-empty");
+          el.setAttribute("aria-disabled", "true");
+        }
+      });
+
+      [document.getElementById("affFbLink")].forEach(el => {
+        if (!el) return;
+        const fbUrl = (AFFILIATE_CONFIG.facebook || "").trim();
+        if (fbUrl) {
+          el.href = fbUrl;
           el.classList.remove("is-empty");
           el.removeAttribute("aria-disabled");
         } else {
@@ -1793,9 +1810,21 @@
       return { boxes, totalH: Math.max(100, curY - gap) };
     }
 
+    let cachedBoutiqueQrImg = null;
+    function loadBoutiqueQrImage() {
+      if (cachedBoutiqueQrImg) return Promise.resolve(cachedBoutiqueQrImg);
+      if (!AFFILIATE_CONFIG.qrImage) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { cachedBoutiqueQrImg = img; resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = AFFILIATE_CONFIG.qrImage;
+      });
+    }
+
     async function renderProductCollage(item) {
       const urls = (item.images && item.images.length) ? item.images : (item.image ? [item.image] : []);
-      const imgs = await loadAllImagesBatched(urls);
+      const [imgs, qrImg] = await Promise.all([loadAllImagesBatched(urls), loadBoutiqueQrImage()]);
       if (!imgs.length) throw new Error("Không tải được ảnh sản phẩm");
 
       const n = imgs.length;
@@ -1824,7 +1853,7 @@
         if (b) drawCoverImage(ctx, img, pad + b.x, pad + b.y, b.w, b.h, radius);
       });
 
-      // Bottom matte-black footer bar with Boutique Brand + Contact (left) & Search Code + Price Tag (bottom-right)
+      // Bottom matte-black footer bar with Boutique QR (left) + Contact & Search Code + Price Tag (bottom-right)
       const fy = canvasH - footerH;
       ctx.fillStyle = "#121214";
       ctx.fillRect(0, fy, canvasW, footerH);
@@ -1837,30 +1866,45 @@
       const est = calcEstVnd(item.price_rmb);
       const priceLabel = est ? `~${est}` : "Liên hệ báo giá";
 
-      const textStartX = pad;
+      let textStartX = pad;
+      if (qrImg) {
+        const qrSize = footerH - 24;
+        const qrX = pad;
+        const qrY = fy + 14;
+        ctx.save();
+        drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.clip();
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+        ctx.restore();
+        textStartX = qrX + qrSize + 18;
+      }
+
       const centerY = fy + footerH / 2 + 2;
       ctx.fillStyle = "#e84c00";
       ctx.beginPath();
-      ctx.arc(textStartX + 8, centerY - 26, 7, 0, Math.PI * 2);
+      ctx.arc(textStartX + 8, centerY - 28, 7, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#ffffff";
       ctx.font = `800 ${n >= 16 ? 28 : 25}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
       ctx.textBaseline = "middle";
-      ctx.fillText(AFFILIATE_CONFIG.shopName || "Trang Boutique", textStartX + 24, centerY - 26);
+      ctx.fillText(AFFILIATE_CONFIG.shopName || "Trang Boutique", textStartX + 24, centerY - 28);
 
-      const contactParts = [];
-      if (AFFILIATE_CONFIG.phone) contactParts.push(`SĐT: ${AFFILIATE_CONFIG.phone}`);
-      if (AFFILIATE_CONFIG.zalo) contactParts.push(`Zalo: ${AFFILIATE_CONFIG.zalo}`);
-      if (AFFILIATE_CONFIG.messenger) contactParts.push(`FB/Msg: ${AFFILIATE_CONFIG.messenger}`);
+      const fbShort = (AFFILIATE_CONFIG.facebook || "").replace(/^https?:\/\/(www\.)?facebook\.com\//i, "fb.com/");
+      const contactLine = [
+        AFFILIATE_CONFIG.phone ? `SĐT / Zalo: ${AFFILIATE_CONFIG.phone}` : "",
+        fbShort ? `FB: ${fbShort}` : ""
+      ].filter(Boolean).join("  ·  ");
 
       ctx.fillStyle = "#f5f5f7";
-      ctx.font = `600 ${n >= 16 ? 20 : 18}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText(contactParts.length ? contactParts.join(" · ") : "Liên hệ trực tiếp để tư vấn & đặt hàng", textStartX, centerY + 4);
+      ctx.font = `600 ${n >= 16 ? 19 : 17}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(contactLine || "Liên hệ trực tiếp để tư vấn & đặt hàng", textStartX, centerY + 3);
 
       ctx.fillStyle = "#a1a1a6";
-      ctx.font = `600 ${n >= 16 ? 18 : 16}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText(`Tổng hợp ${n} ảnh sản phẩm`, textStartX, centerY + 32);
+      ctx.font = `600 ${n >= 16 ? 17 : 15}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(`Quét mã QR xem thêm mẫu · Tổng hợp ${n} ảnh sản phẩm`, textStartX, centerY + 31);
 
       // Bottom-right corner: Search Code Pill + Price Tag Pill
       const pillH = n >= 16 ? 58 : 54;
