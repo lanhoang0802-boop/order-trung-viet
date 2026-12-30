@@ -87,6 +87,19 @@
     .grid-adaptive.density-ultra .card-adaptive .multi-badge { bottom: 2px; right: 2px; padding: 1px 4px; font-size: 0.5rem; }
     .grid-adaptive.density-ultra .card-adaptive .ad-body { display: none; }
 
+    /* Layout 5: Full Expand Continuous Photo Stream */
+    .grid-expand { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 10px; column-gap: 3px; }
+    .expand-tile { position: relative; width: calc((100% - (var(--expand-cols, 8) - 1) * 3px) / var(--expand-cols, 8) - 1px); aspect-ratio: 1/1; border-radius: 7px; overflow: hidden; background: #f3f4f6; border: 1px solid var(--border); cursor: zoom-in; flex-shrink: 0; }
+    .expand-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .expand-tile .price-overlay { top: 4px; left: 4px; padding: 2px 6px; font-size: clamp(0.56rem, 1vw, 0.7rem); pointer-events: none; }
+    .expand-code-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(18, 18, 22, 0.84); color: #fff; padding: 2px 6px; border-radius: 6px; font-size: clamp(0.54rem, 0.95vw, 0.68rem); font-weight: 800; letter-spacing: 0.02em; pointer-events: none; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .expand-sep { width: 14px; margin: 0 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; pointer-events: none; }
+    .expand-sep::after { content: ""; width: 3px; height: 64%; border-radius: 999px; background: linear-gradient(180deg, rgba(232,76,0,0.22), rgba(232,76,0,0.85), rgba(232,76,0,0.22)); }
+    .grid-expand.expand-dense .expand-tile { border-radius: 4px; }
+    .grid-expand.expand-dense .expand-tile .price-overlay { top: 2px; left: 2px; padding: 1px 4px; font-size: 0.52rem; }
+    .grid-expand.expand-dense .expand-code-badge { bottom: 2px; left: 2px; padding: 1px 4px; font-size: 0.5rem; }
+    .grid-expand.expand-dense .expand-sep { width: 10px; margin: 0 2px; }
+
     /* 3s Hold Multi-Select Visuals (All View Modes) */
     [data-prod-idx] { position: relative; -webkit-touch-callout: none; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     [data-prod-idx].is-selected { outline: 3px solid var(--orange); outline-offset: -2px; box-shadow: 0 0 0 4px rgba(232, 76, 0, 0.22); }
@@ -183,7 +196,10 @@
 
     @media (max-width: 720px) {
       .desktop-only-tab,
-      .adaptive-slider-wrap { display: none !important; }
+      .hide-mob { display: none !important; }
+      .adaptive-slider-wrap:not(.allow-mobile) { display: none !important; }
+      .adaptive-slider-wrap.allow-mobile.show { width: 100%; justify-content: space-between; padding: 7px 12px; }
+      .adaptive-slider-wrap.allow-mobile input[type="range"] { flex: 1; width: auto; }
       .collage-bar { left: 10px !important; right: 10px !important; bottom: 12px; width: auto; max-width: none; transform: translate3d(0, 120px, 0) !important; justify-content: space-between; padding: 8px 10px; gap: 8px; border-radius: 18px; }
       .collage-bar.show { transform: translate3d(0, 0, 0) !important; }
       .collage-bar-info { display: none; }
@@ -194,8 +210,8 @@
       .search-panel { padding: 14px 12px; border-radius: 18px; margin-bottom: 14px; }
       .chips { flex-wrap: wrap; gap: 6px; }
       .chip { padding: 5px 10px; font-size: 0.74rem; }
-      .layout-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
-      .tab-btn { padding: 8px 4px; font-size: 0.72rem; text-align: center; }
+      .layout-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+      .tab-btn { padding: 8px 3px; font-size: 0.68rem; text-align: center; }
       .grid-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .grid-lookbook { grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .grid-compact { grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -254,11 +270,11 @@
   
     /* Unified Header Hover & Highlight Effects */
     .navbar { position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: rgba(255, 255, 255, 0.88); border-bottom: 1px solid rgba(0,0,0,0.08); }
-    .nav-inner { max-width: 1120px; margin: 0 auto; padding: 12px clamp(12px, 3.5vw, 22px); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
-    .brand { font-weight: 800; font-size: clamp(0.82rem, 3.6vw, 0.98rem); display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1d1d1f; white-space: nowrap; min-width: 0; }
+    .nav-inner { max-width: 1220px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 22px); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+    .brand { font-weight: 800; font-size: clamp(0.82rem, 3.4vw, 0.96rem); display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1d1d1f; white-space: nowrap; flex-shrink: 0; }
     .brand-mark, .dot { width: 10px; height: 10px; border-radius: 50%; background: #e84c00; flex-shrink: 0; }
-    .nav-links { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 600; }
-    .nav-links a { position: relative; padding: 7px 13px; border-radius: 999px; color: #525258; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 2px; font-size: 0.81rem; font-weight: 600; }
+    .nav-links a { position: relative; padding: 6px 9px; border-radius: 999px; color: #525258; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; white-space: nowrap; }
     .nav-links a:hover { color: #e84c00; background: rgba(232, 76, 0, 0.1); transform: translateY(-1px); }
     .nav-links a.active { color: #e84c00; background: rgba(232, 76, 0, 0.12); font-weight: 700; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -267,7 +283,7 @@
     .mobile-drawer.open { display: flex; }
     .mobile-drawer a { padding: 10px 12px; border-radius: 12px; color: #1d1d1f; text-decoration: none; font-size: 0.92rem; font-weight: 600; }
     .mobile-drawer a.active, .mobile-drawer a:hover { background: rgba(232, 76, 0, 0.11); color: #e84c00; }
-    @media (max-width: 960px) {
+    @media (max-width: 1100px) {
       .nav-links { display: none; }
       .nav-menu-btn { display: inline-flex; }
     }
@@ -338,9 +354,10 @@
         <button class="tab-btn" data-layout="2" onclick="setLayout(2, this)">3 cột</button>
         <button class="tab-btn" data-layout="3" onclick="setLayout(3, this)">5 cột</button>
         <button class="tab-btn desktop-only-tab" data-layout="4" onclick="setLayout(4, this)">⊞ Adaptive</button>
+        <button class="tab-btn" data-layout="5" onclick="setLayout(5, this)">⊟ <span class="hide-mob">Full </span>Expand</button>
       </div>
       <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
-        <label for="adaptiveColSlider">Số cột:</label>
+        <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
         <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
         <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
       </div>
@@ -543,6 +560,7 @@
     let DATA_LOADED = false;
     let currentLayout = 1;
     let adaptiveCols = Math.min(20, Math.max(3, parseInt(localStorage.getItem("leon_adaptive_cols") || "8", 10) || 8));
+    let expandCols = Math.min(20, Math.max(3, parseInt(localStorage.getItem("leon_expand_cols") || (window.innerWidth <= 720 ? "4" : "10"), 10) || 10));
     const selectedProducts = new Map(); // id -> item
     let generatedCollages = []; // [{ code, priceText, filename, blob, url, imgCount }]
     let filteredItems = [];
@@ -673,10 +691,11 @@
       const q = document.getElementById("qInput").value.trim();
       if (q) url.searchParams.set("q", q);
       else url.searchParams.delete("q");
-      const viewName = currentLayout === 2 ? "3col" : currentLayout === 3 ? "5col" : currentLayout === 4 ? "adaptive" : "grid";
+      const viewName = currentLayout === 2 ? "3col" : currentLayout === 3 ? "5col" : currentLayout === 4 ? "adaptive" : currentLayout === 5 ? "expand" : "grid";
       if (currentLayout !== 1) url.searchParams.set("view", viewName);
       else url.searchParams.delete("view");
       if (currentLayout === 4) url.searchParams.set("cols", String(adaptiveCols));
+      else if (currentLayout === 5) url.searchParams.set("cols", String(expandCols));
       else url.searchParams.delete("cols");
       history.replaceState(null, "", url.toString());
     }
@@ -722,13 +741,37 @@
     function applyAdaptiveGridStyle() {
       const container = document.getElementById("resultsContainer");
       const sliderWrap = document.getElementById("adaptiveSliderWrap");
+      const sliderLabel = document.getElementById("adaptiveSliderLabel");
       const slider = document.getElementById("adaptiveColSlider");
       const badge = document.getElementById("adaptiveColVal");
       const isAdaptiveDesktop = currentLayout === 4 && window.innerWidth > 720;
+      const isExpand = currentLayout === 5;
 
-      document.body.classList.toggle("adaptive-wide", isAdaptiveDesktop);
-      if (sliderWrap) sliderWrap.classList.toggle("show", isAdaptiveDesktop);
-      if (slider) slider.value = String(adaptiveCols);
+      document.body.classList.toggle("adaptive-wide", isAdaptiveDesktop || (isExpand && window.innerWidth > 720));
+      if (sliderWrap) {
+        sliderWrap.classList.toggle("show", isAdaptiveDesktop || isExpand);
+        sliderWrap.classList.toggle("allow-mobile", isExpand);
+      }
+
+      if (isExpand) {
+        const isMob = window.innerWidth <= 720;
+        const maxC = isMob ? 8 : 20;
+        const effCols = Math.min(maxC, Math.max(3, expandCols));
+        if (sliderLabel) sliderLabel.textContent = "Hình / dòng:";
+        if (slider) { slider.max = String(maxC); slider.value = String(effCols); }
+        if (badge) badge.textContent = `${effCols} hình`;
+        if (container) {
+          container.style.setProperty("--expand-cols", String(effCols));
+          container.classList.toggle("expand-dense", effCols >= (isMob ? 6 : 13));
+          container.style.removeProperty("--adaptive-cols");
+          container.style.removeProperty("--adaptive-gap");
+          container.classList.remove("density-mid", "density-ultra");
+        }
+        return;
+      }
+
+      if (sliderLabel) sliderLabel.textContent = "Số cột:";
+      if (slider) { slider.max = "20"; slider.value = String(adaptiveCols); }
       if (badge) badge.textContent = `${adaptiveCols} cột`;
 
       if (isAdaptiveDesktop && container) {
@@ -737,22 +780,33 @@
         container.style.setProperty("--adaptive-gap", gap);
         container.classList.toggle("density-mid", adaptiveCols >= 8 && adaptiveCols <= 12);
         container.classList.toggle("density-ultra", adaptiveCols >= 13);
+        container.style.removeProperty("--expand-cols");
+        container.classList.remove("expand-dense");
       } else if (container) {
         container.style.removeProperty("--adaptive-cols");
         container.style.removeProperty("--adaptive-gap");
-        container.classList.remove("density-mid", "density-ultra");
+        container.style.removeProperty("--expand-cols");
+        container.classList.remove("density-mid", "density-ultra", "expand-dense");
       }
     }
 
     function onAdaptiveColsChange(val) {
-      adaptiveCols = Math.min(20, Math.max(3, parseInt(val, 10) || 8));
-      try { localStorage.setItem("leon_adaptive_cols", String(adaptiveCols)); } catch {}
+      const n = Math.min(20, Math.max(3, parseInt(val, 10) || 8));
+      if (currentLayout === 5) {
+        expandCols = n;
+        try { localStorage.setItem("leon_expand_cols", String(expandCols)); } catch {}
+      } else {
+        adaptiveCols = n;
+        try { localStorage.setItem("leon_adaptive_cols", String(adaptiveCols)); } catch {}
+      }
       applyAdaptiveGridStyle();
       syncUrlState();
-      const minNeeded = adaptiveCols * 6;
-      if (visibleCount < minNeeded && visibleCount < filteredItems.length) {
-        visibleCount = Math.min(Math.max(visibleCount, minNeeded), filteredItems.length);
-        renderItems();
+      if (currentLayout === 4) {
+        const minNeeded = adaptiveCols * 6;
+        if (visibleCount < minNeeded && visibleCount < filteredItems.length) {
+          visibleCount = Math.min(Math.max(visibleCount, minNeeded), filteredItems.length);
+          renderItems();
+        }
       }
     }
 
@@ -763,6 +817,8 @@
       if (currentLayout === 4) {
         const minNeeded = Math.max(60, adaptiveCols * 6);
         if (visibleCount < minNeeded) visibleCount = Math.min(minNeeded, filteredItems.length || minNeeded);
+      } else if (currentLayout === 5) {
+        visibleCount = Math.min(14, filteredItems.length || 14);
       }
       applyAdaptiveGridStyle();
       syncUrlState();
@@ -991,14 +1047,14 @@
       updateLbView();
     }
 
-    function openGallery(idx) {
+    function openGallery(idx, startImgIdx = 0) {
       const it = filteredItems[idx];
       if (!it) return;
       lbImages = (it.images && it.images.length) ? it.images : [it.image];
-      lbCurrentIdx = 0;
+      lbCurrentIdx = Math.min(Math.max(0, startImgIdx || 0), Math.max(0, lbImages.length - 1));
       document.getElementById("lbTitle").textContent = "";
       document.getElementById("lbThumbs").innerHTML = lbImages.map((src, i) =>
-        `<img src="${src}" referrerpolicy="no-referrer" class="${i === 0 ? "active" : ""}" onclick="switchLbImg(${i})" alt="Ảnh ${i+1}"/>`
+        `<img src="${src}" referrerpolicy="no-referrer" class="${i === lbCurrentIdx ? "active" : ""}" onclick="switchLbImg(${i})" alt="Ảnh ${i+1}"/>`
       ).join("");
       updateLbView();
       document.getElementById("lbSizeBox").innerHTML = renderSizeTableHtml(it);
@@ -1068,7 +1124,7 @@
     }
 
     function runSearch(reset) {
-      if (reset) visibleCount = currentLayout === 4 ? Math.max(60, adaptiveCols * 6) : INITIAL_LIMIT;
+      if (reset) visibleCount = currentLayout === 4 ? Math.max(60, adaptiveCols * 6) : currentLayout === 5 ? 14 : INITIAL_LIMIT;
       const q = document.getElementById("qInput").value;
       const groups = buildQueryGroups(q);
 
@@ -1101,7 +1157,7 @@
 
     function renderItems() {
       const container = document.getElementById("resultsContainer");
-      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : currentLayout === 3 ? "grid-compact" : "grid-adaptive";
+      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : currentLayout === 3 ? "grid-compact" : currentLayout === 5 ? "grid-expand" : "grid-adaptive";
       applyAdaptiveGridStyle();
 
       const slice = filteredItems.slice(0, visibleCount);
@@ -1157,11 +1213,22 @@
         if (currentLayout === 4) {
           return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code"><span>${code}</span><span>${imgCount} ảnh</span></div><div class="card-actions">${btns}</div></div></article>`;
         }
+        if (currentLayout === 5) {
+          const allImgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
+          const tilesHtml = allImgs.map((src, pIdx) => {
+            const firstOnlyPrice = pIdx === 0 ? compactPriceBadge : "";
+            const firstOnlyCode = pIdx === 0 ? `<span class="expand-code-badge">${code}</span>` : "";
+            const firstOnlySel = pIdx === 0 ? selBadge : "";
+            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}<img src="${src}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle} #${pIdx + 1}"/>${firstOnlyPrice}${firstOnlyCode}</div>`;
+          }).join("");
+          const sepHtml = idx < slice.length - 1 ? `<div class="expand-sep" aria-hidden="true"></div>` : "";
+          return tilesHtml + sepHtml;
+        }
         return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
 
       const sentinel = document.getElementById("scrollSentinel");
-      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : STEP_SIZE;
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? 12 : STEP_SIZE;
       if (visibleCount < filteredItems.length) {
         sentinel.innerHTML = `Cuộn xuống để tải thêm... <button class="btn btn-ghost" style="margin-left:8px;padding:6px 14px;font-size:0.8rem;" onclick="loadMore()">Tải thêm (+${step})</button>`;
       } else {
@@ -1170,7 +1237,7 @@
     }
 
     function loadMore() {
-      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : STEP_SIZE;
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? 12 : STEP_SIZE;
       if (visibleCount < filteredItems.length) {
         visibleCount = Math.min(visibleCount + step, filteredItems.length);
         renderItems();
@@ -1216,7 +1283,7 @@
       updateSelectionUI();
     }
 
-    function handleCardImgClick(e, idx) {
+    function handleCardImgClick(e, idx, photoIdx = 0) {
       if (Date.now() < suppressNextClickUntil) {
         e.preventDefault();
         e.stopPropagation();
@@ -1226,7 +1293,7 @@
         toggleProductSelection(idx);
         return;
       }
-      openGallery(idx);
+      openGallery(idx, photoIdx);
     }
 
     function cancelHold() {
@@ -1692,11 +1759,15 @@
       syncChipStates();
     }
     const initCols = parseInt(urlParams.get("cols") || "", 10);
-    if (!isNaN(initCols) && initCols >= 3 && initCols <= 20) adaptiveCols = initCols;
     const initView = (urlParams.get("view") || urlParams.get("layout") || "").toLowerCase();
     if (initView === "2" || initView === "3col") currentLayout = 2;
     else if (initView === "3" || initView === "5col") currentLayout = 3;
     else if ((initView === "4" || initView === "adaptive") && window.innerWidth > 720) currentLayout = 4;
+    else if (initView === "5" || initView === "expand") currentLayout = 5;
+    if (!isNaN(initCols) && initCols >= 3 && initCols <= 20) {
+      if (currentLayout === 5) expandCols = initCols;
+      else adaptiveCols = initCols;
+    }
     document.querySelectorAll(".tab-btn").forEach(b => {
       b.classList.toggle("active", Number(b.getAttribute("data-layout")) === currentLayout);
     });
