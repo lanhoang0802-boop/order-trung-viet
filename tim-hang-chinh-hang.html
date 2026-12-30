@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tìm Hàng Chính Hãng TQ · Taobao, Tmall, Poizon | Dịch Vụ Order Trung Việt</title>
-  <meta name="description" content="Kho sản phẩm chính hãng Trung Quốc đồng bộ thực tế từ Tmall Flagship (Starbucks, Nike, ASICS...) tự động tính giá về tay VNĐ (5.000đ/Tệ + 100k ship) kèm chọn Size/Màu đặt hàng 1:1." />
+  <title>Search Hàng Taobao / Tmall Bằng Tiếng Việt · Tìm &amp; Order Hàng Chính Hãng TQ</title>
+  <meta name="description" content="Công cụ tìm kiếm liên kết trực tiếp Taobao và Tmall bằng tiếng Việt, không cần tạo tài khoản hay biết tiếng Trung. Xem ảnh thật, giá tham khảo VNĐ và đặt order 1:1 về TP.HCM &amp; toàn quốc." />
+  <meta name="keywords" content="search hàng Taobao tiếng Việt, tìm hàng Tmall bằng tiếng Việt, tìm kiếm Taobao không cần tài khoản, order Taobao Tmall chính hãng, tìm hàng Trung Quốc, báo giá Taobao" />
+  <meta property="og:title" content="Search Hàng Taobao / Tmall Bằng Tiếng Việt · Dịch Vụ Order Trung Việt" />
+  <meta property="og:description" content="Gõ tiếng Việt tự dịch tiếng Trung, tìm sản phẩm trực tiếp trên Taobao / Tmall không cần đăng nhập, xem giá tham khảo VNĐ và đặt order 1:1." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lanhoang0802-boop.github.io/order-trung-viet/tim-hang-chinh-hang.html" />
   <link rel="canonical" href="https://lanhoang0802-boop.github.io/order-trung-viet/tim-hang-chinh-hang.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -88,6 +93,11 @@
     @media (max-width: 720px) { .unlock-card { grid-template-columns: 1fr; } .unlock-qr-box { max-width: 240px; margin: 0 auto; } }
 
     .translate-calc-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px; margin-top: 12px; }
+    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .how-step { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; display: flex; align-items: flex-start; gap: 10px; }
+    .how-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .how-step strong { display: block; font-size: 0.82rem; color: var(--text); margin-bottom: 2px; }
+    .how-step span { display: block; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
     .info-pill-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .cn-output { font-size: 0.94rem; font-weight: 800; color: var(--orange); }
     .calc-input { width: 105px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid #d2d2d7; font-size: 0.88rem; font-weight: 700; outline: none; }
@@ -140,7 +150,8 @@
       .product-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 820px) {
-      .translate-calc-grid { grid-template-columns: 1fr; }
+      .translate-calc-grid,
+      .how-steps { grid-template-columns: 1fr; }
       .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .search-hero { padding: 16px 14px; border-radius: 18px; }
       .container { padding: 14px 10px 64px; }
@@ -167,7 +178,7 @@
         <a href="index.html">Trang chủ</a>
         <a href="catalog.html">Hướng dẫn chọn size</a>
         <a href="tim-nhanh.html">Tìm sản phẩm</a>
-        <a href="tim-hang-chinh-hang.html" class="active">Tìm hàng chính hãng TQ</a>
+        <a href="tim-hang-chinh-hang.html" class="active">Search Taobao / Tmall</a>
         <a href="blog.html">Blog &amp; Cẩm nang</a>
         <a href="album.html">Album hàng thật</a>
       </nav>
@@ -180,7 +191,7 @@
       <a href="index.html">Trang chủ</a>
       <a href="catalog.html">Hướng dẫn chọn size</a>
       <a href="tim-nhanh.html">Tìm sản phẩm</a>
-      <a href="tim-hang-chinh-hang.html" class="active">Tìm hàng chính hãng TQ</a>
+      <a href="tim-hang-chinh-hang.html" class="active">Search Taobao / Tmall</a>
       <a href="blog.html">Blog &amp; Cẩm nang</a>
       <a href="album.html">Album hàng thật</a>
     </nav>
@@ -189,13 +200,37 @@
   <main class="container">
     <section class="search-hero">
       <div class="hero-top">
-        <span class="eyebrow">HÀNG CHÍNH HÃNG TRUNG QUỐC · TMALL · POIZON</span>
+        <span class="eyebrow">LIÊN KẾT TRỰC TIẾP TAOBAO &amp; TMALL · KHÔNG CẦN TÀI KHOẢN</span>
         <span id="creditBadge" class="credit-badge">✨ Còn 0 lượt tìm nhanh</span>
       </div>
-      <h1>Tìm hàng chính hãng Trung Quốc &amp; Báo giá</h1>
+      <h1>Search hàng Taobao / Tmall bằng tiếng Việt</h1>
       <p>
-        Tìm nhanh các mẫu hàng chính hãng nội địa Trung Quốc, xem giá tham khảo và bấm <strong>🎨 Size / Màu</strong> để gửi yêu cầu báo giá chính xác (bao gồm cân nặng/kích thước thực tế).
+        Dịch vụ tìm kiếm liên kết trực tiếp sàn <strong>Taobao &amp; Tmall</strong> giúp bạn tự tìm hàng chính hãng Trung Quốc bằng tiếng Việt mà <strong>không cần biết tiếng Trung hay đăng ký tài khoản</strong>. Chọn mẫu ưng ý và gửi trực tiếp để được báo giá &amp; đặt hộ 1:1.
       </p>
+
+      <div class="how-steps" aria-label="Hướng dẫn sử dụng 3 bước">
+        <div class="how-step">
+          <span class="how-num">1</span>
+          <div>
+            <strong>Gõ tên món bằng tiếng Việt</strong>
+            <span>Nhập tên sản phẩm (VD: <em>ly Starbucks</em>, <em>giày Air Jordan 1</em>, <em>quạt công nghiệp</em>) rồi bấm <strong>Tìm kiếm</strong> — web tự dịch sang tiếng Trung.</span>
+          </div>
+        </div>
+        <div class="how-step">
+          <span class="how-num">2</span>
+          <div>
+            <strong>Xem ảnh thật &amp; Giá tham khảo</strong>
+            <span>Duyệt trực tiếp sản phẩm từ các shop Taobao / Tmall kèm giá tham khảo quy đổi VNĐ (chưa gồm phí cân hàng nặng/cồng kềnh).</span>
+          </div>
+        </div>
+        <div class="how-step">
+          <span class="how-num">3</span>
+          <div>
+            <strong>Chọn Size / Màu &amp; Liên hệ</strong>
+            <span>Bấm <strong>🎨 Size / Màu</strong> hoặc <strong>⚡ Liên hệ</strong> để gửi link mẫu qua Messenger nhận báo giá chính xác &amp; đặt hàng 1:1.</span>
+          </div>
+        </div>
+      </div>
 
       <div class="search-row">
         <input id="authQuery" class="search-input" type="search" value="" placeholder="Nhập bất kỳ sản phẩm nào (VD: quạt công nghiệp 30 inches, Air Jordan 1, Starbucks...)" oninput="onQueryInput()" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
