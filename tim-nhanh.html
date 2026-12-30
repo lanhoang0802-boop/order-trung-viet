@@ -920,11 +920,12 @@
       renderItems();
     }
 
-    function toThumbUrl(src, width = 480) {
+    function toThumbUrl(src, isMini = false) {
       if (!src || !/^https?:\/\//i.test(src)) return src || "";
-      if (hdOriginalMode) return src;
+      if (hdOriginalMode && !isMini) return src;
+      if (isMini) return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=140&q=75&output=webp`;
       const isDesktop = window.innerWidth > 720;
-      const w = isDesktop ? Math.max(width, 540) : width;
+      const w = isDesktop ? 640 : 420;
       const q = isDesktop ? 86 : 80;
       return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${w}&q=${q}&output=webp`;
     }
@@ -1022,9 +1023,9 @@
       } catch {}
     }
 
-    function gridImgTag(origSrc, altText, thumbW = 360) {
+    function gridImgTag(origSrc, altText) {
       const safeAlt = String(altText || "").replace(/"/g, "&quot;");
-      const thumb = toThumbUrl(origSrc, thumbW);
+      const thumb = toThumbUrl(origSrc, false);
       return `<img class="img-shimmer" src="${thumb}" data-orig="${origSrc}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
     }
 
@@ -1033,7 +1034,7 @@
       if (imgs.length <= 1) return "";
       const maxThumbs = imgs.length > 5 ? 4 : imgs.length;
       const shown = imgs.slice(0, maxThumbs).map((src, ti) =>
-        `<img class="img-shimmer" src="${toThumbUrl(src, 120)}" data-orig="${src}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
+        `<img class="img-shimmer" src="${toThumbUrl(src, true)}" data-orig="${src}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
       ).join("");
       const more = imgs.length > 5 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 4}</div>` : "";
       return `<div class="mini-thumbs">${shown}${more}</div>`;
@@ -1354,28 +1355,26 @@
         if (currentLayout === 1) {
           const szTbl = renderSizeTableHtml(it);
           const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
-          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, 420)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 3) {
-          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, 320)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 4) {
-          const thumbW = adaptiveCols >= 12 ? 220 : 320;
-          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, thumbW)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code"><span>${code}</span><span>${imgCount} ảnh</span></div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code"><span>${code}</span><span>${imgCount} ảnh</span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 5) {
           const allImgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
-          const thumbW = expandCols >= 12 ? 220 : 320;
           const tilesHtml = allImgs.map((src, pIdx) => {
             const firstOnlyPrice = pIdx === 0 ? compactPriceBadge : "";
             const firstOnlyCode = pIdx === 0 ? `<span class="expand-code-badge">${code}</span>` : "";
             const firstOnlySel = pIdx === 0 ? selBadge : "";
-            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}${gridImgTag(src, viTitle + ' #' + (pIdx + 1), thumbW)}${firstOnlyPrice}${firstOnlyCode}</div>`;
+            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}${firstOnlyPrice}${firstOnlyCode}</div>`;
           }).join("");
           const sepHtml = idx < slice.length - 1 ? `<div class="expand-sep" aria-hidden="true"></div>` : "";
           return tilesHtml + sepHtml;
         }
-        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, 320)}${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
       updateRetryFab();
 
