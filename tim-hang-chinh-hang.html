@@ -73,6 +73,19 @@
     .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
     .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .chip:hover, .chip.active { border-color: var(--orange); color: var(--orange); background: #fff7ed; }
+    .credit-badge { display: none; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.78rem; font-weight: 800; }
+    .credit-badge.show { display: inline-flex; }
+
+    /* Payment QR & Unlock Code Card */
+    .unlock-card { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px; display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center; }
+    .unlock-qr-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px; text-align: center; }
+    .unlock-qr-box img { width: 100%; border-radius: 10px; display: block; }
+    .unlock-code-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .unlock-code-input { flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 0.88rem; font-weight: 700; text-transform: uppercase; outline: none; background: #fff; }
+    .unlock-code-input:focus { border-color: var(--orange); }
+    .admin-code-box { grid-column: 1 / -1; background: #121214; color: #fff; border: 2px solid var(--orange); border-radius: 22px; padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .admin-code-val { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 1.45rem; font-weight: 900; letter-spacing: 0.08em; color: #ff7a33; background: rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 12px; display: inline-block; margin-top: 6px; }
+    @media (max-width: 720px) { .unlock-card { grid-template-columns: 1fr; } .unlock-qr-box { max-width: 240px; margin: 0 auto; } }
 
     .translate-calc-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px; margin-top: 12px; }
     .info-pill-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -177,6 +190,7 @@
     <section class="search-hero">
       <div class="hero-top">
         <span class="eyebrow">HÀNG CHÍNH HÃNG TRUNG QUỐC · TMALL · POIZON</span>
+        <span id="creditBadge" class="credit-badge">✨ Còn 0 lượt tìm nhanh</span>
       </div>
       <h1>Tìm hàng chính hãng Trung Quốc &amp; Báo giá</h1>
       <p>
@@ -262,6 +276,8 @@
   <script>
     const LIVE_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 1 live fetch per visitor every 4 hours
     const BYPASS_CODE_RE = /\b08021990\b/g;
+    const CODE_SECRET_SALT = "OTV-08021990-LAN-SECRET";
+    const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     const LIVE_API_HOST = "taobao-datahub.p.rapidapi.com";
     const LIVE_API_KEY_PARTS = ["d18f4a8e68msh30e5e", "2e1f6fed56p1235f0j", "snfcd10f82be55"];
     const WORKER_PROXY_URL = ""; // Optional: set Cloudflare Worker URL here later to hide key completely
@@ -394,6 +410,114 @@
       if (h > 0 && m > 0) return `${h} giờ ${m} phút`;
       if (h > 0) return `${h} giờ`;
       return `${m} phút`;
+    }
+
+    /* ========== 1-TIME UNLOCK CODE GENERATOR (08021990 taoma<N>) & CREDIT SYSTEM ========== */
+    function computeCodeSig(count, nonce) {
+      const input = `${CODE_SECRET_SALT}:${count}:${nonce}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 ^= (ch + i * 17);
+        h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      }
+      let sig = "";
+      let combined = ((h1 >>> 0) ^ ((h2 << 5) >>> 0)) >>> 0;
+      for (let i = 0; i < 4; i++) {
+        sig += CODE_ALPHABET[combined % CODE_ALPHABET.length];
+        combined = Math.floor(combined / CODE_ALPHABET.length) + ((h2 >>> (i * 7)) & 0xff);
+      }
+      return sig;
+    }
+
+    function generateUnlockCode(count) {
+      const n = Math.min(99, Math.max(1, parseInt(count, 10) || 4));
+      let nonce = "";
+      for (let i = 0; i < 4; i++) {
+        nonce += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+      }
+      const sig = computeCodeSig(n, nonce);
+      return `OTV${n}-${nonce}-${sig}`;
+    }
+
+    function getSearchCredits() {
+      let c = 0;
+      try { c = parseInt(localStorage.getItem("leon_search_credits") || "0", 10) || 0; } catch {}
+      return Math.max(0, c);
+    }
+
+    function setSearchCredits(n) {
+      const val = Math.max(0, parseInt(n, 10) || 0);
+      try { localStorage.setItem("leon_search_credits", String(val)); } catch {}
+      const badge = document.getElementById("creditBadge");
+      if (badge) {
+        badge.textContent = `✨ Còn ${val} lượt tìm nhanh`;
+        badge.classList.toggle("show", val > 0);
+      }
+    }
+
+    function getUsedCodes() {
+      try { return JSON.parse(localStorage.getItem("leon_used_codes") || "[]"); } catch { return []; }
+    }
+
+    function markCodeUsed(code) {
+      const list = getUsedCodes();
+      if (!list.includes(code)) {
+        list.push(code);
+        try { localStorage.setItem("leon_used_codes", JSON.stringify(list.slice(-100))); } catch {}
+      }
+    }
+
+    function redeemUnlockCode(rawInput) {
+      const code = (rawInput || "").trim().toUpperCase().replace(/\s+/g, "");
+      const msgEl = document.getElementById("unlockMsg");
+      const m = code.match(/^OTV(\d{1,2})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+      if (!m) {
+        if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "⚠️ Mã không đúng định dạng (VD: OTV4-XXXX-XXXX)."; }
+        return;
+      }
+      const count = parseInt(m[1], 10);
+      const nonce = m[2];
+      const sig = m[3];
+      if (computeCodeSig(count, nonce) !== sig) {
+        if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "⚠️ Mã không hợp lệ. Vui lòng kiểm tra lại hoặc nhắn Messenger."; }
+        return;
+      }
+      if (getUsedCodes().includes(code)) {
+        if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "⚠️ Mã này đã được sử dụng rồi."; }
+        return;
+      }
+      markCodeUsed(code);
+      const newCredits = getSearchCredits() + count;
+      setSearchCredits(newCredits);
+      // Clear cooldown so customer can search immediately
+      try { localStorage.removeItem("leon_live_ts_v1"); } catch {}
+      document.cookie = "leon_live_ts_v1=; max-age=0; path=/";
+      if (msgEl) {
+        msgEl.style.color = "#047857";
+        msgEl.textContent = `✅ Đã kích hoạt thành công +${count} lượt tìm kiếm! Đang tự động tìm lại cho bạn...`;
+      }
+      setTimeout(() => { onSearchSubmit(); }, 650);
+    }
+
+    function showGeneratedCodeCard(count) {
+      const code = generateUnlockCode(count);
+      DISPLAYED_ITEMS = [];
+      document.getElementById("syncedProductGrid").innerHTML = `
+        <div class="admin-code-box">
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;color:#a1a1a6;text-transform:uppercase;letter-spacing:0.06em;">Mã mở khóa dùng 1 lần (${count} lượt tìm kiếm)</div>
+            <div class="admin-code-val" id="genCodeDisplay">${code}</div>
+            <div style="font-size:0.8rem;color:#a1a1a6;margin-top:8px;">Gửi mã này cho khách — khách nhập vào ô mở khóa sẽ được cộng ngay <strong>+${count} lượt tìm</strong>.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-orange" onclick="navigator.clipboard?.writeText('${code}').then(()=>{this.textContent='✓ Đã copy mã!'; setTimeout(()=>this.textContent='📋 Copy mã gửi khách',1600);})">📋 Copy mã gửi khách</button>
+            <button type="button" class="btn btn-ghost" style="background:#26262e;color:#fff;border-color:rgba(255,255,255,0.2);" onclick="showGeneratedCodeCard(${count})">🔄 Tạo mã mới</button>
+          </div>
+        </div>`;
     }
 
     function stripAccents(str) {
@@ -548,7 +672,17 @@
     }
 
     async function onSearchSubmit() {
-      const { clean: raw, bypass } = parseSearchInput(document.getElementById("authQuery").value);
+      const rawVal = (document.getElementById("authQuery").value || "").trim();
+
+      // Owner command: "08021990 taoma3" or "08021990 taoma4" -> generate unique N-search unlock code
+      const taomaMatch = rawVal.match(/08021990\s+taoma(\d{1,2})?/i) || rawVal.match(/taoma(\d{1,2})?\s+08021990/i);
+      if (taomaMatch) {
+        const count = Math.min(99, Math.max(1, parseInt(taomaMatch[1] || "4", 10) || 4));
+        showGeneratedCodeCard(count);
+        return;
+      }
+
+      const { clean: raw, bypass } = parseSearchInput(rawVal);
       if (!raw) {
         document.getElementById("cnQueryText").textContent = "星巴克 杯子";
         renderProductCards(SYNCED_ITEMS);
@@ -565,20 +699,38 @@
         return;
       }
 
-      // 2. Enforce 1 automatic live fetch per visitor per 4 hours (skipped when bypass code is present)
-      if (!bypass) {
+      // 2. Check paid search credits OR 4-hour cooldown (skipped when bypass code is present)
+      const currentCredits = getSearchCredits();
+      const willUseCredit = !bypass && currentCredits > 0;
+      if (!bypass && !willUseCredit) {
         const lastTs = getLastLiveFetchTs();
         const elapsed = Date.now() - lastTs;
         if (lastTs > 0 && elapsed < LIVE_COOLDOWN_MS) {
           const waitTxt = formatRemaining(LIVE_COOLDOWN_MS - elapsed);
           DISPLAYED_ITEMS = [];
+          const payMsg = encodeURIComponent(`Chào Leon, mình vừa chuyển 5.000đ mua gói 4 lượt tìm kiếm (tìm mẫu: ${raw}), gửi mình mã mở khóa nhé!`);
           document.getElementById("syncedProductGrid").innerHTML = `
-            <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <div>
-                <div style="font-size:0.92rem;font-weight:700;margin-bottom:4px;">Bạn vừa thực hiện lượt tìm kiếm trực tiếp gần đây</div>
-                <div style="font-size:0.84rem;color:var(--muted);">Mỗi khách hàng được tìm tự động 1 mẫu mới mỗi 4 giờ (còn <strong>${waitTxt}</strong>). Cần tìm gấp mẫu "<strong>${raw}</strong>", nhắn Messenger để mình hỗ trợ ngay nhé!</div>
+            <div class="unlock-card">
+              <div class="unlock-qr-box">
+                <img src="assets/images/payment-qr.jpg" alt="QR Techcombank Pham Hoang Lan" />
               </div>
-              <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger ngay</a>
+              <div>
+                <div style="display:inline-block;font-size:0.74rem;font-weight:800;color:var(--orange);background:var(--orange-soft);padding:4px 10px;border-radius:999px;margin-bottom:8px;">MỞ KHÓA TÌM KIẾM NHANH · 5.000Đ = 4 LƯỢT</div>
+                <div style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Bạn đã dùng lượt tìm miễn phí trong 4 giờ (còn ${waitTxt})</div>
+                <div style="font-size:0.86rem;color:var(--muted);line-height:1.55;">
+                  Nếu cần tìm tiếp ngay mẫu <strong>"${raw}"</strong>:<br/>
+                  1. Quét mã QR Techcombank bên cạnh chuyển <strong>5.000đ</strong> (được ngay <strong>4 lượt tìm kiếm</strong>).<br/>
+                  2. Bấm gửi bill qua Messenger để nhận mã mở khóa 1 lần, sau đó nhập mã vào ô dưới đây:
+                </div>
+                <div class="unlock-code-row">
+                  <input id="unlockCodeInput" class="unlock-code-input" type="text" placeholder="Nhập mã mở khóa (VD: OTV4-XXXX-XXXX)" onkeydown="if(event.key==='Enter') redeemUnlockCode(this.value);" />
+                  <button type="button" class="btn btn-dark" onclick="redeemUnlockCode(document.getElementById('unlockCodeInput').value)">🔓 Kích hoạt mã</button>
+                </div>
+                <div id="unlockMsg" style="font-size:0.8rem;font-weight:700;margin-top:8px;"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                  <a href="https://m.me/leon.pham.775208?text=${payMsg}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Gửi bill nhận mã qua Messenger</a>
+                </div>
+              </div>
             </div>`;
           return;
         }
@@ -647,7 +799,12 @@
               <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger</a>
             </div>`;
         } else {
-          if (!bypass) setLastLiveFetchTs(Date.now());
+          if (willUseCredit) {
+            setSearchCredits(currentCredits - 1);
+            if (currentCredits - 1 <= 0) setLastLiveFetchTs(Date.now());
+          } else if (!bypass) {
+            setLastLiveFetchTs(Date.now());
+          }
           saveCachedLiveSearch(raw, cnQuery, items);
           renderProductCards(items);
         }
@@ -798,6 +955,7 @@
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) vmDlg.close();
     });
 
+    setSearchCredits(getSearchCredits());
     updateQuickCalc();
     fetch("assets/authentic-trending.json?t=" + Date.now(), { cache: "no-store" })
       .then(r => r.json())
