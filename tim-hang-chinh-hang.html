@@ -71,9 +71,19 @@
     .search-hero h1 { font-size: clamp(1.42rem, 3vw, 2.05rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
     .search-hero p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; max-width: 780px; }
 
-    .search-row { display: flex; gap: 8px; align-items: center; }
-    .search-input { flex: 1; min-width: 0; padding: 12px 18px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 0.95rem; outline: none; background: #fff; }
+    .search-grid { display: grid; grid-template-columns: 1.05fr 1.55fr 0.85fr auto; gap: 10px; align-items: end; }
+    .search-field { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .search-field label { font-size: 0.72rem; font-weight: 800; color: var(--muted); padding-left: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .search-input { width: 100%; min-width: 0; padding: 11px 15px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 0.9rem; outline: none; background: #fff; }
     .search-input:focus { border-color: var(--orange); }
+    .search-submit-btn { height: 43px; padding: 0 18px; font-size: 0.86rem; }
+
+    /* Brand Autocomplete Dropdown */
+    .brand-suggest { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 16px 36px rgba(0,0,0,0.14); max-height: 250px; overflow-y: auto; padding: 6px; }
+    .brand-suggest.open { display: block; }
+    .brand-opt { width: 100%; border: none; background: transparent; padding: 8px 10px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; }
+    .brand-opt:hover, .brand-opt:focus { background: var(--orange-soft); color: var(--orange); outline: none; }
+    .brand-opt span:last-child { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
 
     .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
     .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
@@ -150,6 +160,8 @@
       .product-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 820px) {
+      .search-grid { grid-template-columns: 1fr 1fr; }
+      .search-submit-btn { width: 100%; }
       .translate-calc-grid,
       .how-steps { grid-template-columns: 1fr; }
       .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -160,7 +172,7 @@
       .brand { min-width: 0; flex: 1; font-size: 0.82rem; }
       .brand span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .nav-cta { padding: 7px 11px !important; font-size: 0.76rem !important; }
-      .search-row { flex-direction: column; align-items: stretch; }
+      .search-grid { grid-template-columns: 1fr; }
       .vm-top { grid-template-columns: 1fr; }
       .vm-top img { width: 100%; height: 200px; object-fit: contain; }
       .vm-form-grid { grid-template-columns: 1fr; }
@@ -232,16 +244,28 @@
         </div>
       </div>
 
-      <div class="search-row">
-        <input id="authQuery" class="search-input" type="search" value="" placeholder="Nhập bất kỳ sản phẩm nào (VD: quạt công nghiệp 30 inches, Air Jordan 1, Starbucks...)" oninput="onQueryInput()" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
-        <button class="btn btn-orange" id="searchSubmitBtn" onclick="onSearchSubmit()">🔍 Tìm kiếm</button>
+      <div class="search-grid">
+        <div class="search-field">
+          <label for="brandInput">Brand (Thương hiệu)</label>
+          <input id="brandInput" class="search-input" type="text" autocomplete="off" placeholder="VD: Li-Ning, Nike, Anta, 361..." oninput="onBrandInput()" onfocus="onBrandInput()" onkeydown="if(event.key==='Enter'){hideBrandSuggest(); onSearchSubmit();}" />
+          <div id="brandSuggest" class="brand-suggest" role="listbox" aria-label="Gợi ý thương hiệu"></div>
+        </div>
+        <div class="search-field">
+          <label for="kwInput">Keywords (Từ khóa sản phẩm)</label>
+          <input id="kwInput" class="search-input" type="search" placeholder="VD: khuyến mãi, giày chạy bộ, quạt công nghiệp 30 inches..." oninput="onQueryInput()" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
+        </div>
+        <div class="search-field">
+          <label for="codeInput">Code (Mã nếu có)</label>
+          <input id="codeInput" class="search-input" type="text" autocomplete="off" placeholder="Nhập mã (không bắt buộc)" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
+        </div>
+        <button class="btn btn-orange search-submit-btn" id="searchSubmitBtn" onclick="onSearchSubmit()">🔍 Tìm kiếm</button>
       </div>
 
       <div class="chips" aria-label="Gợi ý nhanh">
-        <button class="chip active" onclick="pickExample('', this)">📂 Tất cả SP</button>
-        <button class="chip" onclick="pickExample('Air jordan 1 black and white', this)">👟 Air Jordan 1 Black &amp; White</button>
-        <button class="chip" onclick="pickExample('Starbucks cup trending', this)">☕ Starbucks cup trending</button>
-        <button class="chip" onclick="pickExample('quạt công nghiệp 30 inches', this)">🌀 Quạt công nghiệp 30 inches</button>
+        <button class="chip active" onclick="pickExample('', '', this)">📂 Tất cả SP</button>
+        <button class="chip" onclick="pickExample('Air Jordan 1', 'black and white', this)">👟 Air Jordan 1 Black &amp; White</button>
+        <button class="chip" onclick="pickExample('Starbucks', 'cup trending', this)">☕ Starbucks cup trending</button>
+        <button class="chip" onclick="pickExample('', 'quạt công nghiệp 30 inches', this)">🌀 Quạt công nghiệp 30 inches</button>
       </div>
 
       <div class="translate-calc-grid">
@@ -702,8 +726,103 @@
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
 
-    function pickExample(text, chipEl) {
-      document.getElementById("authQuery").value = text;
+    const BRAND_SUGGESTIONS = [
+      { label: "Li-Ning", cn: "李宁", alias: "lining li-ning li ning" },
+      { label: "Anta", cn: "安踏", alias: "anta" },
+      { label: "361°", cn: "361度", alias: "361 361do" },
+      { label: "Xtep", cn: "特步", alias: "xtep" },
+      { label: "Peak", cn: "匹克", alias: "peak" },
+      { label: "Erke", cn: "鸿星尔克", alias: "erke" },
+      { label: "Camel", cn: "骆驼", alias: "camel" },
+      { label: "Nike", cn: "耐克 Nike", alias: "nike" },
+      { label: "Air Jordan 1", cn: "Air Jordan 1 AJ1", alias: "aj1 air jordan 1 jordan" },
+      { label: "Adidas", cn: "阿迪达斯 Adidas", alias: "adidas das" },
+      { label: "ASICS", cn: "亚瑟士 ASICS", alias: "asics" },
+      { label: "New Balance", cn: "新百伦 New Balance", alias: "nb new balance" },
+      { label: "Puma", cn: "彪马 Puma", alias: "puma" },
+      { label: "FILA", cn: "斐乐 FILA", alias: "fila" },
+      { label: "Under Armour", cn: "安德玛", alias: "ua under armour" },
+      { label: "Skechers", cn: "斯凯奇", alias: "skechers" },
+      { label: "Vans", cn: "万斯 Vans", alias: "vans" },
+      { label: "Converse", cn: "匡威 Converse", alias: "converse" },
+      { label: "Salomon", cn: "萨洛蒙 Salomon", alias: "salomon" },
+      { label: "HOKA", cn: "HOKA", alias: "hoka" },
+      { label: "On Running", cn: "昂跑 On", alias: "on running" },
+      { label: "Mizuno", cn: "美津浓 Mizuno", alias: "mizuno" },
+      { label: "Saucony", cn: "索康尼 Saucony", alias: "saucony" },
+      { label: "Brooks", cn: "布鲁克斯 Brooks", alias: "brooks" },
+      { label: "Yonex", cn: "尤尼克斯 Yonex", alias: "yonex" },
+      { label: "Victor", cn: "威克多 Victor", alias: "victor" },
+      { label: "Decathlon", cn: "迪卡侬", alias: "decathlon" },
+      { label: "The North Face", cn: "北面 The North Face", alias: "tnf north face" },
+      { label: "Patagonia", cn: "巴塔哥尼亚 Patagonia", alias: "patagonia" },
+      { label: "Arc'teryx", cn: "始祖鸟", alias: "arcteryx arc'teryx" },
+      { label: "Lululemon", cn: "Lululemon", alias: "lulu lululemon" },
+      { label: "Uniqlo", cn: "优衣库", alias: "uniqlo" },
+      { label: "MUJI", cn: "无印良品", alias: "muji" },
+      { label: "ZARA", cn: "ZARA", alias: "zara" },
+      { label: "Ralph Lauren", cn: "拉夫劳伦", alias: "polo ralph lauren" },
+      { label: "Stone Island", cn: "石头岛", alias: "stone island" },
+      { label: "Moncler", cn: "蒙口 Moncler", alias: "moncler" },
+      { label: "Burberry", cn: "巴宝莉 Burberry", alias: "bbr burberry" },
+      { label: "Coach", cn: "COACH 蔻驰", alias: "coach" },
+      { label: "Charles & Keith", cn: "Charles Keith 小CK", alias: "ck charles keith" },
+      { label: "MLB", cn: "MLB", alias: "mlb" },
+      { label: "Gentle Monster", cn: "Gentle Monster", alias: "gm gentle monster" },
+      { label: "Starbucks", cn: "星巴克", alias: "starbucks sb" },
+      { label: "Stanley", cn: "Stanley", alias: "stanley" },
+      { label: "Pop Mart", cn: "泡泡玛特", alias: "pop mart popmart labubu" },
+      { label: "Xiaomi", cn: "小米", alias: "xiaomi mi" },
+      { label: "Huawei", cn: "华为", alias: "huawei" },
+      { label: "DJI", cn: "大疆 DJI", alias: "dji" },
+      { label: "Anker", cn: "安克 Anker", alias: "anker" },
+      { label: "Baseus", cn: "倍思 Baseus", alias: "baseus" },
+      { label: "Ugreen", cn: "绿联 Ugreen", alias: "ugreen" }
+    ];
+
+    function onBrandInput() {
+      const val = (document.getElementById("brandInput").value || "").trim();
+      const box = document.getElementById("brandSuggest");
+      const q = stripAccents(val);
+      const matches = q
+        ? BRAND_SUGGESTIONS.filter(b => stripAccents(b.label + " " + b.alias + " " + b.cn).includes(q)).slice(0, 8)
+        : BRAND_SUGGESTIONS.slice(0, 8);
+      if (!matches.length) {
+        box.classList.remove("open");
+      } else {
+        box.innerHTML = matches.map(b => `
+          <button type="button" class="brand-opt" onmousedown="pickBrandSuggestion('${b.label.replace(/'/g, "\\'")}')">
+            <span>${b.label}</span>
+            <span>${b.cn}</span>
+          </button>
+        `).join("");
+        box.classList.add("open");
+      }
+      onQueryInput();
+    }
+
+    function pickBrandSuggestion(label) {
+      document.getElementById("brandInput").value = label;
+      hideBrandSuggest();
+      onQueryInput();
+      document.getElementById("kwInput").focus();
+    }
+
+    function hideBrandSuggest() {
+      const box = document.getElementById("brandSuggest");
+      if (box) box.classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#brandInput") && !e.target.closest("#brandSuggest")) {
+        hideBrandSuggest();
+      }
+    });
+
+    function pickExample(brandText, kwText, chipEl) {
+      document.getElementById("brandInput").value = brandText || "";
+      document.getElementById("kwInput").value = kwText || "";
+      hideBrandSuggest();
       document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
       if (chipEl) chipEl.classList.add("active");
       onSearchSubmit();
@@ -784,15 +903,18 @@
       }).join("");
     }
 
-    function parseSearchInput(rawVal) {
-      const text = (rawVal || "").trim();
-      const bypass = /\b08021990\b/.test(text);
-      const clean = text.replace(BYPASS_CODE_RE, " ").replace(/\s+/g, " ").trim();
-      return { clean, bypass };
+    function getSearchFields() {
+      const brandRaw = (document.getElementById("brandInput").value || "").trim();
+      const kwRaw = (document.getElementById("kwInput").value || "").trim();
+      const codeRaw = (document.getElementById("codeInput").value || "").trim();
+      const combined = [brandRaw, kwRaw].filter(Boolean).join(" ").trim();
+      const bypass = /\b08021990\b/.test(codeRaw) || /\b08021990\b/.test(combined);
+      const clean = combined.replace(BYPASS_CODE_RE, " ").replace(/\s+/g, " ").trim();
+      return { brandRaw, kwRaw, codeRaw, clean, bypass };
     }
 
     function onQueryInput() {
-      const { clean: raw } = parseSearchInput(document.getElementById("authQuery").value);
+      const { clean: raw } = getSearchFields();
       const cn = translateToChinese(normalizeViNoAccent(raw));
       document.getElementById("cnQueryText").textContent = cn || "星巴克 杯子";
       if (!raw) {
@@ -803,17 +925,32 @@
     }
 
     async function onSearchSubmit() {
-      const rawVal = (document.getElementById("authQuery").value || "").trim();
+      hideBrandSuggest();
+      const { brandRaw, kwRaw, codeRaw, clean: raw, bypass } = getSearchFields();
 
-      // Owner command: "08021990 taoma3" or "08021990 taoma4" -> generate unique N-search unlock code
-      const taomaMatch = rawVal.match(/08021990\s+taoma(\d{1,2})?/i) || rawVal.match(/taoma(\d{1,2})?\s+08021990/i);
-      if (taomaMatch) {
-        const count = Math.min(99, Math.max(1, parseInt(taomaMatch[1] || "4", 10) || 4));
+      // Owner command: Code = "08021990" & Keywords/Brand = "taoma" or "taoma3" / "taoma4" (or legacy single-box format)
+      const taomaInKw = bypass && kwRaw.match(/^taoma(\d{1,2})?$/i);
+      const taomaLegacy = (kwRaw + " " + codeRaw).match(/08021990\s+taoma(\d{1,2})?/i) || (kwRaw + " " + codeRaw).match(/taoma(\d{1,2})?\s+08021990/i);
+      const taomaHit = taomaInKw || taomaLegacy;
+      if (taomaHit) {
+        const count = Math.min(99, Math.max(1, parseInt(taomaHit[1] || "4", 10) || 4));
         showGeneratedCodeCard(count);
         return;
       }
 
-      const { clean: raw, bypass } = parseSearchInput(rawVal);
+      // If customer entered a 1-time unlock code (OTV4-XXXX-XXXX) directly in the Code field, redeem it right away!
+      if (codeRaw && !bypass && /^OTV\d{1,2}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(codeRaw.replace(/\s+/g, ""))) {
+        const codeUpper = codeRaw.toUpperCase().replace(/\s+/g, "");
+        const m = codeUpper.match(/^OTV(\d{1,2})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+        if (m && computeCodeSig(parseInt(m[1], 10), m[2]) === m[3] && !getUsedCodes().includes(codeUpper)) {
+          markCodeUsed(codeUpper);
+          setSearchCredits(getSearchCredits() + parseInt(m[1], 10));
+          try { localStorage.removeItem("leon_live_ts_v1"); } catch {}
+          document.cookie = "leon_live_ts_v1=; max-age=0; path=/";
+          document.getElementById("codeInput").value = "";
+        }
+      }
+
       if (!raw) {
         document.getElementById("cnQueryText").textContent = "星巴克 杯子";
         renderProductCards(SYNCED_ITEMS);
