@@ -261,12 +261,15 @@
 
   <script>
     const LIVE_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 1 live fetch per visitor every 4 hours
+    const BYPASS_CODE_RE = /\b08021990\b/g;
     const LIVE_API_HOST = "taobao-datahub.p.rapidapi.com";
     const LIVE_API_KEY_PARTS = ["d18f4a8e68msh30e5e", "2e1f6fed56p1235f0j", "snfcd10f82be55"];
     const WORKER_PROXY_URL = ""; // Optional: set Cloudflare Worker URL here later to hide key completely
 
     const VI_NO_ACCENT_FIX = {
       "quat cong nghiep": "quạt công nghiệp",
+      "khuyen mai": "khuyến mãi",
+      "giam gia": "giảm giá",
       "quat": "quạt",
       "cong nghiep": "công nghiệp",
       "binh giu nhiet": "bình giữ nhiệt",
@@ -288,6 +291,11 @@
       "air jordan": "Air Jordan",
       "jordan 1": "Air Jordan 1 AJ1",
       "jordan": "Jordan AJ",
+      "lining": "李宁",
+      "li-ning": "李宁",
+      "li ning": "李宁",
+      "khuyến mãi": "特价 折扣",
+      "giảm giá": "特价 折扣",
       "black and white": "黑白 熊猫",
       "black": "黑",
       "white": "白",
@@ -521,8 +529,15 @@
       }).join("");
     }
 
+    function parseSearchInput(rawVal) {
+      const text = (rawVal || "").trim();
+      const bypass = /\b08021990\b/.test(text);
+      const clean = text.replace(BYPASS_CODE_RE, " ").replace(/\s+/g, " ").trim();
+      return { clean, bypass };
+    }
+
     function onQueryInput() {
-      const raw = document.getElementById("authQuery").value.trim();
+      const { clean: raw } = parseSearchInput(document.getElementById("authQuery").value);
       const cn = translateToChinese(normalizeViNoAccent(raw));
       document.getElementById("cnQueryText").textContent = cn || "星巴克 杯子";
       if (!raw) {
@@ -533,7 +548,7 @@
     }
 
     async function onSearchSubmit() {
-      const raw = document.getElementById("authQuery").value.trim();
+      const { clean: raw, bypass } = parseSearchInput(document.getElementById("authQuery").value);
       if (!raw) {
         document.getElementById("cnQueryText").textContent = "星巴克 杯子";
         renderProductCards(SYNCED_ITEMS);
@@ -543,24 +558,30 @@
       const quickCn = translateToChinese(normalizeViNoAccent(raw));
       document.getElementById("cnQueryText").textContent = quickCn;
 
-      // 1. Instant local / cached match (0 API credits used)
-      if (renderSyncedProducts(raw, quickCn)) return;
-
-      // 2. Enforce 1 automatic live fetch per visitor per 4 hours
-      const lastTs = getLastLiveFetchTs();
-      const elapsed = Date.now() - lastTs;
-      if (lastTs > 0 && elapsed < LIVE_COOLDOWN_MS) {
-        const waitTxt = formatRemaining(LIVE_COOLDOWN_MS - elapsed);
-        DISPLAYED_ITEMS = [];
-        document.getElementById("syncedProductGrid").innerHTML = `
-          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div>
-              <div style="font-size:0.92rem;font-weight:700;margin-bottom:4px;">Bạn vừa thực hiện lượt tìm kiếm trực tiếp gần đây</div>
-              <div style="font-size:0.84rem;color:var(--muted);">Mỗi khách hàng được tìm tự động 1 mẫu mới mỗi 4 giờ (còn <strong>${waitTxt}</strong>). Cần tìm gấp mẫu "<strong>${raw}</strong>", nhắn Messenger để mình hỗ trợ ngay nhé!</div>
-            </div>
-            <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger ngay</a>
-          </div>`;
+      // 1. Instant local / cached match (0 API credits used, unless bypass wants fresh live fetch on non-local)
+      if (!bypass && renderSyncedProducts(raw, quickCn)) return;
+      if (bypass && findLocalMatches(raw, quickCn).length) {
+        renderProductCards(findLocalMatches(raw, quickCn));
         return;
+      }
+
+      // 2. Enforce 1 automatic live fetch per visitor per 4 hours (skipped when bypass code is present)
+      if (!bypass) {
+        const lastTs = getLastLiveFetchTs();
+        const elapsed = Date.now() - lastTs;
+        if (lastTs > 0 && elapsed < LIVE_COOLDOWN_MS) {
+          const waitTxt = formatRemaining(LIVE_COOLDOWN_MS - elapsed);
+          DISPLAYED_ITEMS = [];
+          document.getElementById("syncedProductGrid").innerHTML = `
+            <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:0.92rem;font-weight:700;margin-bottom:4px;">Bạn vừa thực hiện lượt tìm kiếm trực tiếp gần đây</div>
+                <div style="font-size:0.84rem;color:var(--muted);">Mỗi khách hàng được tìm tự động 1 mẫu mới mỗi 4 giờ (còn <strong>${waitTxt}</strong>). Cần tìm gấp mẫu "<strong>${raw}</strong>", nhắn Messenger để mình hỗ trợ ngay nhé!</div>
+              </div>
+              <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger ngay</a>
+            </div>`;
+          return;
+        }
       }
 
       // 3. Automatic live fetch (40 real products)
@@ -626,7 +647,7 @@
               <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger</a>
             </div>`;
         } else {
-          setLastLiveFetchTs(Date.now());
+          if (!bypass) setLastLiveFetchTs(Date.now());
           saveCachedLiveSearch(raw, cnQuery, items);
           renderProductCards(items);
         }
