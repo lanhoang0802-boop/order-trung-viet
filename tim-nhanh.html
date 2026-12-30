@@ -140,8 +140,6 @@
     .img-retry-btn { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(245, 245, 247, 0.72); border: none; cursor: pointer; font-size: 1.35rem; color: var(--orange); font-weight: 800; }
     .img-retry-btn span { font-size: 0.66rem; color: var(--text); background: #fff; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); }
     .img-retry-btn:hover { background: rgba(255, 247, 237, 0.88); }
-    .hd-toggle { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .hd-toggle.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
     .retry-fab { position: fixed; left: 16px; bottom: 20px; z-index: 62; display: none; align-items: center; gap: 8px; padding: 10px 15px; border-radius: 999px; background: #1d1d1f; color: #fff; border: 1.5px solid var(--orange); font-size: 0.8rem; font-weight: 700; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
     .retry-fab.show { display: inline-flex; }
     .retry-fab:hover { background: var(--orange); }
@@ -368,13 +366,10 @@
         <button class="tab-btn desktop-only-tab" data-layout="4" onclick="setLayout(4, this)">⊞ Adaptive</button>
         <button class="tab-btn" data-layout="5" onclick="setLayout(5, this)">⊟ <span class="hide-mob">Full </span>Expand</button>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="hdToggleBtn" class="hd-toggle" onclick="toggleHdMode()" title="Bật/tắt ảnh gốc sắc nét tối đa cho máy tính mạng mạnh">✨ Ảnh gốc HD</button>
-        <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
-          <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
-          <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
-          <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
-        </div>
+      <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
+        <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
+        <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
+        <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
       </div>
     </div>
 
@@ -611,7 +606,6 @@
       try { localStorage.setItem("leon_search_history", JSON.stringify(hist)); } catch {}
       document.cookie = `leon_search_history=${encodeURIComponent(JSON.stringify(hist))}; max-age=${30*86400}; path=/; SameSite=Lax`;
       setBag(getBag());
-    syncHdToggleBtn();
     renderHistory();
     }
 
@@ -619,7 +613,6 @@
       try { localStorage.removeItem("leon_search_history"); } catch {}
       document.cookie = "leon_search_history=; max-age=0; path=/";
       setBag(getBag());
-    syncHdToggleBtn();
     renderHistory();
     }
 
@@ -903,31 +896,10 @@
       return `<table class="size-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
     }
 
-    /* ========== LIGHTWEIGHT THUMBNAILS / PC HD + AUTO-RETRY + CONTINUE LOAD ========== */
-    let hdOriginalMode = localStorage.getItem("leon_hd_mode") === "1";
-
-    function syncHdToggleBtn() {
-      const btn = document.getElementById("hdToggleBtn");
-      if (!btn) return;
-      btn.classList.toggle("active", hdOriginalMode);
-      btn.textContent = hdOriginalMode ? "✨ Ảnh gốc HD: BẬT" : "✨ Ảnh gốc HD";
-    }
-
-    function toggleHdMode() {
-      hdOriginalMode = !hdOriginalMode;
-      try { localStorage.setItem("leon_hd_mode", hdOriginalMode ? "1" : "0"); } catch {}
-      syncHdToggleBtn();
-      renderItems();
-    }
-
-    function toThumbUrl(src, isMini = false) {
+    /* ========== AUTOMATIC PROGRESSIVE IMAGE LOADER (HD ORIGINAL -> RETRY HD -> LIGHT WEBP -> 🔄) ========== */
+    function toLightFallbackUrl(src, width = 420) {
       if (!src || !/^https?:\/\//i.test(src)) return src || "";
-      if (hdOriginalMode && !isMini) return src;
-      if (isMini) return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=140&q=75&output=webp`;
-      const isDesktop = window.innerWidth > 720;
-      const w = isDesktop ? 640 : 420;
-      const q = isDesktop ? 86 : 80;
-      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${w}&q=${q}&output=webp`;
+      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${width}&q=74&output=webp`;
     }
 
     function updateRetryFab() {
@@ -952,7 +924,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "img-retry-btn";
-      btn.title = "Bấm để tải lại toàn bộ ảnh chưa load xong";
+      btn.title = "Bấm để tải lại toàn bộ ảnh đang có dấu 🔄";
       btn.innerHTML = `🔄<span>Tải lại</span>`;
       btn.onclick = (e) => {
         e.preventDefault();
@@ -974,17 +946,22 @@
       const orig = img.getAttribute("data-orig") || "";
       const tries = parseInt(img.getAttribute("data-tries") || "0", 10);
       if (tries === 0 && orig) {
-        // Fallback 1: switch between CDN thumbnail and original Szwego URL
+        // Attempt 2: automatic retry original HD image
         img.setAttribute("data-tries", "1");
-        setTimeout(() => { img.src = hdOriginalMode ? toThumbUrl(orig, 600) : orig; }, 450);
+        setTimeout(() => {
+          img.src = orig + (orig.includes("?") ? "&" : "?") + "r1=" + Date.now();
+        }, 500);
         return;
       }
       if (tries === 1 && orig) {
-        // Fallback 2: retry CDN thumbnail with cache-buster after short delay
+        // Attempt 3: auto-downgrade to lightweight WebP thumbnail via global CDN
         img.setAttribute("data-tries", "2");
-        setTimeout(() => { img.src = `https://wsrv.nl/?url=${encodeURIComponent(orig)}&w=480&q=82&output=webp&r=${Date.now()}`; }, 1400);
+        setTimeout(() => {
+          img.src = toLightFallbackUrl(orig, 420);
+        }, 650);
         return;
       }
+      // Attempt 4: show 🔄 overlay for batch reload
       img.classList.remove("img-shimmer");
       img.setAttribute("data-failed", "1");
       showImgRetryOverlay(img);
@@ -1000,12 +977,9 @@
         img.setAttribute("data-tries", "0");
         removeImgRetryOverlay(img);
         img.classList.add("img-shimmer");
-        // Stagger reloads slightly so weak connections don't choke again
         setTimeout(() => {
-          img.src = hdOriginalMode
-            ? orig + (orig.includes("?") ? "&" : "?") + "retry=" + Date.now()
-            : `https://wsrv.nl/?url=${encodeURIComponent(orig)}&w=540&q=84&output=webp&retry=${Date.now()}`;
-        }, Math.min(idx * 90, 2500));
+          img.src = orig + (orig.includes("?") ? "&" : "?") + "retry=" + Date.now();
+        }, Math.min(idx * 85, 2400));
       });
       updateRetryFab();
     }
@@ -1025,8 +999,7 @@
 
     function gridImgTag(origSrc, altText) {
       const safeAlt = String(altText || "").replace(/"/g, "&quot;");
-      const thumb = toThumbUrl(origSrc, false);
-      return `<img class="img-shimmer" src="${thumb}" data-orig="${origSrc}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
+      return `<img class="img-shimmer" src="${origSrc}" data-orig="${origSrc}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
     }
 
     function buildMiniThumbs(it, idx) {
@@ -1034,7 +1007,7 @@
       if (imgs.length <= 1) return "";
       const maxThumbs = imgs.length > 5 ? 4 : imgs.length;
       const shown = imgs.slice(0, maxThumbs).map((src, ti) =>
-        `<img class="img-shimmer" src="${toThumbUrl(src, true)}" data-orig="${src}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
+        `<img class="img-shimmer" src="${src}" data-orig="${src}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
       ).join("");
       const more = imgs.length > 5 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 4}</div>` : "";
       return `<div class="mini-thumbs">${shown}${more}</div>`;
@@ -1902,7 +1875,6 @@
     });
 
     setBag(getBag());
-    syncHdToggleBtn();
     renderHistory();
     const urlParams = new URLSearchParams(window.location.search);
     const initQ = urlParams.get("q");
