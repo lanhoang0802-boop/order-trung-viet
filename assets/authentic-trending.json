@@ -1,0 +1,152 @@
+{
+  "generated_at": "30/12/2026 15:46",
+  "source": "Taobao DataHub (Live API Sync)",
+  "query": "Starbucks cup trending (星巴克 杯子)",
+  "count": 12,
+  "items": [
+    {
+      "id": "1092215113228",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子冬日星聚系列钛杯不锈钢双饮口杯马克杯吸管杯新年礼物",
+      "price_rmb": 239.0,
+      "list_price_rmb": 239.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2634283647/O1CN01OUmmQzltgaH2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1092215113228",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "1066491598181",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "【百亿补贴】星巴克杯子小冰霸杯不锈钢保温保冷生日礼物新年礼物",
+      "price_rmb": 175.0,
+      "list_price_rmb": 239.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2634283647/O1CN01hqBZLbm8xAI2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1066491598181",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "1084730387456",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "【百亿补贴】星巴克杯子星夜甜梦派对系列马克杯保温杯双饮口吸管",
+      "price_rmb": 129.0,
+      "list_price_rmb": 239.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2634283647/O1CN01yyIp5HmElwD1chua_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1084730387456",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "1085621110387",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "【百亿补贴】星巴克杯子星夜甜梦系列马克杯钛杯玻璃吸管杯小冰霸",
+      "price_rmb": 110.0,
+      "list_price_rmb": 169.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2634283647/O1CN011TfiW41XJxF1chua_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1085621110387",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "979072431459",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子简约马克杯合集个性陶瓷杯咖啡杯生日好礼新年礼物",
+      "price_rmb": 109.0,
+      "list_price_rmb": 179.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i4/2634283647/O1CN01FOeEdsgo2DE2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=979072431459",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "768886743103",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子不锈钢双饮口随行杯可乐咖啡杯新年礼物",
+      "price_rmb": 194.0,
+      "list_price_rmb": 239.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2634283647/O1CN01xbQzZS05VQK2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=768886743103",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "1073105336668",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子钛杯礼盒内外纯钛茶滤奶瓶造型随手杯便携",
+      "price_rmb": 259.0,
+      "list_price_rmb": 399.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2634283647/O1CN01uVn4k4jKOSE2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1073105336668",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "1006202362257",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "【百亿补贴】星巴克杯子双饮口钛杯内外纯钛随行杯咖啡杯礼物礼盒",
+      "price_rmb": 359.0,
+      "list_price_rmb": 429.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i3/2634283647/O1CN01DInHcJEshZG2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1006202362257",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "1103991890685",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子曜金礼颂系列保温杯钛杯不锈钢吸管杯马克杯新年礼物",
+      "price_rmb": 129.0,
+      "list_price_rmb": 199.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i2/2634283647/O1CN01yRHBurLcFSG2vH2e_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=1103991890685",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "818748783317",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子不锈钢吸管杯大容量猫眼杯薯条杯礼物",
+      "price_rmb": 210.0,
+      "list_price_rmb": 239.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2634283647/O1CN019onhm81coNaOVVFty_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=818748783317",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "794572511612",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子雾野系列合集高颜值水杯办公随行杯马克杯",
+      "price_rmb": 229.0,
+      "list_price_rmb": 229.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2634283647/O1CN01rku6ZG1coNU1sscx6_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=794572511612",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    },
+    {
+      "id": "874047718057",
+      "platform": "TMALL",
+      "store": "Starbucks星巴克官方旗舰店",
+      "title_cn": "星巴克杯子质感桌面水杯马克杯保温杯随手杯不锈钢吸管杯玻璃杯",
+      "price_rmb": 159.0,
+      "list_price_rmb": 169.0,
+      "sales": "0",
+      "image": "https://img.alicdn.com/bao/uploaded/i1/2634283647/O1CN015MuD6D1coNZfIilMM_!!4611686018427386495-0-item_pic.jpg",
+      "source_url": "https://detail.tmall.com/item.htm?id=874047718057",
+      "query_tag": "starbucks cup trending ly coc 星巴克 杯子"
+    }
+  ]
+}

@@ -8,7 +8,13 @@
   </url>
   <url>
     <loc>https://lanhoang0802-boop.github.io/order-trung-viet/catalog.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://lanhoang0802-boop.github.io/order-trung-viet/tim-hang-chinh-hang.html</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

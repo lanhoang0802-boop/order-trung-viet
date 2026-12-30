@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tìm Hàng Chính Hãng TQ · Taobao, 1688, Poizon | Dịch Vụ Order Trung Việt</title>
+  <meta name="description" content="Tìm hàng chính hãng Trung Quốc trên Taobao, Tmall, 1688, Poizon (Dewu) bằng tiếng Việt/Anh tự động dịch sang tiếng Trung và tính giá về tay VNĐ (5.000đ/Tệ + 100k ship)." />
+  <link rel="canonical" href="https://lanhoang0802-boop.github.io/order-trung-viet/tim-hang-chinh-hang.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --text: #1d1d1f;
+      --muted: #525258;
+      --border: rgba(0, 0, 0, 0.08);
+      --orange: #e84c00;
+      --orange-soft: rgba(232, 76, 0, 0.11);
+      --green: #00704a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+
+    /* Unified Sticky Navbar */
+    .navbar { position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: rgba(255, 255, 255, 0.88); border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 1220px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 22px); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+    .brand { font-weight: 800; font-size: clamp(0.82rem, 3.4vw, 0.96rem); display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1d1d1f; white-space: nowrap; flex-shrink: 0; }
+    .brand-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 2px; font-size: 0.81rem; font-weight: 600; }
+    .nav-links a { padding: 6px 9px; border-radius: 999px; color: var(--muted); text-decoration: none; transition: color 0.2s, background-color 0.2s; white-space: nowrap; }
+    .nav-links a:hover { color: var(--orange); background: var(--orange-soft); }
+    .nav-links a.active { color: var(--orange); background: rgba(232, 76, 0, 0.12); font-weight: 700; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-menu-btn { display: none; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.1); background: #fff; color: #1d1d1f; font-size: 1rem; cursor: pointer; }
+    .mobile-drawer { display: none; flex-direction: column; gap: 4px; padding: 10px 16px 14px; border-top: 1px solid var(--border); background: rgba(255,255,255,0.98); }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a { padding: 10px 12px; border-radius: 12px; color: #1d1d1f; text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+    .mobile-drawer a.active, .mobile-drawer a:hover { background: var(--orange-soft); color: var(--orange); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer; border: 1px solid transparent; text-decoration: none; white-space: nowrap; transition: transform 0.18s ease, background 0.18s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover { background: #cf4300; }
+    .btn-dark { background: #1d1d1f; color: #fff; }
+    .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 18px 80px; }
+
+    /* Hero + Search Panel */
+    .search-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 26px; margin-bottom: 24px; }
+    .eyebrow { display: inline-block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); background: var(--orange-soft); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .search-hero h1 { font-size: clamp(1.45rem, 3.2vw, 2.15rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+    .search-hero p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; max-width: 780px; }
+
+    .search-row { display: flex; gap: 8px; align-items: center; }
+    .search-input { flex: 1; min-width: 0; padding: 12px 18px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 0.96rem; outline: none; background: #fff; }
+    .search-input:focus { border-color: var(--orange); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; align-items: center; }
+    .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .chip:hover, .chip.active { border-color: var(--orange); color: var(--orange); background: #fff7ed; }
+
+    .translate-calc-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; margin-top: 14px; }
+    .info-pill-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .cn-output { font-size: 0.96rem; font-weight: 800; color: var(--orange); }
+    .calc-input { width: 110px; padding: 7px 10px; border-radius: 10px; border: 1.5px solid #d2d2d7; font-size: 0.88rem; font-weight: 700; outline: none; }
+    .calc-input:focus { border-color: var(--orange); }
+
+    /* Method Sections */
+    .method-section { background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 24px; margin-bottom: 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.03); }
+    .method-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .method-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: #121214; color: #fff; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+    .method-badge .num { background: var(--orange); color: #fff; padding: 1px 7px; border-radius: 999px; }
+    .method-head h2 { font-size: clamp(1.12rem, 2.2vw, 1.38rem); font-weight: 800; letter-spacing: -0.02em; }
+    .method-head p { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+    .cost-pill { font-size: 0.76rem; font-weight: 800; padding: 5px 12px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; white-space: nowrap; }
+
+    /* Method 1: Platform Link Cards */
+    .platform-links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .plat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: border-color 0.2s, transform 0.2s; }
+    .plat-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+    .plat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .plat-name { font-weight: 800; font-size: 0.96rem; }
+    .plat-tag { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--muted); }
+    .plat-desc { font-size: 0.8rem; color: var(--muted); }
+
+    /* Method 2: Synced Authentic Product Grid */
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .prod-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; }
+    .prod-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,0.07); }
+    .prod-visual { position: relative; aspect-ratio: 1/1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f3f4f6; overflow: hidden; }
+    .prod-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-tag-tl { position: absolute; top: 10px; left: 10px; background: rgba(18,18,20,0.86); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; z-index: 2; }
+    .prod-price-tr { position: absolute; top: 10px; right: 10px; background: var(--orange); color: #fff; font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; z-index: 2; box-shadow: 0 4px 12px rgba(232,76,0,0.3); }
+    .prod-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .prod-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); gap: 6px; }
+    .prod-title { font-size: 0.86rem; font-weight: 700; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .prod-cn { font-size: 0.74rem; color: var(--muted); background: var(--surface); padding: 5px 8px; border-radius: 8px; display: flex; justify-content: space-between; gap: 6px; }
+    .prod-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .prod-actions .btn { padding: 7px 8px; font-size: 0.74rem; width: 100%; }
+
+    /* Method 3: Live Worker / RapidAPI Tester */
+    .worker-panel { background: #121214; color: #f5f5f7; border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
+    .worker-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .worker-input { flex: 1; min-width: 210px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: #1e1e24; color: #fff; font-size: 0.84rem; outline: none; }
+    .worker-select { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: #1e1e24; color: #fff; font-size: 0.84rem; font-weight: 700; }
+    .worker-status { font-size: 0.82rem; color: #a1a1a6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .cache-badge { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .live-results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .live-item { background: #1c1c21; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .live-item img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #26262e; }
+    .live-item-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .live-item-title { font-size: 0.8rem; font-weight: 700; color: #fff; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .live-item-price { font-size: 0.86rem; font-weight: 800; color: #ff7a33; }
+
+    @media (max-width: 1100px) {
+      .nav-links { display: none; }
+      .nav-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 860px) {
+      .translate-calc-grid,
+      .platform-links-grid,
+      .product-grid,
+      .live-results-grid { grid-template-columns: 1fr; }
+      .search-hero, .method-section { padding: 18px 14px; border-radius: 20px; }
+      .container { padding: 16px 12px 64px; }
+    }
+    @media (max-width: 520px) {
+      .brand { min-width: 0; flex: 1; font-size: 0.82rem; }
+      .brand span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .nav-cta { padding: 7px 11px !important; font-size: 0.76rem !important; }
+      .search-row { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"></span>
+        <span>Dịch Vụ Order Trung Việt</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="catalog.html">Hướng dẫn chọn size</a>
+        <a href="tim-nhanh.html">Tìm sản phẩm</a>
+        <a href="tim-hang-chinh-hang.html" class="active">Tìm hàng chính hãng TQ</a>
+        <a href="blog.html">Blog &amp; Cẩm nang</a>
+        <a href="album.html">Album hàng thật</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange nav-cta">⚡ Messenger</a>
+        <button class="nav-menu-btn" aria-label="Mở menu điều hướng" onclick="document.getElementById('mobileDrawer').classList.toggle('open')">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer">
+      <a href="index.html">Trang chủ</a>
+      <a href="catalog.html">Hướng dẫn chọn size</a>
+      <a href="tim-nhanh.html">Tìm sản phẩm</a>
+      <a href="tim-hang-chinh-hang.html" class="active">Tìm hàng chính hãng TQ</a>
+      <a href="blog.html">Blog &amp; Cẩm nang</a>
+      <a href="album.html">Album hàng thật</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Unified Search & Translator Panel -->
+    <section class="search-hero">
+      <div class="eyebrow">TÌM HÀNG CHÍNH HÃNG TQ · TAOBAO · 1688 · POIZON</div>
+      <h1>Tìm hàng chính hãng Trung Quốc &amp; Báo giá trọn gói</h1>
+      <p>
+        Nhập tên sản phẩm bằng <strong>tiếng Việt hoặc tiếng Anh</strong> (ví dụ: <strong>Starbucks cup trending</strong>) — hệ thống tự dịch sang từ khóa tiếng Trung chuẩn để bạn thử trực tiếp <strong>cả 3 phương pháp tìm &amp; báo giá</strong> bên dưới.
+      </p>
+
+      <div class="search-row">
+        <input id="authQuery" class="search-input" type="search" value="Starbucks cup trending" placeholder="VD: Starbucks cup trending, Nike Dunk Low, ASICS Kayano 14, Pop Mart Labubu..." oninput="onQueryUpdate()" />
+        <button class="btn btn-orange" onclick="onQueryUpdate(true)">🔍 Tìm &amp; Cập nhật cả 3 cách</button>
+      </div>
+
+      <div class="chips" aria-label="Ví dụ tìm nhanh">
+        <button class="chip active" onclick="pickExample('Starbucks cup trending', this)">☕ Starbucks cup trending</button>
+        <button class="chip" onclick="pickExample('Nike Dunk Low Panda', this)">👟 Nike Dunk Low Panda</button>
+        <button class="chip" onclick="pickExample('ASICS Kayano 14', this)">🏃 ASICS Kayano 14</button>
+        <button class="chip" onclick="pickExample('Pop Mart Labubu', this)">🧸 Pop Mart Labubu</button>
+        <button class="chip" onclick="pickExample('Ly giữ nhiệt Stanley', this)">🥤 Ly giữ nhiệt Stanley</button>
+      </div>
+
+      <div class="translate-calc-grid">
+        <div class="info-pill-box">
+          <div>
+            <div style="font-size:0.74rem;font-weight:700;color:var(--muted);">Từ khóa tiếng Trung tự động:</div>
+            <div id="cnQueryText" class="cn-output">星巴克 爆款 杯子</div>
+          </div>
+          <button type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:0.76rem;" onclick="copyCnQuery(this)">📋 Copy 中文</button>
+        </div>
+
+        <div class="info-pill-box">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="rmbInput" style="font-size:0.78rem;font-weight:700;color:var(--muted);">Tính nhanh giá ¥:</label>
+            <input id="rmbInput" class="calc-input" type="number" min="1" value="199" oninput="updateQuickCalc()" />
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.7rem;color:var(--muted);">Giá về tay (¥×5.000 + 100k):</div>
+            <strong id="vndCalcOut" style="font-size:0.96rem;color:var(--orange);">1.095.000đ</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHOD 1: Smart Deep Links + Google Shopping / Lens -->
+    <section class="method-section" id="cach-1">
+      <div class="method-head">
+        <div>
+          <div class="method-badge"><span class="num">Cách 1</span> Mở thẳng Sàn Chính Hãng &amp; So Giá</div>
+          <h2>1-Click tìm trực tiếp trên Taobao, 1688, Poizon, JD &amp; Google Shopping</h2>
+          <p>Dùng từ khóa tiếng Trung tự động dịch ở trên để mở đúng trang tìm kiếm chính hãng — không cần API, không giới hạn lượt dùng.</p>
+        </div>
+        <span class="cost-pill">Miễn phí $0 / tháng</span>
+      </div>
+      <div id="platformLinksGrid" class="platform-links-grid"></div>
+    </section>
+
+    <!-- METHOD 2: Local Synced JSON Catalog (Real Taobao DataHub Sync) -->
+    <section class="method-section" id="cach-2">
+      <div class="method-head">
+        <div>
+          <div class="method-badge"><span class="num">Cách 2</span> Kho Chính Hãng Đồng Bộ Thực Tế (Taobao DataHub → JSON)</div>
+          <h2>Sản phẩm thật từ Flagship Tmall (ảnh thật, giá ¥ thật, tự tính VNĐ)</h2>
+          <p>Dữ liệu thật đã đồng bộ trực tiếp từ <strong>Taobao DataHub API</strong> (Starbucks Official Flagship Store) vào <code>assets/authentic-trending.json</code> — tải tức thì, không tốn lượt API cho khách xem.</p>
+        </div>
+        <span class="cost-pill">Dữ liệu thật · $0 / tháng</span>
+      </div>
+      <div id="syncedCountInfo" style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;font-weight:600;"></div>
+      <div id="syncedProductGrid" class="product-grid"></div>
+    </section>
+
+    <!-- METHOD 3: Live API Search (Taobao DataHub via Cloudflare Worker or RapidAPI Key) -->
+    <section class="method-section" id="cach-3">
+      <div class="method-head">
+        <div>
+          <div class="method-badge"><span class="num">Cách 3</span> Live API Search Thật (Taobao DataHub / 1688 / Poizon)</div>
+          <h2>Tìm kiếm trực tiếp sản phẩm thật từ sàn Trung Quốc theo bất kỳ từ khóa nào</h2>
+          <p>Dán <strong>Cloudflare Worker URL</strong> (khuyên dùng cho web công khai, cache 24h tại <code>scripts/cloudflare-worker-proxy.js</code>) hoặc dán trực tiếp <strong>RapidAPI Key</strong> của bạn (chỉ lưu trên trình duyệt của bạn) để gọi <strong>Taobao DataHub API thật</strong> ngay lập tức.</p>
+        </div>
+        <span class="cost-pill">Taobao DataHub · Free 100 req/tháng</span>
+      </div>
+
+      <div class="worker-panel">
+        <div class="worker-controls">
+          <select id="workerPlatform" class="worker-select" aria-label="Chọn sàn">
+            <option value="taobao">Taobao / Tmall (DataHub)</option>
+            <option value="1688">1688 Xưởng gốc</option>
+            <option value="poizon">Poizon (Dewu)</option>
+          </select>
+          <input id="workerUrlInput" class="worker-input" type="url" placeholder="Cloudflare Worker URL (VD: https://order-search.xxx.workers.dev)" />
+          <input id="rapidKeyInput" class="worker-input" type="password" placeholder="Hoặc dán RapidAPI Key (chỉ lưu máy bạn để test trực tiếp)" />
+          <button type="button" class="btn btn-orange" onclick="runLiveWorkerSearch()">🚀 Tìm Live thật</button>
+        </div>
+        <div class="worker-status">
+          <span id="workerStatusText">Nhập Cloudflare Worker URL hoặc RapidAPI Key của bạn rồi bấm "🚀 Tìm Live thật" để lấy sản phẩm thật từ Taobao DataHub.</span>
+          <span id="workerCacheBadge" class="cache-badge" style="display:none;">LIVE</span>
+        </div>
+        <div id="liveResultsGrid" class="live-results-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TERM_MAP = {
+      "starbucks": "星巴克",
+      "cup": "杯子",
+      "cups": "杯子",
+      "mug": "马克杯",
+      "tumbler": "吸管杯",
+      "thermos": "保温杯",
+      "trending": "爆款 热门",
+      "hot": "爆款",
+      "limited": "限量",
+      "sakura": "樱花",
+      "stanley": "Stanley 保温杯",
+      "ly": "杯子",
+      "cốc": "杯子",
+      "giữ nhiệt": "保温杯",
+      "giày": "鞋",
+      "dunk": "Dunk",
+      "nike": "耐克 Nike",
+      "adidas": "阿迪达斯 Adidas",
+      "asics": "亚瑟士 ASICS",
+      "kayano": "Kayano",
+      "pop mart": "泡泡玛特",
+      "popmart": "泡泡玛特",
+      "labubu": "LABUBU",
+      "túi": "包",
+      "áo": "外套 上衣",
+      "quần": "裤子",
+      "kính": "墨镜 眼镜"
+    };
+
+    let SYNCED_ITEMS = [];
+
+    function stripAccents(str) {
+      return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
+    }
+
+    function translateToChinese(raw) {
+      const q = (raw || "").trim();
+      if (!q) return "星巴克 爆款 杯子";
+      let lower = q.toLowerCase();
+      const matched = [];
+      // Multi-word phrases first
+      const keys = Object.keys(TERM_MAP).sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        if (lower.includes(k)) {
+          matched.push(TERM_MAP[k]);
+          lower = lower.replaceAll(k, " ").trim();
+        }
+      }
+      const leftover = lower.split(/\s+/).filter(Boolean);
+      const out = Array.from(new Set([...matched, ...leftover])).join(" ").trim();
+      return out || q;
+    }
+
+    function calcVnd(rmb) {
+      if (!rmb || rmb <= 0) return "Liên hệ báo giá";
+      return Math.round(rmb * 5000 + 100000).toLocaleString("vi-VN") + "đ";
+    }
+
+    function updateQuickCalc() {
+      const val = parseFloat(document.getElementById("rmbInput").value);
+      document.getElementById("vndCalcOut").textContent = val > 0 ? calcVnd(val) : "0đ";
+    }
+
+    function copyCnQuery(btn) {
+      const txt = document.getElementById("cnQueryText").textContent;
+      navigator.clipboard?.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✓ Đã copy!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      });
+    }
+
+    function pickExample(text, chipEl) {
+      document.getElementById("authQuery").value = text;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (chipEl) chipEl.classList.add("active");
+      onQueryUpdate(true);
+    }
+
+    function renderMethod1Links(rawQuery, cnQuery) {
+      const encCn = encodeURIComponent(cnQuery);
+      const encRaw = encodeURIComponent(rawQuery || cnQuery);
+      const platforms = [
+        {
+          name: "Taobao / Tmall Chính Hãng",
+          tag: "Sàn nội địa #1",
+          desc: `Tìm trực tiếp "${cnQuery}" trên kho Taobao & Tmall chính hãng.`,
+          url: `https://s.taobao.com/search?q=${encCn}`,
+          btn: "Mở Taobao / Tmall ↗"
+        },
+        {
+          name: "1688 Xưởng Gốc",
+          tag: "Giá sỉ / xưởng",
+          desc: `Tìm nguồn xưởng cho "${cnQuery}" trên 1688.com.`,
+          url: `https://s.1688.com/selloffer/offer_search.htm?keywords=${encCn}`,
+          btn: "Mở 1688 ↗"
+        },
+        {
+          name: "Poizon (Dewu) Chính Hãng",
+          tag: "Kiểm định Legit",
+          desc: `Tra cứu mẫu "${cnQuery}" có kiểm định hàng thật trên Dewu.`,
+          url: `https://www.google.com/search?q=${encodeURIComponent("site:dewu.com OR poizon " + cnQuery)}`,
+          btn: "Tìm trên Poizon ↗"
+        },
+        {
+          name: "JD.com Chính Hãng",
+          tag: "Flagship Mall",
+          desc: `Kiểm tra giá flagship chính hãng trên JD.com cho "${cnQuery}".`,
+          url: `https://search.jd.com/Search?keyword=${encCn}`,
+          btn: "Mở JD.com ↗"
+        },
+        {
+          name: "Google Shopping (So giá hãng)",
+          tag: "So sánh quốc tế",
+          desc: `Xem nhanh giá hãng & giá thị trường cho "${rawQuery || cnQuery}".`,
+          url: `https://www.google.com/search?tbm=shop&q=${encRaw}`,
+          btn: "Xem Google Shopping ↗"
+        },
+        {
+          name: "Google Lens (Tìm bằng ảnh)",
+          tag: "Không cần mã SKU",
+          desc: "Tải ảnh mẫu bất kỳ lên Google Lens để tìm đúng sản phẩm & giá gốc.",
+          url: "https://lens.google.com/",
+          btn: "Mở Google Lens ↗"
+        }
+      ];
+
+      document.getElementById("platformLinksGrid").innerHTML = platforms.map(p => `
+        <article class="plat-card">
+          <div>
+            <div class="plat-top">
+              <span class="plat-name">${p.name}</span>
+              <span class="plat-tag">${p.tag}</span>
+            </div>
+            <p class="plat-desc" style="margin-top:6px;">${p.desc}</p>
+          </div>
+          <a href="${p.url}" target="_blank" rel="noopener" class="btn btn-dark" style="width:100%;">${p.btn}</a>
+        </article>
+      `).join("");
+    }
+
+    function renderMethod2Synced(rawQuery, cnQuery) {
+      const tokens = stripAccents(rawQuery).split(/\s+/).filter(t => t.length >= 2);
+      const cnTokens = (cnQuery || "").toLowerCase().split(/\s+/).filter(Boolean);
+      const checkHay = (it) => ({
+        hay: stripAccents([it.store, it.title_cn, it.id, it.query_tag].join(" ")),
+        hayRaw: [it.title_cn, it.store, it.query_tag].join(" ").toLowerCase()
+      });
+      let matched = SYNCED_ITEMS.filter(it => {
+        if (!tokens.length) return true;
+        const { hay, hayRaw } = checkHay(it);
+        return tokens.every(t => hay.includes(t)) || (cnTokens.length > 0 && cnTokens.every(t => hayRaw.includes(t)));
+      });
+      if (!matched.length && tokens.length) {
+        matched = SYNCED_ITEMS.filter(it => {
+          const { hay, hayRaw } = checkHay(it);
+          return tokens.some(t => hay.includes(t)) || cnTokens.some(t => hayRaw.includes(t));
+        });
+      }
+
+      document.getElementById("syncedCountInfo").textContent = matched.length
+        ? `Đang hiển thị ${matched.length} sản phẩm THẬT từ Taobao/Tmall khớp với "${rawQuery}" (tự tính giá về tay VNĐ):`
+        : `Chưa có sản phẩm khớp "${rawQuery}" trong đợt đồng bộ sẵn — hãy dùng Cách 1 ở trên hoặc Cách 3 (Live API) bên dưới để tìm trực tiếp.`;
+
+      if (!matched.length) {
+        document.getElementById("syncedProductGrid").innerHTML = `
+          <div style="grid-column:1/-1;background:var(--surface);border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:0.88rem;font-weight:600;">Từ khóa "${rawQuery}" chưa nằm trong đợt đồng bộ sẵn — dùng Cách 3 (Tìm Live thật) bên dưới hoặc nhắn Messenger để mình tìm nguồn 1:1 nhé!</span>
+            <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger báo giá 1:1</a>
+          </div>`;
+        return;
+      }
+
+      document.getElementById("syncedProductGrid").innerHTML = matched.map(it => {
+        const vnd = calcVnd(it.price_rmb);
+        const hasPromo = it.list_price_rmb && it.price_rmb && it.list_price_rmb > it.price_rmb;
+        const priceInfo = hasPromo
+          ? `<span>¥${it.price_rmb} <s style="opacity:0.6;">¥${it.list_price_rmb}</s></span>`
+          : `<span>¥${it.price_rmb || "?"}</span>`;
+        const msgText = encodeURIComponent(`Chào Leon, mình muốn đặt hàng chính hãng Tmall [ID:${it.id}] ${it.title_cn} (~${vnd}) - ${it.source_url}`);
+        return `
+          <article class="prod-card">
+            <div class="prod-visual">
+              <span class="prod-tag-tl">${it.platform}</span>
+              <span class="prod-price-tr">~${vnd}</span>
+              <img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title_cn}" />
+            </div>
+            <div class="prod-body">
+              <div class="prod-meta">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🏪 ${it.store}</span>
+                <span style="flex-shrink:0;">${it.sales ? `Đã bán ${it.sales}` : `ID ${it.id.slice(-6)}`}</span>
+              </div>
+              <div class="prod-title" title="${it.title_cn}">${it.title_cn}</div>
+              <div class="prod-cn">
+                <span>Giá sàn: ${priceInfo}</span>
+                <strong style="color:var(--orange);">~${vnd}</strong>
+              </div>
+              <div class="prod-actions">
+                <a href="${it.source_url}" target="_blank" rel="noopener" class="btn btn-ghost">Xem Tmall ↗</a>
+                <a href="https://m.me/leon.pham.775208?text=${msgText}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Đặt 1:1</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderLiveApiItems(items, statusText, badgeLabel) {
+      document.getElementById("workerStatusText").textContent = statusText;
+      const badge = document.getElementById("workerCacheBadge");
+      badge.style.display = "inline-block";
+      badge.textContent = badgeLabel;
+
+      document.getElementById("liveResultsGrid").innerHTML = items.map(it => {
+        const vnd = it.price_rmb ? calcVnd(it.price_rmb) : "Liên hệ báo giá";
+        const msgText = encodeURIComponent(`Chào Leon, mình muốn đặt [${it.id}] ${it.title} (~${vnd}) - ${it.link}`);
+        return `
+          <div class="live-item">
+            ${it.image ? `<img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title}" />` : ""}
+            <div class="live-item-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;color:#a1a1a6;font-weight:700;gap:6px;">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.store || it.platform}</span>
+                <span style="flex-shrink:0;">¥${it.price_rmb || "?"}</span>
+              </div>
+              <div class="live-item-title" title="${it.title}">${it.title}</div>
+              <div class="live-item-price">Giá về tay: ~${vnd}</div>
+              <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;">
+                ${it.link ? `<a href="${it.link}" target="_blank" rel="noopener" class="btn btn-ghost" style="flex:1;padding:6px 8px;font-size:0.72rem;background:#26262e;color:#fff;border-color:rgba(255,255,255,0.18);">Mở link ↗</a>` : ""}
+                <a href="https://m.me/leon.pham.775208?text=${msgText}" target="_blank" rel="noopener" class="btn btn-orange" style="flex:1;padding:6px 8px;font-size:0.72rem;">Đặt 1:1</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function runLiveWorkerSearch() {
+      const workerUrl = document.getElementById("workerUrlInput").value.trim();
+      const rapidKey = document.getElementById("rapidKeyInput").value.trim();
+      const raw = document.getElementById("authQuery").value.trim() || "Starbucks cup trending";
+      const cn = translateToChinese(raw);
+      const plat = document.getElementById("workerPlatform").value;
+
+      if (!workerUrl && !rapidKey) {
+        document.getElementById("workerStatusText").textContent = "⚠️ Vui lòng nhập Cloudflare Worker URL hoặc RapidAPI Key của bạn để gọi API thật.";
+        return;
+      }
+
+      if (workerUrl) { try { localStorage.setItem("leon_worker_url", workerUrl); } catch {} }
+      if (rapidKey) { try { localStorage.setItem("leon_rapidapi_key", rapidKey); } catch {} }
+
+      document.getElementById("workerStatusText").textContent = `⏳ Đang gọi API thật (${plat.toUpperCase()}) cho "${cn}"...`;
+      document.getElementById("workerCacheBadge").style.display = "none";
+
+      try {
+        if (workerUrl) {
+          const endpoint = `${workerUrl.replace(/\/+$/, "")}/?platform=${encodeURIComponent(plat)}&q=${encodeURIComponent(cn)}&sort=salesDesc`;
+          const resp = await fetch(endpoint);
+          const cacheStatus = resp.headers.get("X-Cache-Status") || "MISS";
+          const data = await resp.json();
+          if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
+          if (!data.items || !data.items.length) {
+            document.getElementById("workerStatusText").textContent = `Không có kết quả từ ${plat.toUpperCase()} cho "${cn}".`;
+            document.getElementById("liveResultsGrid").innerHTML = "";
+            return;
+          }
+          renderLiveApiItems(data.items, `✅ Đã nhận ${data.items.length} sản phẩm THẬT từ ${plat.toUpperCase()} cho "${cn}"`, cacheStatus === "HIT" ? "CACHE HIT · 0 API credit" : "LIVE · Cached 24h");
+        } else {
+          // Direct RapidAPI call using user's local key (Taobao DataHub verified endpoint)
+          const apiHost = plat === "poizon" ? "open-poizon-api.p.rapidapi.com" : plat === "1688" ? "1688-datahub.p.rapidapi.com" : "taobao-datahub.p.rapidapi.com";
+          const apiUrl = plat === "poizon"
+            ? `https://${apiHost}/search?keyword=${encodeURIComponent(cn)}&page=1`
+            : `https://${apiHost}/item_search?q=${encodeURIComponent(cn)}&page=1&pageSize=12&sort=salesDesc`;
+          const resp = await fetch(apiUrl, {
+            headers: { "x-rapidapi-key": rapidKey, "x-rapidapi-host": apiHost }
+          });
+          const rawJson = await resp.json();
+          if (!resp.ok) throw new Error(rawJson.message || `HTTP ${resp.status}`);
+          const list = rawJson?.result?.resultList || rawJson?.items || rawJson?.data?.list || [];
+          const items = list.slice(0, 12).map((row, idx) => {
+            const it = row.item || row;
+            const seller = row.seller || {};
+            const sku = it?.sku?.def || {};
+            const norm = (u) => (u && u.startsWith("//") ? "https:" + u : (u || ""));
+            return {
+              id: String(it.itemId || `${plat}-${idx}`),
+              platform: (seller.storeType || plat).toUpperCase(),
+              store: seller.storeTitle || plat.toUpperCase(),
+              title: it.title || it.name || "",
+              image: norm(it.image || it.pic_url || ""),
+              price_rmb: parseFloat(sku.promotionPrice || sku.price || it.price || 0) || null,
+              link: norm(it.itemUrl || it.detail_url || "")
+            };
+          });
+          if (!items.length) {
+            document.getElementById("workerStatusText").textContent = `Không có kết quả từ ${apiHost} cho "${cn}".`;
+            document.getElementById("liveResultsGrid").innerHTML = "";
+            return;
+          }
+          renderLiveApiItems(items, `✅ Đã nhận ${items.length} sản phẩm THẬT trực tiếp từ ${apiHost} cho "${cn}"`, "DIRECT RAPIDAPI LIVE");
+        }
+      } catch (err) {
+        document.getElementById("workerStatusText").textContent = `⚠️ Lỗi gọi API: ${err.message}`;
+      }
+    }
+
+    function onQueryUpdate() {
+      const raw = document.getElementById("authQuery").value.trim();
+      const cn = translateToChinese(raw);
+      document.getElementById("cnQueryText").textContent = cn;
+      renderMethod1Links(raw, cn);
+      renderMethod2Synced(raw, cn);
+    }
+
+    const savedWorker = localStorage.getItem("leon_worker_url") || "";
+    if (savedWorker) document.getElementById("workerUrlInput").value = savedWorker;
+    const savedRapidKey = localStorage.getItem("leon_rapidapi_key") || "";
+    if (savedRapidKey) document.getElementById("rapidKeyInput").value = savedRapidKey;
+
+    updateQuickCalc();
+    fetch("assets/authentic-trending.json")
+      .then(r => r.json())
+      .then(d => {
+        SYNCED_ITEMS = d.items || [];
+        onQueryUpdate();
+      })
+      .catch(() => {
+        onQueryUpdate();
+      });
+  </script>
+</body>
+</html>
