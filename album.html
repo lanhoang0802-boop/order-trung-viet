@@ -292,11 +292,11 @@
   
     /* Unified Header Hover & Highlight Effects */
     .navbar { position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: rgba(255, 255, 255, 0.88); border-bottom: 1px solid rgba(0,0,0,0.08); }
-    .nav-inner { max-width: 1120px; margin: 0 auto; padding: 12px clamp(12px, 3.5vw, 22px); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
-    .brand { font-weight: 800; font-size: clamp(0.82rem, 3.6vw, 0.98rem); display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1d1d1f; white-space: nowrap; min-width: 0; }
+    .nav-inner { max-width: 1220px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 22px); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+    .brand { font-weight: 800; font-size: clamp(0.82rem, 3.4vw, 0.96rem); display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1d1d1f; white-space: nowrap; flex-shrink: 0; }
     .brand-mark, .dot { width: 10px; height: 10px; border-radius: 50%; background: #e84c00; flex-shrink: 0; }
-    .nav-links { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 600; }
-    .nav-links a { position: relative; padding: 7px 13px; border-radius: 999px; color: #525258; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 2px; font-size: 0.81rem; font-weight: 600; }
+    .nav-links a { position: relative; padding: 6px 9px; border-radius: 999px; color: #525258; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; white-space: nowrap; }
     .nav-links a:hover { color: #e84c00; background: rgba(232, 76, 0, 0.1); transform: translateY(-1px); }
     .nav-links a.active { color: #e84c00; background: rgba(232, 76, 0, 0.12); font-weight: 700; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -305,7 +305,7 @@
     .mobile-drawer.open { display: flex; }
     .mobile-drawer a { padding: 10px 12px; border-radius: 12px; color: #1d1d1f; text-decoration: none; font-size: 0.92rem; font-weight: 600; }
     .mobile-drawer a.active, .mobile-drawer a:hover { background: rgba(232, 76, 0, 0.11); color: #e84c00; }
-    @media (max-width: 960px) {
+    @media (max-width: 1100px) {
       .nav-links { display: none; }
       .nav-menu-btn { display: inline-flex; }
     }
