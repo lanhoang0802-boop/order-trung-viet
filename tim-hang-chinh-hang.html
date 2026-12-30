@@ -305,7 +305,7 @@
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.68rem;color:var(--muted);">Giá tham khảo (chưa gồm phí cân hàng nặng):</div>
-            <strong id="vndCalcOut" style="font-size:0.94rem;color:var(--orange);">975.000đ</strong>
+            <strong id="vndCalcOut" style="font-size:0.94rem;color:var(--orange);">1.062.500đ</strong>
           </div>
         </div>
       </div>
@@ -718,7 +718,7 @@
 
     function calcVnd(rmb) {
       if (!rmb || rmb <= 0) return "Liên hệ báo giá";
-      return Math.round(rmb * 5000 + 100000).toLocaleString("vi-VN") + "đ";
+      return Math.round(rmb * 5500 + 100000).toLocaleString("vi-VN") + "đ";
     }
 
     function updateQuickCalc() {
