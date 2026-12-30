@@ -961,8 +961,36 @@
       }
     }, { passive: true });
 
+    function stripPricesFromDesc(text, priceRmb) {
+      if (!text) return "";
+      let s = String(text);
+      // 1. Chinese price keywords + digits (特价130, 秒杀99, 现价180元, 批发价120, 价:150, etc.)
+      s = s.replace(/(?:特价|秒杀|清仓|福利|现价|特惠|批发价?|拿货价?|代理价?|实价|低价|售价|促销价?|活动价?|统一价?|出厂价?|包邮价?|价格|价)\s*[:：¥￥💰pPrR]?\s*\d+(?:\.\d+)?(?:\s*[-~～]\s*\d+(?:\.\d+)?)?\s*(?:元|块|米|r|rmb|¥|￥|💰)?/gi, " ");
+      // 2. Vietnamese auto-translated price phrases (Giá đặc biệt 130, Giá 160 tệ, Thanh lý 99, etc.)
+      s = s.replace(/(?:giá\s*đặc\s*biệt|giá\s*ưu\s*đãi|giá\s*sỉ|giá\s*lẻ|giá\s*sale|giá\s*khuyến\s*mãi|giá\s*gốc|giá\s*bán|giá|ưu\s*đãi|thanh\s*lý|giảm\s*giá|chỉ\s*còn)\s*[:：¥￥💰pP]?\s*\d+(?:\.\d+)?(?:\s*[-~～]\s*\d+(?:\.\d+)?)?\s*(?:tệ|nhân\s*dân\s*tệ|rmb|cny|yuan|¥|￥|💰|đ|k)?/gi, " ");
+      // 3. Currency symbols / emojis + digits (💰160, ¥180, ￥220, RMB 160, 160💰, 160元, 160米, 160 tệ)
+      s = s.replace(/(?:¥|￥|💰|💵|💸|\bRMB\b|\bCNY\b)\s*[:：]?\s*\d+(?:\.\d+)?(?:\s*[-~～]\s*\d+(?:\.\d+)?)?\s*(?:元|块|米|r|tệ)?/gi, " ");
+      s = s.replace(/\d+(?:\.\d+)?\s*(?:¥|￥|💰|💵|💸|元|块|米|\bRMB\b|\bCNY\b|tệ|nhân\s*dân\s*tệ)/gi, " ");
+      // 4. Szwego P-code prices (P130, p 160, P:280, 160P)
+      s = s.replace(/(?<![A-Za-z0-9])[pP]\s*[:：]?\s*\d{2,5}(?:\.\d+)?(?![A-Za-z0-9])/g, " ");
+      s = s.replace(/(?<![A-Za-z0-9])\d{2,5}(?:\.\d+)?\s*[pP](?![A-Za-z0-9])/g, " ");
+      // 5. Standalone leading/bracketed raw RMB number matching item.price_rmb (without touching size ranges like 36-45)
+      if (priceRmb && priceRmb > 0) {
+        const pStr = String(Math.round(priceRmb)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        s = s.replace(new RegExp(`^[\\s【\\[(（]*${pStr}(?:\\.0+)?[\\s】\\])）,:：/·-]*`, "g"), " ");
+        s = s.replace(new RegExp(`[【\\[(（]\\s*${pStr}(?:\\.0+)?\\s*[】\\])）]`, "g"), " ");
+        s = s.replace(new RegExp(`(?<![A-Za-z0-9\\-–~])${pStr}(?=[\\s💰¥￥元块米]|$)`, "g"), " ");
+      }
+      // 6. Remove leftover stray currency emojis / empty brackets / messy punctuation
+      s = s.replace(/[💰💵💸¥￥]/g, " ");
+      s = s.replace(/【\s*】|\[\s*\]|\(\s*\)|（\s*）/g, " ");
+      s = s.replace(/\s{2,}/g, " ").replace(/^[\s·,.;:\/\-–—]+/, "").replace(/[\s·\/\-–—]+$/, "").trim();
+      return s;
+    }
+
     function translateCnTitle(it) {
-      return (it.title_vi || it.title || "").trim();
+      const raw = (it.title_vi || it.title || "").trim();
+      return stripPricesFromDesc(raw, it.price_rmb);
     }
 
     // Parse Chinese size chart rows (converting jin weight ranges ÷ 2 -> kg)
