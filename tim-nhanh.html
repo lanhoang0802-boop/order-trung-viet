@@ -52,9 +52,71 @@
     .chip-hot:hover { background: #c93f00; color: #fff; border-color: #c93f00; }
     .chip-hist { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .controls-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-    .layout-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .layout-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Desktop Adaptive Grid Mode & Slider (3 - 20 cols) */
+    body.adaptive-wide .container { max-width: min(98vw, 2400px); }
+    .adaptive-slider-wrap { display: none; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .adaptive-slider-wrap.show { display: inline-flex; }
+    .adaptive-slider-wrap input[type="range"] { width: 170px; accent-color: var(--orange); cursor: pointer; }
+    .adaptive-col-badge { min-width: 54px; text-align: center; background: var(--orange); color: #fff; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+
+    .grid-adaptive { display: grid; grid-template-columns: repeat(var(--adaptive-cols, 8), minmax(0, 1fr)); gap: var(--adaptive-gap, 8px); }
+    .card-adaptive { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .card-adaptive .img-wrap { width: 100%; aspect-ratio: 1/1; }
+    .card-adaptive img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-adaptive .price-overlay { top: 5px; left: 5px; padding: 2px 7px; font-size: 0.68rem; }
+    .card-adaptive .multi-badge { bottom: 5px; right: 5px; padding: 2px 6px; font-size: 0.62rem; }
+    .card-adaptive .ad-body { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .card-adaptive .ad-title { font-size: 0.72rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .card-adaptive .ad-code { font-size: 0.64rem; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .card-adaptive .card-actions .btn { font-size: 0.64rem; padding: 4px 5px; }
+
+    /* Density scaling for 8-12 cols and 13-20 cols */
+    .grid-adaptive.density-mid .card-adaptive { border-radius: 9px; }
+    .grid-adaptive.density-mid .card-adaptive .price-overlay { top: 4px; left: 4px; padding: 2px 5px; font-size: 0.62rem; }
+    .grid-adaptive.density-mid .card-adaptive .ad-body { padding: 4px 5px; gap: 2px; }
+    .grid-adaptive.density-mid .card-adaptive .ad-title,
+    .grid-adaptive.density-mid .card-adaptive .card-actions { display: none; }
+    .grid-adaptive.density-mid .card-adaptive .ad-code { font-size: 0.6rem; }
+
+    .grid-adaptive.density-ultra .card-adaptive { border-radius: 6px; border-width: 1px; }
+    .grid-adaptive.density-ultra .card-adaptive .price-overlay { top: 2px; left: 2px; padding: 1px 4px; font-size: 0.54rem; }
+    .grid-adaptive.density-ultra .card-adaptive .multi-badge { bottom: 2px; right: 2px; padding: 1px 4px; font-size: 0.5rem; }
+    .grid-adaptive.density-ultra .card-adaptive .ad-body { display: none; }
+
+    /* 3s Hold Multi-Select Visuals (All View Modes) */
+    [data-prod-idx] { position: relative; -webkit-touch-callout: none; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    [data-prod-idx].is-selected { outline: 3px solid var(--orange); outline-offset: -2px; box-shadow: 0 0 0 4px rgba(232, 76, 0, 0.22); }
+    .sel-check-badge { display: none; position: absolute; top: 6px; right: 6px; z-index: 12; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 0.72rem; font-weight: 800; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.32); pointer-events: none; }
+    [data-prod-idx].is-selected .sel-check-badge { display: inline-flex; }
+    .grid-adaptive.density-ultra .sel-check-badge { top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 0.58rem; }
+
+    .hold-progress-overlay { position: absolute; inset: 0; z-index: 15; background: rgba(18, 18, 22, 0.58); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; border-radius: inherit; padding: 8px; }
+    .hold-ring { width: 42px; height: 42px; border-radius: 50%; background: conic-gradient(var(--orange) var(--hold-pct, 0%), rgba(255,255,255,0.22) 0); display: grid; place-items: center; }
+    .hold-ring-inner { width: 32px; height: 32px; border-radius: 50%; background: #121214; color: #fff; font-size: 0.68rem; font-weight: 800; display: grid; place-items: center; }
+    .hold-label { color: #fff; font-size: 0.68rem; font-weight: 700; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+    .grid-adaptive.density-ultra .hold-ring { width: 28px; height: 28px; }
+    .grid-adaptive.density-ultra .hold-ring-inner { width: 20px; height: 20px; font-size: 0.52rem; }
+    .grid-adaptive.density-ultra .hold-label { display: none; }
+
+    /* Bottom Selection Bar for Create Price Collage */
+    .collage-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(120px); z-index: 75; display: flex; align-items: center; gap: 10px; background: rgba(18, 18, 22, 0.94); color: #fff; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--orange); box-shadow: 0 16px 40px rgba(0,0,0,0.38); backdrop-filter: blur(14px); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease; opacity: 0; pointer-events: none; max-width: calc(100vw - 20px); }
+    .collage-bar.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+    .collage-bar-info { font-size: 0.82rem; font-weight: 700; white-space: nowrap; padding-left: 4px; }
+    .collage-bar-hint { font-size: 0.72rem; color: #a1a1a6; display: block; font-weight: 500; }
+    body.has-selection .bag-fab { bottom: 82px; }
+
+    /* Collage Preview & Download Modal */
+    dialog.collage-modal { border: none; border-radius: 22px; padding: 22px; max-width: 920px; width: 95%; margin: auto; box-shadow: 0 28px 60px rgba(0,0,0,0.38); }
+    dialog.collage-modal::backdrop { background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); }
+    .collage-progress { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 0.86rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .collage-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; max-height: 62vh; overflow-y: auto; padding: 2px; }
+    .collage-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .collage-card img { width: 100%; aspect-ratio: 1/1; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; }
+    .collage-card-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; }
     .meta-strip { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
     .cn-badge { display: inline-block; background: var(--orange-soft); color: var(--orange); padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
 
@@ -120,6 +182,14 @@
     .card-4 img { width: 100%; height: 100%; object-fit: cover; }
 
     @media (max-width: 720px) {
+      .desktop-only-tab,
+      .adaptive-slider-wrap { display: none !important; }
+      .collage-bar { left: 10px !important; right: 10px !important; bottom: 12px; width: auto; max-width: none; transform: translate3d(0, 120px, 0) !important; justify-content: space-between; padding: 8px 10px; gap: 8px; border-radius: 18px; }
+      .collage-bar.show { transform: translate3d(0, 0, 0) !important; }
+      .collage-bar-info { display: none; }
+      .collage-bar > div:last-child { width: 100%; justify-content: space-between; }
+      .collage-bar #createCollageBtn { flex: 1; }
+      .collage-bar .btn { padding: 9px 12px; font-size: 0.78rem; }
       .container { padding: 14px 10px 88px; }
       .search-panel { padding: 14px 12px; border-radius: 18px; margin-bottom: 14px; }
       .chips { flex-wrap: wrap; gap: 6px; }
@@ -265,12 +335,21 @@
         <button class="tab-btn active" data-layout="1" onclick="setLayout(1, this)">Grid</button>
         <button class="tab-btn" data-layout="2" onclick="setLayout(2, this)">3 cột</button>
         <button class="tab-btn" data-layout="3" onclick="setLayout(3, this)">5 cột</button>
+        <button class="tab-btn desktop-only-tab" data-layout="4" onclick="setLayout(4, this)">⊞ Adaptive</button>
+      </div>
+      <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
+        <label for="adaptiveColSlider">Số cột:</label>
+        <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
+        <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
       </div>
     </div>
 
     <div class="meta-strip">
       <div id="mappedInfo"></div>
-      <div id="countInfo"></div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--muted);">💡 Nhấn giữ <strong>3 giây</strong> lên sản phẩm để chọn tạo Price Collage</span>
+        <div id="countInfo"></div>
+      </div>
     </div>
 
     <div id="resultsContainer" class="grid-cards"></div>
@@ -297,6 +376,34 @@
   <button class="bag-fab" onclick="openBag()" aria-label="Mở túi hàng đã lưu">
     🛍️ Túi hàng <span id="bagCount" class="bag-count">0</span>
   </button>
+
+  <!-- Floating Bottom Bar for Multi-Select Price Collage -->
+  <div id="collageBar" class="collage-bar" role="region" aria-label="Tạo ảnh báo giá Collage">
+    <div class="collage-bar-info">
+      <span id="selCountText">Đã chọn 0 sp</span>
+      <span class="collage-bar-hint">Chạm hoặc giữ 3s sản phẩm khác để chọn thêm</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:0.76rem;" onclick="clearSelection()">Bỏ chọn</button>
+      <button type="button" id="createCollageBtn" class="btn btn-orange" onclick="createPriceCollages()">🎨 Create price collage</button>
+    </div>
+  </div>
+
+  <!-- Price Collage Results & Auto-Download Modal -->
+  <dialog id="collageModal" class="collage-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+      <strong style="font-size:1.05rem;">🎨 Price Collage đã tạo</strong>
+      <button onclick="document.getElementById('collageModal').close()" style="border:none;background:none;font-size:22px;cursor:pointer;">✕</button>
+    </div>
+    <div id="collageProgress" class="collage-progress">
+      <span id="collageStatusText">Đang xử lý...</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="shareAllCollagesBtn" class="btn btn-orange" style="display:none;padding:7px 14px;font-size:0.78rem;" onclick="shareAllCollages()">📤 Chia sẻ / Lưu tất cả (Mobile)</button>
+        <button type="button" id="downloadAllCollagesBtn" class="btn btn-save" style="display:none;padding:7px 14px;font-size:0.78rem;" onclick="downloadAllGeneratedCollages()">⬇ Tải lại tất cả</button>
+      </div>
+    </div>
+    <div id="collageResults" class="collage-results"></div>
+  </dialog>
 
   <!-- Save Product Specs Dialog -->
   <dialog id="saveDialog" class="form-modal">
@@ -433,6 +540,9 @@
     let REAL_ITEMS = [];
     let DATA_LOADED = false;
     let currentLayout = 1;
+    let adaptiveCols = Math.min(20, Math.max(3, parseInt(localStorage.getItem("leon_adaptive_cols") || "8", 10) || 8));
+    const selectedProducts = new Map(); // id -> item
+    let generatedCollages = []; // [{ code, priceText, filename, blob, url, imgCount }]
     let filteredItems = [];
     let visibleCount = 30;
     const INITIAL_LIMIT = 30;
@@ -561,9 +671,11 @@
       const q = document.getElementById("qInput").value.trim();
       if (q) url.searchParams.set("q", q);
       else url.searchParams.delete("q");
-      const viewName = currentLayout === 2 ? "3col" : currentLayout === 3 ? "5col" : "grid";
+      const viewName = currentLayout === 2 ? "3col" : currentLayout === 3 ? "5col" : currentLayout === 4 ? "adaptive" : "grid";
       if (currentLayout !== 1) url.searchParams.set("view", viewName);
       else url.searchParams.delete("view");
+      if (currentLayout === 4) url.searchParams.set("cols", String(adaptiveCols));
+      else url.searchParams.delete("cols");
       history.replaceState(null, "", url.toString());
     }
 
@@ -605,13 +717,63 @@
       });
     }
 
+    function applyAdaptiveGridStyle() {
+      const container = document.getElementById("resultsContainer");
+      const sliderWrap = document.getElementById("adaptiveSliderWrap");
+      const slider = document.getElementById("adaptiveColSlider");
+      const badge = document.getElementById("adaptiveColVal");
+      const isAdaptiveDesktop = currentLayout === 4 && window.innerWidth > 720;
+
+      document.body.classList.toggle("adaptive-wide", isAdaptiveDesktop);
+      if (sliderWrap) sliderWrap.classList.toggle("show", isAdaptiveDesktop);
+      if (slider) slider.value = String(adaptiveCols);
+      if (badge) badge.textContent = `${adaptiveCols} cột`;
+
+      if (isAdaptiveDesktop && container) {
+        const gap = adaptiveCols >= 13 ? "4px" : adaptiveCols >= 8 ? "6px" : "10px";
+        container.style.setProperty("--adaptive-cols", String(adaptiveCols));
+        container.style.setProperty("--adaptive-gap", gap);
+        container.classList.toggle("density-mid", adaptiveCols >= 8 && adaptiveCols <= 12);
+        container.classList.toggle("density-ultra", adaptiveCols >= 13);
+      } else if (container) {
+        container.style.removeProperty("--adaptive-cols");
+        container.style.removeProperty("--adaptive-gap");
+        container.classList.remove("density-mid", "density-ultra");
+      }
+    }
+
+    function onAdaptiveColsChange(val) {
+      adaptiveCols = Math.min(20, Math.max(3, parseInt(val, 10) || 8));
+      try { localStorage.setItem("leon_adaptive_cols", String(adaptiveCols)); } catch {}
+      applyAdaptiveGridStyle();
+      syncUrlState();
+      const minNeeded = adaptiveCols * 6;
+      if (visibleCount < minNeeded && visibleCount < filteredItems.length) {
+        visibleCount = Math.min(Math.max(visibleCount, minNeeded), filteredItems.length);
+        renderItems();
+      }
+    }
+
     function setLayout(num, btn) {
       currentLayout = num;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      if (currentLayout === 4) {
+        const minNeeded = Math.max(60, adaptiveCols * 6);
+        if (visibleCount < minNeeded) visibleCount = Math.min(minNeeded, filteredItems.length || minNeeded);
+      }
+      applyAdaptiveGridStyle();
       syncUrlState();
       renderItems();
     }
+
+    window.addEventListener("resize", () => {
+      if (currentLayout === 4 && window.innerWidth <= 720) {
+        setLayout(1, document.querySelector('.tab-btn[data-layout="1"]'));
+      } else {
+        applyAdaptiveGridStyle();
+      }
+    }, { passive: true });
 
     function translateCnTitle(it) {
       return (it.title_vi || it.title || "").trim();
@@ -904,7 +1066,7 @@
     }
 
     function runSearch(reset) {
-      if (reset) visibleCount = INITIAL_LIMIT;
+      if (reset) visibleCount = currentLayout === 4 ? Math.max(60, adaptiveCols * 6) : INITIAL_LIMIT;
       const q = document.getElementById("qInput").value;
       const groups = buildQueryGroups(q);
 
@@ -937,7 +1099,8 @@
 
     function renderItems() {
       const container = document.getElementById("resultsContainer");
-      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : "grid-compact";
+      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : currentLayout === 3 ? "grid-compact" : "grid-adaptive";
+      applyAdaptiveGridStyle();
 
       const slice = filteredItems.slice(0, visibleCount);
       document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả`;
@@ -964,6 +1127,7 @@
         return;
       }
 
+      const selOrder = Array.from(selectedProducts.keys());
       container.innerHTML = slice.map((it, idx) => {
         const est = calcEstVnd(it.price_rmb);
         const estCompact = calcCompactVnd(it.price_rmb);
@@ -972,30 +1136,499 @@
         const viTitle = translateCnTitle(it);
         const miniThumbs = buildMiniThumbs(it, idx);
         const btns = buildButtons(it, idx);
+        const code = it.search_code || (it.id || "").slice(-8);
+        const imgCount = (it.images && it.images.length) ? it.images.length : (it.image ? 1 : 0);
+        const multiBadge = imgCount > 1 ? `<span class="multi-badge">📷 ${imgCount}</span>` : "";
+        const selIdx = selOrder.indexOf(it.id);
+        const isSel = selIdx !== -1;
+        const selCls = isSel ? " is-selected" : "";
+        const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
 
         if (currentLayout === 1) {
           const szTbl = renderSizeTableHtml(it);
           const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
-          return `<article class="card-1"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 3) {
-          return `<article class="card-compact"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="openGallery(${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
-        return `<article class="card-2"><div class="img-wrap" onclick="openGallery(${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+        if (currentLayout === 4) {
+          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code"><span>${code}</span><span>${imgCount} ảnh</span></div><div class="card-actions">${btns}</div></div></article>`;
+        }
+        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
 
       const sentinel = document.getElementById("scrollSentinel");
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : STEP_SIZE;
       if (visibleCount < filteredItems.length) {
-        sentinel.innerHTML = `Cuộn xuống để tải thêm... <button class="btn btn-ghost" style="margin-left:8px;padding:6px 14px;font-size:0.8rem;" onclick="loadMore()">Tải thêm (+${STEP_SIZE})</button>`;
+        sentinel.innerHTML = `Cuộn xuống để tải thêm... <button class="btn btn-ghost" style="margin-left:8px;padding:6px 14px;font-size:0.8rem;" onclick="loadMore()">Tải thêm (+${step})</button>`;
       } else {
         sentinel.textContent = `Đã hiển thị tất cả ${filteredItems.length} kết quả.`;
       }
     }
 
     function loadMore() {
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : STEP_SIZE;
       if (visibleCount < filteredItems.length) {
-        visibleCount = Math.min(visibleCount + STEP_SIZE, filteredItems.length);
+        visibleCount = Math.min(visibleCount + step, filteredItems.length);
         renderItems();
+      }
+    }
+
+    /* ========== 3-SECOND PRESS-AND-HOLD MULTI-SELECT ========== */
+    const HOLD_DURATION_MS = 3000;
+    let holdState = null;
+    let suppressNextClickUntil = 0;
+
+    function updateSelectionUI() {
+      const count = selectedProducts.size;
+      const bar = document.getElementById("collageBar");
+      const txt = document.getElementById("selCountText");
+      const btn = document.getElementById("createCollageBtn");
+      document.body.classList.toggle("has-selection", count > 0);
+      if (bar) bar.classList.toggle("show", count > 0);
+      if (txt) txt.textContent = `Đã chọn ${count} sp`;
+      if (btn) btn.textContent = `🎨 Create price collage (${count})`;
+
+      const order = Array.from(selectedProducts.keys());
+      document.querySelectorAll("[data-prod-id]").forEach(el => {
+        const pid = el.getAttribute("data-prod-id");
+        const pos = order.indexOf(pid);
+        el.classList.toggle("is-selected", pos !== -1);
+        const badge = el.querySelector(".sel-check-badge");
+        if (badge) badge.textContent = pos !== -1 ? `✓ ${pos + 1}` : "✓";
+      });
+    }
+
+    function toggleProductSelection(idx) {
+      const it = filteredItems[idx];
+      if (!it) return;
+      if (selectedProducts.has(it.id)) selectedProducts.delete(it.id);
+      else selectedProducts.set(it.id, it);
+      try { navigator.vibrate && navigator.vibrate(35); } catch {}
+      updateSelectionUI();
+    }
+
+    function clearSelection() {
+      selectedProducts.clear();
+      updateSelectionUI();
+    }
+
+    function handleCardImgClick(e, idx) {
+      if (Date.now() < suppressNextClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (selectedProducts.size > 0) {
+        toggleProductSelection(idx);
+        return;
+      }
+      openGallery(idx);
+    }
+
+    function cancelHold() {
+      if (!holdState) return;
+      cancelAnimationFrame(holdState.rafId);
+      if (holdState.overlay && holdState.overlay.parentNode) {
+        holdState.overlay.parentNode.removeChild(holdState.overlay);
+      }
+      holdState = null;
+    }
+
+    (function initLongPressSelect() {
+      const container = document.getElementById("resultsContainer");
+      container.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest("a, button, input")) return;
+        const card = e.target.closest("[data-prod-idx]");
+        if (!card) return;
+        cancelHold();
+
+        const idx = Number(card.getAttribute("data-prod-idx"));
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startTime = performance.now();
+        let overlay = null;
+
+        const tick = (now) => {
+          if (!holdState) return;
+          const elapsed = now - startTime;
+          if (elapsed >= 180 && !overlay) {
+            overlay = document.createElement("div");
+            overlay.className = "hold-progress-overlay";
+            overlay.innerHTML = `<div class="hold-ring"><div class="hold-ring-inner">3s</div></div><div class="hold-label">Giữ 3s để chọn...</div>`;
+            card.appendChild(overlay);
+            holdState.overlay = overlay;
+          }
+          if (overlay) {
+            const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+            const rem = Math.max(0, ((HOLD_DURATION_MS - elapsed) / 1000)).toFixed(1);
+            const ring = overlay.querySelector(".hold-ring");
+            const inner = overlay.querySelector(".hold-ring-inner");
+            if (ring) ring.style.setProperty("--hold-pct", pct.toFixed(1) + "%");
+            if (inner) inner.textContent = rem + "s";
+          }
+          if (elapsed >= HOLD_DURATION_MS) {
+            cancelHold();
+            suppressNextClickUntil = Date.now() + 550;
+            toggleProductSelection(idx);
+            return;
+          }
+          holdState.rafId = requestAnimationFrame(tick);
+        };
+
+        holdState = { startX, startY, card, overlay: null, rafId: requestAnimationFrame(tick) };
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!holdState) return;
+        if (Math.hypot(e.clientX - holdState.startX, e.clientY - holdState.startY) > 12) {
+          cancelHold();
+        }
+      }, { passive: true });
+      window.addEventListener("pointerup", cancelHold, { passive: true });
+      window.addEventListener("pointercancel", cancelHold, { passive: true });
+      container.addEventListener("contextmenu", (e) => {
+        if (holdState || e.target.closest("[data-prod-idx]")) e.preventDefault();
+      });
+    })();
+
+    /* ========== ADAPTIVE PRICE COLLAGE GENERATOR (1 TO 30+ IMAGES) ========== */
+    function loadImageForCanvas(url) {
+      const attempt = (src) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.referrerPolicy = "no-referrer";
+        const timer = setTimeout(() => reject(new Error("timeout")), 14000);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); reject(new Error("load_error")); };
+        img.src = src;
+      });
+      return attempt(url).catch(() =>
+        attempt(`https://wsrv.nl/?url=${encodeURIComponent(url)}&w=1000&output=jpg`)
+      ).catch(() => null);
+    }
+
+    async function loadAllImagesBatched(urls, concurrency = 6) {
+      const unique = Array.from(new Set(urls.filter(Boolean)));
+      const out = new Array(unique.length).fill(null);
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < unique.length) {
+          const i = cursor++;
+          out[i] = await loadImageForCanvas(unique[i]);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(concurrency, unique.length) }, worker));
+      return out.filter(Boolean);
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, radius) {
+      ctx.save();
+      drawRoundedRect(ctx, x, y, w, h, radius);
+      ctx.clip();
+      const imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+      const boxRatio = w / Math.max(1, h);
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (imgRatio > boxRatio) {
+        sw = img.naturalHeight * boxRatio;
+        sx = (img.naturalWidth - sw) / 2;
+      } else {
+        sh = img.naturalWidth / boxRatio;
+        sy = (img.naturalHeight - sh) / 2;
+      }
+      ctx.fillStyle = "#f3f4f6";
+      ctx.fillRect(x, y, w, h);
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      ctx.restore();
+
+      ctx.save();
+      drawRoundedRect(ctx, x, y, w, h, radius);
+      ctx.strokeStyle = "rgba(0,0,0,0.08)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function computeAdaptiveCollageBoxes(n, innerW, gap) {
+      const boxes = [];
+      if (n === 1) {
+        boxes.push({ x: 0, y: 0, w: innerW, h: Math.round(innerW * 0.92) });
+        return { boxes, totalH: Math.round(innerW * 0.92) };
+      }
+      if (n === 2) {
+        const w = (innerW - gap) / 2;
+        const h = Math.round(w * 1.12);
+        boxes.push({ x: 0, y: 0, w, h }, { x: w + gap, y: 0, w, h });
+        return { boxes, totalH: h };
+      }
+      if (n === 3) {
+        const leftW = Math.round((innerW - gap) * 0.64);
+        const rightW = innerW - gap - leftW;
+        const rightH = Math.round(rightW);
+        const totalH = rightH * 2 + gap;
+        boxes.push(
+          { x: 0, y: 0, w: leftW, h: totalH },
+          { x: leftW + gap, y: 0, w: rightW, h: rightH },
+          { x: leftW + gap, y: rightH + gap, w: rightW, h: rightH }
+        );
+        return { boxes, totalH };
+      }
+      if (n === 4) {
+        const cell = (innerW - gap) / 2;
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 2; c++) {
+            boxes.push({ x: c * (cell + gap), y: r * (cell + gap), w: cell, h: cell });
+          }
+        }
+        return { boxes, totalH: cell * 2 + gap };
+      }
+
+      // Balanced multi-row grid for 5 to 30+ images (zero blank holes)
+      let targetCols = 3;
+      if (n >= 26) targetCols = 6;
+      else if (n >= 15) targetCols = 5;
+      else if (n >= 10 || n === 7 || n === 8) targetCols = 4;
+      else targetCols = 3;
+
+      const numRows = Math.ceil(n / targetCols);
+      const basePerRow = Math.floor(n / numRows);
+      const extraRows = n % numRows;
+      // Put fewer (larger hero) photos on top row when uneven (e.g., 5 -> 2+3, 7 -> 3+4)
+      const rowCounts = [];
+      for (let r = 0; r < numRows; r++) {
+        rowCounts.push(r >= numRows - extraRows ? basePerRow + 1 : basePerRow);
+      }
+
+      let curY = 0;
+      const baseCellH = (innerW - gap * (targetCols - 1)) / targetCols;
+      for (const cols of rowCounts) {
+        const cellW = (innerW - gap * (cols - 1)) / cols;
+        const cellH = Math.min(cellW, Math.round(baseCellH * 1.18));
+        for (let c = 0; c < cols; c++) {
+          boxes.push({ x: c * (cellW + gap), y: curY, w: cellW, h: cellH });
+        }
+        curY += cellH + gap;
+      }
+      return { boxes, totalH: Math.max(100, curY - gap) };
+    }
+
+    async function renderProductCollage(item) {
+      const urls = (item.images && item.images.length) ? item.images : (item.image ? [item.image] : []);
+      const imgs = await loadAllImagesBatched(urls);
+      if (!imgs.length) throw new Error("Không tải được ảnh sản phẩm");
+
+      const n = imgs.length;
+      const canvasW = n >= 16 ? 1800 : 1500;
+      const pad = n >= 16 ? 20 : 26;
+      const gap = n >= 16 ? 8 : 11;
+      const radius = n >= 16 ? 8 : 12;
+      const innerW = canvasW - pad * 2;
+
+      const { boxes, totalH } = computeAdaptiveCollageBoxes(n, innerW, gap);
+      const footerH = n >= 16 ? 108 : 98;
+      const canvasH = Math.round(pad * 2 + totalH + footerH);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+      const ctx = canvas.getContext("2d");
+
+      // Clean white studio background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Draw all images
+      imgs.forEach((img, idx) => {
+        const b = boxes[idx];
+        if (b) drawCoverImage(ctx, img, pad + b.x, pad + b.y, b.w, b.h, radius);
+      });
+
+      // Bottom matte-black footer bar with Search Code & Price Tag on bottom-right corner
+      const fy = canvasH - footerH;
+      ctx.fillStyle = "#121214";
+      ctx.fillRect(0, fy, canvasW, footerH);
+
+      // Orange accent hairline on top of footer
+      ctx.fillStyle = "#e84c00";
+      ctx.fillRect(0, fy, canvasW, 4);
+
+      const code = item.search_code || (item.id || "").slice(-8);
+      const est = calcEstVnd(item.price_rmb);
+      const priceLabel = est ? `~${est}` : "Liên hệ báo giá";
+
+      // Left side: Brand + Photo count
+      ctx.fillStyle = "#e84c00";
+      ctx.beginPath();
+      ctx.arc(pad + 10, fy + footerH / 2 + 2, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${n >= 16 ? 28 : 25}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.fillText("Dịch Vụ Order Trung Việt", pad + 30, fy + footerH / 2 - 10);
+
+      ctx.fillStyle = "#a1a1a6";
+      ctx.font = `600 ${n >= 16 ? 20 : 18}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(`Tổng hợp ${n} ảnh sản phẩm`, pad + 30, fy + footerH / 2 + 20);
+
+      // Bottom-right corner: Search Code Pill + Price Tag Pill
+      const pillH = n >= 16 ? 58 : 54;
+      const pillY = fy + (footerH - pillH) / 2 + 2;
+      const pillFont = `800 ${n >= 16 ? 28 : 25}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.font = pillFont;
+
+      const priceText = `GIÁ: ${priceLabel}`;
+      const priceW = Math.ceil(ctx.measureText(priceText).width) + 42;
+      const priceX = canvasW - pad - priceW;
+
+      const codeText = `CODE: ${code}`;
+      const codeW = Math.ceil(ctx.measureText(codeText).width) + 38;
+      const codeX = priceX - 14 - codeW;
+
+      // Draw Code Pill
+      ctx.save();
+      drawRoundedRect(ctx, codeX, pillY, codeW, pillH, 999);
+      ctx.fillStyle = "#26262c";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(codeText, codeX + codeW / 2, pillY + pillH / 2 + 1);
+      ctx.restore();
+
+      // Draw Price Tag Pill
+      ctx.save();
+      drawRoundedRect(ctx, priceX, pillY, priceW, pillH, 999);
+      ctx.fillStyle = "#e84c00";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(priceText, priceX + priceW / 2, pillY + pillH / 2 + 1);
+      ctx.restore();
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      const url = URL.createObjectURL(blob);
+      const safeCode = String(code).replace(/[^a-zA-Z0-9_-]/g, "");
+      const safePrice = (calcCompactVnd(item.price_rmb) || "hoigia").replace(/[^a-zA-Z0-9._-]/g, "");
+      return {
+        code,
+        priceText: priceLabel,
+        imgCount: n,
+        blob,
+        url,
+        filename: `collage-${safeCode}-${safePrice}.jpg`
+      };
+    }
+
+    function triggerBlobDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function downloadAllGeneratedCollages() {
+      for (let i = 0; i < generatedCollages.length; i++) {
+        const c = generatedCollages[i];
+        triggerBlobDownload(c.url, c.filename);
+        await new Promise(r => setTimeout(r, 380));
+      }
+    }
+
+    async function shareAllCollages() {
+      if (!generatedCollages.length || !navigator.share) return;
+      try {
+        const files = generatedCollages.map(c => new File([c.blob], c.filename, { type: "image/jpeg" }));
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files, title: `Price Collage (${files.length} sản phẩm)` });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      downloadAllGeneratedCollages();
+    }
+
+    async function createPriceCollages() {
+      const items = Array.from(selectedProducts.values());
+      if (!items.length) return;
+
+      // Revoke previous object URLs
+      generatedCollages.forEach(c => { try { URL.revokeObjectURL(c.url); } catch {} });
+      generatedCollages = [];
+
+      const modal = document.getElementById("collageModal");
+      const statusEl = document.getElementById("collageStatusText");
+      const resultsEl = document.getElementById("collageResults");
+      const dlAllBtn = document.getElementById("downloadAllCollagesBtn");
+      const shareBtn = document.getElementById("shareAllCollagesBtn");
+
+      resultsEl.innerHTML = "";
+      dlAllBtn.style.display = "none";
+      shareBtn.style.display = "none";
+      statusEl.textContent = `⏳ Đang tạo 0 / ${items.length} collage...`;
+      modal.showModal();
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const code = it.search_code || (it.id || "").slice(-8);
+        statusEl.textContent = `⏳ Đang ghép ảnh sản phẩm ${i + 1} / ${items.length} (${code})...`;
+        try {
+          const res = await renderProductCollage(it);
+          generatedCollages.push(res);
+          const idx = generatedCollages.length - 1;
+          const card = document.createElement("div");
+          card.className = "collage-card";
+          card.innerHTML = `
+            <img src="${res.url}" alt="Collage ${res.code}" onclick="window.open('${res.url}', '_blank')" title="Bấm để xem ảnh gốc" />
+            <div class="collage-card-meta">
+              <span>${res.code} · ${res.imgCount} ảnh</span>
+              <span style="color:var(--orange);">${res.priceText}</span>
+            </div>
+            <button type="button" class="btn btn-save" style="width:100%;padding:7px 10px;font-size:0.78rem;" onclick="triggerBlobDownload(generatedCollages[${idx}].url, generatedCollages[${idx}].filename)">⬇ Tải ảnh này</button>
+          `;
+          resultsEl.appendChild(card);
+
+          // Auto-download each finished collage cleanly with small stagger
+          triggerBlobDownload(res.url, res.filename);
+          await new Promise(r => setTimeout(r, 380));
+        } catch (err) {
+          console.error("Collage error for", code, err);
+          const errCard = document.createElement("div");
+          errCard.className = "collage-card";
+          errCard.innerHTML = `<p style="color:#dc2626;font-size:0.82rem;">⚠️ Không tạo được collage cho mã <strong>${code}</strong>.</p>`;
+          resultsEl.appendChild(errCard);
+        }
+      }
+
+      statusEl.textContent = `✅ Hoàn tất ${generatedCollages.length} / ${items.length} collage (đã tự động tải xuống).`;
+      if (generatedCollages.length > 0) {
+        dlAllBtn.style.display = "inline-flex";
+        try {
+          const testFiles = [new File([generatedCollages[0].blob], generatedCollages[0].filename, { type: "image/jpeg" })];
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: testFiles })) {
+            shareBtn.style.display = "inline-flex";
+          }
+        } catch {}
       }
     }
 
@@ -1005,7 +1638,7 @@
     io.observe(document.getElementById("scrollSentinel"));
 
     // Close any modal when clicking/tapping outside the white dialog box
-    ["galleryModal", "saveDialog", "bagDialog"].forEach(id => {
+    ["galleryModal", "saveDialog", "bagDialog", "collageModal"].forEach(id => {
       const dlg = document.getElementById(id);
       if (!dlg) return;
       dlg.addEventListener("click", (e) => {
@@ -1025,12 +1658,16 @@
       document.getElementById("qInput").value = initQ;
       syncChipStates();
     }
+    const initCols = parseInt(urlParams.get("cols") || "", 10);
+    if (!isNaN(initCols) && initCols >= 3 && initCols <= 20) adaptiveCols = initCols;
     const initView = (urlParams.get("view") || urlParams.get("layout") || "").toLowerCase();
     if (initView === "2" || initView === "3col") currentLayout = 2;
     else if (initView === "3" || initView === "5col") currentLayout = 3;
+    else if ((initView === "4" || initView === "adaptive") && window.innerWidth > 720) currentLayout = 4;
     document.querySelectorAll(".tab-btn").forEach(b => {
       b.classList.toggle("active", Number(b.getAttribute("data-layout")) === currentLayout);
     });
+    applyAdaptiveGridStyle();
     fetch("assets/catalog-index.json")
       .then(r => r.json())
       .then(d => {
