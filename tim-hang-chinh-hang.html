@@ -400,12 +400,8 @@
       if (!matched.length) {
         DISPLAYED_ITEMS = [];
         document.getElementById("syncedProductGrid").innerHTML = `
-          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="font-size:0.88rem;font-weight:600;">Mẫu "${rawQuery}" chưa có trong kho đồng bộ sẵn — bấm <strong>Tìm Live trên Taobao</strong> (nếu đã cài API) hoặc nhắn Messenger để mình tìm 1:1 nhé!</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-dark" onclick="searchLiveTaobao('${rawQuery.replace(/'/g, "\\'")}', '${cnQuery.replace(/'/g, "\\'")}')">🌐 Tìm Live trên Taobao</button>
-              <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Liên hệ tìm giúp</a>
-            </div>
+          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;">
+            <span style="font-size:0.88rem;font-weight:600;color:var(--muted);">Chưa có sản phẩm khớp với "${rawQuery}" trong danh sách hiện tại.</span>
           </div>`;
         return;
       }
@@ -422,6 +418,9 @@
           ? `¥${it.price_rmb} <s style="opacity:0.6;">¥${it.list_price_rmb}</s>`
           : `¥${it.price_rmb || "?"}`;
         const msgText = encodeURIComponent(`Chào Leon, mình muốn hỏi đặt hàng chính hãng Tmall [ID:${it.id}] ${it.title_cn} (giá sàn từ ¥${it.price_rmb} ~ ${vnd}) - ${it.source_url}`);
+        const salesNum = parseInt(String(it.sales || "").replace(/[^\d]/g, ""), 10) || 0;
+        const isFlagship = (it.store || "").includes("官方旗舰店");
+        const metaRight = salesNum > 0 ? `Đã bán ${it.sales}` : (isFlagship ? "✓ Flagship" : `ID ${it.id.slice(-6)}`);
         return `
           <article class="prod-card">
             <div class="prod-visual" onclick="openVariantModal(${idx})">
@@ -432,7 +431,7 @@
             <div class="prod-body">
               <div class="prod-meta">
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🏪 ${it.store}</span>
-                <span style="flex-shrink:0;">${it.sales ? `Đã bán ${it.sales}` : `ID ${it.id.slice(-6)}`}</span>
+                <span style="flex-shrink:0;">${metaRight}</span>
               </div>
               <div class="prod-title" title="${it.title_cn}" onclick="openVariantModal(${idx})">${it.title_cn}</div>
               <div class="prod-cn">
