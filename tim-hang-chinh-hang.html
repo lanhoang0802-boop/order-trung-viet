@@ -185,14 +185,14 @@
       </p>
 
       <div class="search-row">
-        <input id="authQuery" class="search-input" type="search" value="Starbucks cup trending" placeholder="Tìm sản phẩm chính hãng (VD: Starbucks cup trending, ly giữ nhiệt...)" oninput="onQueryUpdate()" />
-        <button class="btn btn-orange" onclick="onQueryUpdate()">🔍 Tìm kiếm</button>
+        <input id="authQuery" class="search-input" type="search" value="Air jordan 1 black and white" placeholder="VD: Air jordan 1 black and white, Starbucks cup trending, ASICS Kayano 14..." oninput="onQueryUpdate()" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
+        <button class="btn btn-orange" onclick="onSearchSubmit()">🔍 Tìm kiếm</button>
       </div>
 
       <div class="chips" aria-label="Gợi ý nhanh">
-        <button class="chip active" onclick="pickExample('Starbucks cup trending', this)">☕ Starbucks cup trending</button>
+        <button class="chip active" onclick="pickExample('Air jordan 1 black and white', this)">👟 Air Jordan 1 Black &amp; White</button>
+        <button class="chip" onclick="pickExample('Starbucks cup trending', this)">☕ Starbucks cup trending</button>
         <button class="chip" onclick="pickExample('保温杯', this)">🧊 Bình giữ nhiệt (保温杯)</button>
-        <button class="chip" onclick="pickExample('马克杯', this)">🍵 Cốc sứ (马克杯)</button>
         <button class="chip" onclick="pickExample('钛杯', this)">✨ Ly Titanium (钛杯)</button>
         <button class="chip" onclick="pickExample('', this)">📂 Xem tất cả</button>
       </div>
@@ -279,6 +279,17 @@
 
   <script>
     const TERM_MAP = {
+      "air jordan 1": "Air Jordan 1 AJ1",
+      "air jordan": "Air Jordan",
+      "jordan 1": "Air Jordan 1 AJ1",
+      "jordan": "Jordan AJ",
+      "black and white": "黑白 熊猫",
+      "black": "黑",
+      "white": "白",
+      "đen trắng": "黑白",
+      "đen": "黑",
+      "trắng": "白",
+      "panda": "熊猫 黑白",
       "starbucks": "星巴克",
       "cup": "杯子",
       "cups": "杯子",
@@ -296,6 +307,7 @@
     };
 
     let SYNCED_ITEMS = [];
+    let DISPLAYED_ITEMS = [];
     let activeModalItem = null;
     let activeSkuData = null;
     const selectedPropMap = {};
@@ -384,25 +396,33 @@
         : `Chưa có sản phẩm khớp "${rawQuery}" trong kho đồng bộ hiện tại.`;
 
       if (!matched.length) {
+        DISPLAYED_ITEMS = [];
         document.getElementById("syncedProductGrid").innerHTML = `
           <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="font-size:0.88rem;font-weight:600;">Mẫu "${rawQuery}" chưa có trong kho đồng bộ — nhắn Messenger gửi tên hoặc ảnh để mình tìm trực tiếp trên Taobao / Poizon &amp; báo giá 1:1 nhé!</span>
-            <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger tìm giúp 1:1</a>
+            <span style="font-size:0.88rem;font-weight:600;">Mẫu "${rawQuery}" chưa có trong kho đồng bộ sẵn — bấm <strong>Tìm Live trên Taobao</strong> (nếu đã cài API) hoặc nhắn Messenger để mình tìm 1:1 nhé!</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-dark" onclick="searchLiveTaobao('${rawQuery.replace(/'/g, "\\'")}', '${cnQuery.replace(/'/g, "\\'")}')">🌐 Tìm Live trên Taobao</button>
+              <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Liên hệ tìm giúp</a>
+            </div>
           </div>`;
         return;
       }
 
-      document.getElementById("syncedProductGrid").innerHTML = matched.map((it) => {
+      renderProductCards(matched);
+    }
+
+    function renderProductCards(list) {
+      DISPLAYED_ITEMS = list;
+      document.getElementById("syncedProductGrid").innerHTML = list.map((it, idx) => {
         const vnd = calcVnd(it.price_rmb);
         const hasPromo = it.list_price_rmb && it.price_rmb && it.list_price_rmb > it.price_rmb;
         const priceInfo = hasPromo
           ? `¥${it.price_rmb} <s style="opacity:0.6;">¥${it.list_price_rmb}</s>`
           : `¥${it.price_rmb || "?"}`;
-        const realIdx = SYNCED_ITEMS.indexOf(it);
         const msgText = encodeURIComponent(`Chào Leon, mình muốn hỏi đặt hàng chính hãng Tmall [ID:${it.id}] ${it.title_cn} (giá sàn từ ¥${it.price_rmb} ~ ${vnd}) - ${it.source_url}`);
         return `
           <article class="prod-card">
-            <div class="prod-visual" onclick="openVariantModal(${realIdx})">
+            <div class="prod-visual" onclick="openVariantModal(${idx})">
               <span class="prod-tag-tl">${it.platform}</span>
               <span class="prod-price-tr">Từ ~${vnd}</span>
               <img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${it.title_cn}" />
@@ -412,14 +432,14 @@
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🏪 ${it.store}</span>
                 <span style="flex-shrink:0;">${it.sales ? `Đã bán ${it.sales}` : `ID ${it.id.slice(-6)}`}</span>
               </div>
-              <div class="prod-title" title="${it.title_cn}" onclick="openVariantModal(${realIdx})">${it.title_cn}</div>
+              <div class="prod-title" title="${it.title_cn}" onclick="openVariantModal(${idx})">${it.title_cn}</div>
               <div class="prod-cn">
                 <span>Từ ${priceInfo}</span>
                 <strong style="color:var(--orange);">~${vnd}</strong>
               </div>
               <div class="prod-note">* Giá thực tế có thể thay đổi tùy Màu / Size</div>
               <div class="prod-actions">
-                <button type="button" class="btn btn-ghost" onclick="openVariantModal(${realIdx})">🎨 Size / Màu</button>
+                <button type="button" class="btn btn-ghost" onclick="openVariantModal(${idx})">🎨 Size / Màu</button>
                 <a href="https://m.me/leon.pham.775208?text=${msgText}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Liên hệ</a>
               </div>
             </div>
@@ -428,8 +448,77 @@
       }).join("");
     }
 
+    async function searchLiveTaobao(rawQuery, cnQuery) {
+      const workerUrl = (localStorage.getItem("leon_worker_url") || "").trim();
+      const rapidKey = (localStorage.getItem("leon_rapidapi_key") || "").trim();
+      const infoEl = document.getElementById("syncedCountInfo");
+      if (!workerUrl && !rapidKey) {
+        document.getElementById("apiSettings").classList.add("open");
+        infoEl.textContent = "⚠️ Vui lòng nhập Cloudflare Worker URL hoặc RapidAPI Key ở mục '⚙ Cài đặt API SKU' rồi bấm Tìm kiếm lại.";
+        return;
+      }
+      infoEl.textContent = `⏳ Đang tìm trực tiếp trên Taobao/Tmall cho "${rawQuery}" (${cnQuery})...`;
+      try {
+        let items = [];
+        if (workerUrl) {
+          const r = await fetch(`${workerUrl.replace(/\/+$/, "")}/?platform=taobao&q=${encodeURIComponent(cnQuery)}&sort=salesDesc`);
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
+          items = (d.items || []).map(x => ({
+            id: x.id, itemIdStr: x.itemIdStr || "", platform: x.platform || "TMALL",
+            store: x.store || "Taobao / Tmall", title_cn: x.title || "",
+            price_rmb: x.price_rmb, list_price_rmb: x.list_price_rmb,
+            sales: x.sales || "", image: x.image || "", source_url: x.link || ""
+          }));
+        } else {
+          const apiHost = "taobao-datahub.p.rapidapi.com";
+          const r = await fetch(`https://${apiHost}/item_search?q=${encodeURIComponent(cnQuery)}&page=1&pageSize=12&sort=salesDesc`, {
+            headers: { "x-rapidapi-key": rapidKey, "x-rapidapi-host": apiHost }
+          });
+          const raw = await r.json();
+          if (!r.ok) throw new Error(raw.message || `HTTP ${r.status}`);
+          const norm = (u) => (u && u.startsWith("//") ? "https:" + u : (u || ""));
+          items = (raw?.result?.resultList || []).slice(0, 12).map((row, i) => {
+            const it = row.item || {};
+            const seller = row.seller || {};
+            const sku = it?.sku?.def || {};
+            return {
+              id: String(it.itemId || `live-${i}`),
+              itemIdStr: String(it.itemIdStr || ""),
+              platform: (seller.storeType || "tmall").toUpperCase(),
+              store: seller.storeTitle || "Taobao / Tmall",
+              title_cn: it.title || "",
+              price_rmb: parseFloat(sku.promotionPrice || sku.price || 0) || null,
+              list_price_rmb: parseFloat(sku.price || 0) || null,
+              sales: it.sales || "",
+              image: norm(it.image || ""),
+              source_url: norm(it.itemUrl || "")
+            };
+          });
+        }
+        if (!items.length) {
+          infoEl.textContent = `Không tìm thấy sản phẩm trên Taobao cho "${rawQuery}".`;
+          return;
+        }
+        infoEl.textContent = `✅ Tìm Live thành công ${items.length} sản phẩm THẬT từ Taobao/Tmall cho "${rawQuery}"`;
+        renderProductCards(items);
+      } catch (err) {
+        infoEl.textContent = `⚠️ Lỗi tìm Live: ${err.message}`;
+      }
+    }
+
+    function onSearchSubmit() {
+      const raw = document.getElementById("authQuery").value.trim();
+      const cn = translateToChinese(raw);
+      document.getElementById("cnQueryText").textContent = cn;
+      renderSyncedProducts(raw, cn);
+      if (!DISPLAYED_ITEMS.length && raw && (localStorage.getItem("leon_worker_url") || localStorage.getItem("leon_rapidapi_key"))) {
+        searchLiveTaobao(raw, cn);
+      }
+    }
+
     function openVariantModal(idx) {
-      const it = SYNCED_ITEMS[idx];
+      const it = DISPLAYED_ITEMS[idx];
       if (!it) return;
       activeModalItem = it;
       activeSkuData = null;
