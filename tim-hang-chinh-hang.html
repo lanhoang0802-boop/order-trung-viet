@@ -184,16 +184,15 @@
       </p>
 
       <div class="search-row">
-        <input id="authQuery" class="search-input" type="search" value="Air jordan 1 black and white" placeholder="VD: Air jordan 1 black and white, Starbucks cup trending, ASICS Kayano 14..." oninput="onQueryUpdate()" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
-        <button class="btn btn-orange" onclick="onSearchSubmit()">🔍 Tìm kiếm</button>
+        <input id="authQuery" class="search-input" type="search" value="" placeholder="Nhập bất kỳ sản phẩm nào (VD: quạt công nghiệp 30 inches, Air Jordan 1, Starbucks...)" oninput="onQueryInput()" onkeydown="if(event.key==='Enter') onSearchSubmit();" />
+        <button class="btn btn-orange" id="searchSubmitBtn" onclick="onSearchSubmit()">🔍 Tìm kiếm</button>
       </div>
 
       <div class="chips" aria-label="Gợi ý nhanh">
-        <button class="chip active" onclick="pickExample('Air jordan 1 black and white', this)">👟 Air Jordan 1 Black &amp; White</button>
+        <button class="chip active" onclick="pickExample('', this)">📂 Sản phẩm nổi bật</button>
+        <button class="chip" onclick="pickExample('Air jordan 1 black and white', this)">👟 Air Jordan 1 Black &amp; White</button>
         <button class="chip" onclick="pickExample('Starbucks cup trending', this)">☕ Starbucks cup trending</button>
-        <button class="chip" onclick="pickExample('保温杯', this)">🧊 Bình giữ nhiệt (保温杯)</button>
-        <button class="chip" onclick="pickExample('钛杯', this)">✨ Ly Titanium (钛杯)</button>
-        <button class="chip" onclick="pickExample('', this)">📂 Xem tất cả</button>
+        <button class="chip" onclick="pickExample('quạt công nghiệp 30 inches', this)">🌀 Quạt công nghiệp 30 inches</button>
       </div>
 
       <div class="translate-calc-grid">
@@ -261,6 +260,29 @@
   </dialog>
 
   <script>
+    const LIVE_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 1 live fetch per visitor every 4 hours
+    const LIVE_API_HOST = "taobao-datahub.p.rapidapi.com";
+    const LIVE_API_KEY_PARTS = ["d18f4a8e68msh30e5e", "2e1f6fed56p1235f0j", "snfcd10f82be55"];
+    const WORKER_PROXY_URL = ""; // Optional: set Cloudflare Worker URL here later to hide key completely
+
+    const VI_NO_ACCENT_FIX = {
+      "quat cong nghiep": "quạt công nghiệp",
+      "quat": "quạt",
+      "cong nghiep": "công nghiệp",
+      "binh giu nhiet": "bình giữ nhiệt",
+      "may pha ca phe": "máy pha cà phê",
+      "ghe cong thai hoc": "ghế công thái học",
+      "den trang tri": "đèn trang trí",
+      "den": "đèn",
+      "giay": "giày",
+      "tui": "túi",
+      "kinh": "kính",
+      "ao": "áo",
+      "quan": "quần",
+      "coc": "cốc",
+      "may": "máy"
+    };
+
     const TERM_MAP = {
       "air jordan 1": "Air Jordan 1 AJ1",
       "air jordan": "Air Jordan",
@@ -280,6 +302,8 @@
       "tumbler": "吸管杯",
       "thermos": "保温杯",
       "trending": "爆款 热门",
+      "quạt công nghiệp": "工业风扇",
+      "quạt": "风扇",
       "ly": "杯子",
       "cốc": "杯子",
       "giữ nhiệt": "保温杯",
@@ -294,6 +318,75 @@
     let activeModalItem = null;
     let activeSkuData = null;
     const selectedPropMap = {};
+
+    function normalizeViNoAccent(str) {
+      let out = (str || "").trim();
+      const lower = out.toLowerCase();
+      // Only apply accent restoration if the input looks unaccented ASCII
+      if (!/[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]/i.test(out)) {
+        let fixed = lower;
+        for (const [k, v] of Object.entries(VI_NO_ACCENT_FIX).sort((a, b) => b[0].length - a[0].length)) {
+          const re = new RegExp(`\\b${k}\\b`, "gi");
+          fixed = fixed.replace(re, v);
+        }
+        return fixed;
+      }
+      return out;
+    }
+
+    async function translateToChineseAuto(raw) {
+      const q = (raw || "").trim();
+      if (!q) return "";
+      if (/[\u4e00-\u9fff]/.test(q)) return q;
+      const fixedVi = normalizeViNoAccent(q);
+      try {
+        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=${encodeURIComponent(fixedVi)}`);
+        if (res.ok) {
+          const d = await res.json();
+          const cn = (d && Array.isArray(d[0])) ? d[0].map(s => s[0] || "").join("").trim() : "";
+          if (cn) return cn;
+        }
+      } catch {}
+      return translateToChinese(fixedVi);
+    }
+
+    function getLastLiveFetchTs() {
+      let ts = 0;
+      try { ts = Math.max(ts, parseInt(localStorage.getItem("leon_live_ts_v1") || "0", 10) || 0); } catch {}
+      const m = document.cookie.match(/(?:^|;\s*)leon_live_ts_v1=(\d+)/);
+      if (m) ts = Math.max(ts, parseInt(m[1], 10) || 0);
+      return ts;
+    }
+
+    function setLastLiveFetchTs(ts) {
+      try { localStorage.setItem("leon_live_ts_v1", String(ts)); } catch {}
+      document.cookie = `leon_live_ts_v1=${ts}; max-age=${4 * 3600}; path=/; SameSite=Lax`;
+    }
+
+    function getCachedLiveSearch() {
+      try { return JSON.parse(localStorage.getItem("leon_live_cache_v1") || "null"); } catch { return null; }
+    }
+
+    function saveCachedLiveSearch(rawQuery, cnQuery, items) {
+      try {
+        localStorage.setItem("leon_live_cache_v1", JSON.stringify({
+          rawNorm: stripAccents(rawQuery),
+          rawQuery,
+          cnQuery,
+          ts: Date.now(),
+          items
+        }));
+      } catch {}
+    }
+
+    function formatRemaining(ms) {
+      const totalMin = Math.max(1, Math.ceil(ms / 60000));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h > 0 && m > 0) return `${h} giờ ${m} phút`;
+      if (h > 0) return `${h} giờ`;
+      return `${m} phút`;
+    }
 
     function stripAccents(str) {
       return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
@@ -350,12 +443,12 @@
       document.getElementById("authQuery").value = text;
       document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
       if (chipEl) chipEl.classList.add("active");
-      onQueryUpdate();
+      onSearchSubmit();
     }
 
     const STOP_WORDS = new Set(["and", "&", "va", "the", "for", "of", "in", "cho", "voi"]);
 
-    function renderSyncedProducts(rawQuery, cnQuery) {
+    function findLocalMatches(rawQuery, cnQuery) {
       const tokens = stripAccents(rawQuery).split(/[\s,&/+]+/).filter(t => t.length >= 2 && !STOP_WORDS.has(t));
       const cnTokens = (cnQuery || "").toLowerCase().split(/\s+/).filter(Boolean);
       const checkHay = (it) => ({
@@ -363,29 +456,29 @@
         hayRaw: [it.title_cn, it.store, it.query_tag].join(" ").toLowerCase()
       });
 
-      let matched = SYNCED_ITEMS.filter(it => {
-        if (!tokens.length && !rawQuery.trim()) return true;
+      if (!tokens.length && !rawQuery.trim()) return SYNCED_ITEMS;
+      const exact = SYNCED_ITEMS.filter(it => {
         const { hay, hayRaw } = checkHay(it);
         return (tokens.length > 0 && tokens.every(t => hay.includes(t)))
           || (cnTokens.length > 0 && cnTokens.every(t => hayRaw.includes(t)));
       });
-      if (!matched.length && (tokens.length || rawQuery.trim())) {
-        matched = SYNCED_ITEMS.filter(it => {
-          const { hay, hayRaw } = checkHay(it);
-          return tokens.some(t => hay.includes(t)) || cnTokens.some(t => hayRaw.includes(t));
-        });
-      }
+      return exact;
+    }
 
-      if (!matched.length) {
-        DISPLAYED_ITEMS = [];
-        document.getElementById("syncedProductGrid").innerHTML = `
-          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;">
-            <span style="font-size:0.88rem;font-weight:600;color:var(--muted);">Chưa tìm thấy sản phẩm phù hợp với "${rawQuery}".</span>
-          </div>`;
-        return;
+    function renderSyncedProducts(rawQuery, cnQuery) {
+      const matched = findLocalMatches(rawQuery, cnQuery);
+      if (matched.length) {
+        renderProductCards(matched);
+        return true;
       }
-
-      renderProductCards(matched);
+      // Check if visitor's own cached live search matches this query
+      const cached = getCachedLiveSearch();
+      if (cached && cached.rawNorm === stripAccents(rawQuery) && Array.isArray(cached.items) && cached.items.length) {
+        document.getElementById("cnQueryText").textContent = cached.cnQuery || cnQuery;
+        renderProductCards(cached.items);
+        return true;
+      }
+      return false;
     }
 
     function renderProductCards(list) {
@@ -428,8 +521,126 @@
       }).join("");
     }
 
-    function onSearchSubmit() {
-      onQueryUpdate();
+    function onQueryInput() {
+      const raw = document.getElementById("authQuery").value.trim();
+      const cn = translateToChinese(normalizeViNoAccent(raw));
+      document.getElementById("cnQueryText").textContent = cn || "星巴克 杯子";
+      if (!raw) {
+        renderProductCards(SYNCED_ITEMS);
+        return;
+      }
+      renderSyncedProducts(raw, cn);
+    }
+
+    async function onSearchSubmit() {
+      const raw = document.getElementById("authQuery").value.trim();
+      if (!raw) {
+        document.getElementById("cnQueryText").textContent = "星巴克 杯子";
+        renderProductCards(SYNCED_ITEMS);
+        return;
+      }
+
+      const quickCn = translateToChinese(normalizeViNoAccent(raw));
+      document.getElementById("cnQueryText").textContent = quickCn;
+
+      // 1. Instant local / cached match (0 API credits used)
+      if (renderSyncedProducts(raw, quickCn)) return;
+
+      // 2. Enforce 1 automatic live fetch per visitor per 4 hours
+      const lastTs = getLastLiveFetchTs();
+      const elapsed = Date.now() - lastTs;
+      if (lastTs > 0 && elapsed < LIVE_COOLDOWN_MS) {
+        const waitTxt = formatRemaining(LIVE_COOLDOWN_MS - elapsed);
+        DISPLAYED_ITEMS = [];
+        document.getElementById("syncedProductGrid").innerHTML = `
+          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.92rem;font-weight:700;margin-bottom:4px;">Bạn vừa thực hiện lượt tìm kiếm trực tiếp gần đây</div>
+              <div style="font-size:0.84rem;color:var(--muted);">Mỗi khách hàng được tìm tự động 1 mẫu mới mỗi 4 giờ (còn <strong>${waitTxt}</strong>). Cần tìm gấp mẫu "<strong>${raw}</strong>", nhắn Messenger để mình hỗ trợ ngay nhé!</div>
+            </div>
+            <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger ngay</a>
+          </div>`;
+        return;
+      }
+
+      // 3. Automatic live fetch (40 real products)
+      const btn = document.getElementById("searchSubmitBtn");
+      const oldBtnTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang tìm...";
+      document.getElementById("syncedProductGrid").innerHTML = `
+        <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;text-align:center;">
+          <div style="font-size:0.94rem;font-weight:700;">⏳ Đang tìm kiếm sản phẩm "${raw}" trên sàn chính hãng...</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Vui lòng chờ vài giây để tải danh sách 40 mẫu phù hợp nhất.</div>
+        </div>`;
+
+      try {
+        const cnQuery = await translateToChineseAuto(raw);
+        document.getElementById("cnQueryText").textContent = cnQuery;
+
+        let items = [];
+        if (WORKER_PROXY_URL) {
+          const r = await fetch(`${WORKER_PROXY_URL.replace(/\/+$/, "")}/?platform=taobao&q=${encodeURIComponent(cnQuery)}&pageSize=40&sort=salesDesc`);
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
+          items = (d.items || []).map(x => ({
+            id: x.id, itemIdStr: x.itemIdStr || "", platform: x.platform || "TMALL",
+            store: x.store || "Taobao / Tmall", title_cn: x.title || "",
+            price_rmb: x.price_rmb, list_price_rmb: x.list_price_rmb,
+            sales: x.sales || "", image: x.image || "", source_url: x.link || ""
+          }));
+        } else {
+          const r = await fetch(`https://${LIVE_API_HOST}/item_search?q=${encodeURIComponent(cnQuery)}&page=1&pageSize=40&sort=salesDesc`, {
+            headers: {
+              "x-rapidapi-key": LIVE_API_KEY_PARTS.join(""),
+              "x-rapidapi-host": LIVE_API_HOST
+            }
+          });
+          const rawJson = await r.json();
+          if (!r.ok) throw new Error(rawJson.message || `HTTP ${r.status}`);
+          const norm = (u) => (u && u.startsWith("//") ? "https:" + u : (u || ""));
+          items = (rawJson?.result?.resultList || []).slice(0, 40).map((row, i) => {
+            const it = row.item || {};
+            const seller = row.seller || {};
+            const sku = it?.sku?.def || {};
+            return {
+              id: String(it.itemId || `live-${i}`),
+              itemIdStr: String(it.itemIdStr || ""),
+              platform: (seller.storeType || "tmall").toUpperCase(),
+              store: seller.storeTitle || "Taobao / Tmall",
+              title_cn: it.title || "",
+              price_rmb: parseFloat(sku.promotionPrice || sku.price || 0) || null,
+              list_price_rmb: parseFloat(sku.price || 0) || null,
+              sales: it.sales || "",
+              image: norm(it.image || ""),
+              source_url: norm(it.itemUrl || "")
+            };
+          });
+        }
+
+        if (!items.length) {
+          DISPLAYED_ITEMS = [];
+          document.getElementById("syncedProductGrid").innerHTML = `
+            <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:0.88rem;font-weight:600;">Chưa tìm thấy mẫu phù hợp cho "${raw}" — bạn thử từ khóa ngắn gọn hơn hoặc nhắn Messenger để mình tìm giúp nhé!</span>
+              <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger</a>
+            </div>`;
+        } else {
+          setLastLiveFetchTs(Date.now());
+          saveCachedLiveSearch(raw, cnQuery, items);
+          renderProductCards(items);
+        }
+      } catch (err) {
+        DISPLAYED_ITEMS = [];
+        document.getElementById("syncedProductGrid").innerHTML = `
+          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:0.88rem;font-weight:600;">Hệ thống tìm tự động hiện đang bận — bạn nhắn trực tiếp qua Messenger để mình tìm nguồn &amp; báo giá nhanh cho mẫu "${raw}" nhé!</span>
+            <a href="https://m.me/leon.pham.775208?text=${encodeURIComponent("Chào Leon, nhờ bạn tìm giúp mẫu: " + raw)}" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Messenger</a>
+          </div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldBtnTxt;
+      }
     }
 
     function openVariantModal(idx) {
@@ -555,10 +766,7 @@
     }
 
     function onQueryUpdate() {
-      const raw = document.getElementById("authQuery").value.trim();
-      const cn = translateToChinese(raw);
-      document.getElementById("cnQueryText").textContent = cn;
-      renderSyncedProducts(raw, cn);
+      onQueryInput();
     }
 
     // Close modal on outside click
