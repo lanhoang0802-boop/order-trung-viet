@@ -103,11 +103,17 @@
     @media (max-width: 720px) { .unlock-card { grid-template-columns: 1fr; } .unlock-qr-box { max-width: 240px; margin: 0 auto; } }
 
     .translate-calc-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px; margin-top: 12px; }
-    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .how-step { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; display: flex; align-items: flex-start; gap: 10px; }
-    .how-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
-    .how-step strong { display: block; font-size: 0.82rem; color: var(--text); margin-bottom: 2px; }
-    .how-step span { display: block; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+    .how-collapse { background: #fff; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+    .how-collapse summary { list-style: none; cursor: pointer; padding: 10px 14px; font-size: 0.82rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; user-select: none; }
+    .how-collapse summary::-webkit-details-marker { display: none; }
+    .how-collapse summary::after { content: "▾ Xem hướng dẫn"; font-size: 0.74rem; font-weight: 700; color: var(--orange); flex-shrink: 0; }
+    .how-collapse[open] summary::after { content: "▴ Thu gọn"; }
+    .how-collapse[open] summary { border-bottom: 1px solid var(--border); }
+    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; background: var(--surface); }
+    .how-step { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; align-items: flex-start; gap: 10px; }
+    .how-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 0.76rem; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .how-step > div strong { display: block; font-size: 0.82rem; color: var(--text); margin-bottom: 2px; }
+    .how-step > div span { display: block; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
     .info-pill-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .cn-output { font-size: 0.94rem; font-weight: 800; color: var(--orange); }
     .calc-input { width: 105px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid #d2d2d7; font-size: 0.88rem; font-weight: 700; outline: none; }
@@ -220,29 +226,32 @@
         Dịch vụ tìm kiếm liên kết trực tiếp sàn <strong>Taobao &amp; Tmall</strong> giúp bạn tự tìm hàng chính hãng Trung Quốc bằng tiếng Việt mà <strong>không cần biết tiếng Trung hay đăng ký tài khoản</strong>. Chọn mẫu ưng ý và gửi trực tiếp để được báo giá &amp; đặt hộ 1:1.
       </p>
 
-      <div class="how-steps" aria-label="Hướng dẫn sử dụng 3 bước">
-        <div class="how-step">
-          <span class="how-num">1</span>
-          <div>
-            <strong>Gõ tên món bằng tiếng Việt</strong>
-            <span>Nhập tên sản phẩm (VD: <em>ly Starbucks</em>, <em>giày Air Jordan 1</em>, <em>quạt công nghiệp</em>) rồi bấm <strong>Tìm kiếm</strong> — web tự dịch sang tiếng Trung.</span>
+      <details class="how-collapse">
+        <summary><span>📖 Hướng dẫn tìm &amp; đặt hàng Taobao / Tmall trong 3 bước đơn giản</span></summary>
+        <div class="how-steps" aria-label="Hướng dẫn sử dụng 3 bước">
+          <div class="how-step">
+            <span class="how-num">1</span>
+            <div>
+              <strong>Chọn Brand &amp; gõ Từ khóa</strong>
+              <span>Chọn thương hiệu (nếu có) và gõ tên món bằng tiếng Việt (VD: <em>ly Starbucks</em>, <em>giày Air Jordan 1</em>, <em>quạt công nghiệp</em>) rồi bấm <strong>Tìm kiếm</strong>.</span>
+            </div>
+          </div>
+          <div class="how-step">
+            <span class="how-num">2</span>
+            <div>
+              <strong>Xem ảnh thật &amp; Giá tham khảo</strong>
+              <span>Duyệt trực tiếp sản phẩm từ các shop Taobao / Tmall kèm giá tham khảo quy đổi VNĐ (chưa gồm phí cân hàng nặng/cồng kềnh).</span>
+            </div>
+          </div>
+          <div class="how-step">
+            <span class="how-num">3</span>
+            <div>
+              <strong>Chọn Size / Màu &amp; Liên hệ</strong>
+              <span>Bấm <strong>🎨 Size / Màu</strong> hoặc <strong>⚡ Liên hệ</strong> để gửi link mẫu qua Messenger nhận báo giá chính xác &amp; đặt hàng 1:1.</span>
+            </div>
           </div>
         </div>
-        <div class="how-step">
-          <span class="how-num">2</span>
-          <div>
-            <strong>Xem ảnh thật &amp; Giá tham khảo</strong>
-            <span>Duyệt trực tiếp sản phẩm từ các shop Taobao / Tmall kèm giá tham khảo quy đổi VNĐ (chưa gồm phí cân hàng nặng/cồng kềnh).</span>
-          </div>
-        </div>
-        <div class="how-step">
-          <span class="how-num">3</span>
-          <div>
-            <strong>Chọn Size / Màu &amp; Liên hệ</strong>
-            <span>Bấm <strong>🎨 Size / Màu</strong> hoặc <strong>⚡ Liên hệ</strong> để gửi link mẫu qua Messenger nhận báo giá chính xác &amp; đặt hàng 1:1.</span>
-          </div>
-        </div>
-      </div>
+      </details>
 
       <div class="search-grid">
         <div class="search-field">
