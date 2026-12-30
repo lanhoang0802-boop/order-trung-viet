@@ -1784,6 +1784,16 @@
           REAL_ITEMS = d.items || [];
         }
         REAL_ITEMS.forEach(it => {
+          if (!it.price_rmb || it.price_rmb <= 0) {
+            const rawT = (it.title || "") + " " + (it.title_vi || "");
+            const pm = rawT.match(/(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)/i)
+              || rawT.match(/(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)/i)
+              || rawT.match(/(?:¥|￥|💰)\s*(\d{2,5})(?!\d)/);
+            if (pm) {
+              const v = parseFloat(pm[1]);
+              if (v >= 10 && v <= 50000) it.price_rmb = v;
+            }
+          }
           it._isSpam = isSpamOrQr(it);
           it._brandSet = new Set(it.brand_codes || []);
           it._searchText = stripAccents((it.title || "") + " " + (it.title_vi || "") + " " + (it.search_code || ""));

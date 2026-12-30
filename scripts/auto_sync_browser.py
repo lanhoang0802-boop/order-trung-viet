@@ -52,6 +52,7 @@ def extract_price_rmb(it: dict, title: str):
     for pat in (
         r"(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)",
         r"(?:¥|￥|💰)\s*(\d{2,5})(?!\d)",
+        r"(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)",
     ):
         m = re.search(pat, title, re.I)
         if m and 10 <= float(m.group(1)) <= 50000:
