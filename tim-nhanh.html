@@ -134,6 +134,13 @@
     .cn-badge { display: inline-block; background: var(--orange-soft); color: var(--orange); padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
 
     .img-wrap { position: relative; cursor: zoom-in; overflow: hidden; background: #f3f4f6; }
+    @keyframes imgShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .img-shimmer { background: linear-gradient(90deg, #f0f0f2 25%, #e4e4e8 50%, #f0f0f2 75%); background-size: 200% 100%; animation: imgShimmer 1.3s ease-in-out infinite; }
+    img[data-failed="1"] { opacity: 0.25; }
+    .retry-fab { position: fixed; left: 16px; bottom: 20px; z-index: 62; display: none; align-items: center; gap: 8px; padding: 10px 15px; border-radius: 999px; background: #1d1d1f; color: #fff; border: 1.5px solid var(--orange); font-size: 0.8rem; font-weight: 700; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
+    .retry-fab.show { display: inline-flex; }
+    .retry-fab:hover { background: var(--orange); }
+    @media (max-width: 720px) { .retry-fab { left: 12px; bottom: 14px; padding: 9px 12px; font-size: 0.74rem; } body.has-selection .retry-fab { bottom: 82px; } }
     .price-overlay { position: absolute; top: 10px; left: 10px; background: rgba(232,76,0,0.92); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
     .multi-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.72); color: #fff; padding: 3px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; }
 
@@ -394,6 +401,11 @@
   <!-- Floating Bag Button -->
   <button class="bag-fab" onclick="openBag()" aria-label="Mở túi hàng đã lưu">
     🛍️ Túi hàng <span id="bagCount" class="bag-count">0</span>
+  </button>
+
+  <!-- Floating Continue Load Button (auto-appears if any images paused/failed on weak network) -->
+  <button id="retryFab" class="retry-fab" type="button" onclick="continueLoadImages()" aria-label="Tiếp tục tải các ảnh chưa xong">
+    🔄 Tiếp tục tải <span id="retryCountBadge">0</span> ảnh
   </button>
 
   <!-- Floating Bottom Bar for Multi-Select Price Collage -->
@@ -801,6 +813,7 @@
       }
       applyAdaptiveGridStyle();
       syncUrlState();
+      saveBrowseCookie();
       if (currentLayout === 4) {
         const minNeeded = adaptiveCols * 6;
         if (visibleCount < minNeeded && visibleCount < filteredItems.length) {
@@ -822,6 +835,7 @@
       }
       applyAdaptiveGridStyle();
       syncUrlState();
+      saveBrowseCookie();
       renderItems();
     }
 
@@ -879,12 +893,89 @@
       return `<table class="size-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
     }
 
+    /* ========== LIGHTWEIGHT THUMBNAILS + AUTO-RETRY + CONTINUE LOAD ========== */
+    function toThumbUrl(src, width = 360) {
+      if (!src || !/^https?:\/\//i.test(src)) return src || "";
+      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${width}&q=75&output=webp`;
+    }
+
+    function updateRetryFab() {
+      const failed = document.querySelectorAll('#resultsContainer img[data-failed="1"]');
+      const btn = document.getElementById("retryFab");
+      const badge = document.getElementById("retryCountBadge");
+      if (!btn || !badge) return;
+      badge.textContent = String(failed.length);
+      btn.classList.toggle("show", failed.length > 0);
+    }
+
+    function onGridImgLoad(img) {
+      img.classList.remove("img-shimmer");
+      img.removeAttribute("data-failed");
+      if (img.parentElement) img.parentElement.classList.remove("img-shimmer");
+      updateRetryFab();
+    }
+
+    function onGridImgError(img) {
+      const orig = img.getAttribute("data-orig") || "";
+      const tries = parseInt(img.getAttribute("data-tries") || "0", 10);
+      if (tries === 0 && orig) {
+        // Fallback 1: switch from CDN thumbnail to original Szwego URL
+        img.setAttribute("data-tries", "1");
+        setTimeout(() => { img.src = orig; }, 450);
+        return;
+      }
+      if (tries === 1 && orig) {
+        // Fallback 2: retry CDN thumbnail with cache-buster after short delay
+        img.setAttribute("data-tries", "2");
+        setTimeout(() => { img.src = toThumbUrl(orig, 320) + "&r=" + Date.now(); }, 1500);
+        return;
+      }
+      img.classList.remove("img-shimmer");
+      img.setAttribute("data-failed", "1");
+      updateRetryFab();
+    }
+
+    function continueLoadImages() {
+      const failed = Array.from(document.querySelectorAll('#resultsContainer img[data-failed="1"]'));
+      if (!failed.length) { updateRetryFab(); return; }
+      failed.forEach((img, idx) => {
+        const orig = img.getAttribute("data-orig") || img.src;
+        img.removeAttribute("data-failed");
+        img.setAttribute("data-tries", "0");
+        img.classList.add("img-shimmer");
+        // Stagger reloads slightly so weak connections don't choke again
+        setTimeout(() => {
+          img.src = toThumbUrl(orig, 320) + "&retry=" + Date.now();
+        }, Math.min(idx * 90, 2500));
+      });
+      updateRetryFab();
+    }
+
+    // Automatically continue loading stalled/failed images when connection recovers
+    window.addEventListener("online", () => {
+      continueLoadImages();
+    });
+
+    function saveBrowseCookie() {
+      try {
+        const state = { layout: currentLayout, adaptiveCols, expandCols };
+        localStorage.setItem("leon_browse_state", JSON.stringify(state));
+        document.cookie = `leon_browse_state=${encodeURIComponent(JSON.stringify(state))}; max-age=${30*86400}; path=/; SameSite=Lax`;
+      } catch {}
+    }
+
+    function gridImgTag(origSrc, altText, thumbW = 360) {
+      const safeAlt = String(altText || "").replace(/"/g, "&quot;");
+      const thumb = toThumbUrl(origSrc, thumbW);
+      return `<img class="img-shimmer" src="${thumb}" data-orig="${origSrc}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
+    }
+
     function buildMiniThumbs(it, idx) {
       const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
       if (imgs.length <= 1) return "";
       const maxThumbs = imgs.length > 5 ? 4 : imgs.length;
-      const shown = imgs.slice(0, maxThumbs).map(src =>
-        `<img src="${src}" referrerpolicy="no-referrer" loading="lazy" onclick="openGallery(${idx})" alt="Ảnh phụ"/>`
+      const shown = imgs.slice(0, maxThumbs).map((src, ti) =>
+        `<img class="img-shimmer" src="${toThumbUrl(src, 120)}" data-orig="${src}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
       ).join("");
       const more = imgs.length > 5 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 4}</div>` : "";
       return `<div class="mini-thumbs">${shown}${more}</div>`;
@@ -1205,27 +1296,30 @@
         if (currentLayout === 1) {
           const szTbl = renderSizeTableHtml(it);
           const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
-          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, 420)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 3) {
-          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, 320)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 4) {
-          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code"><span>${code}</span><span>${imgCount} ảnh</span></div><div class="card-actions">${btns}</div></div></article>`;
+          const thumbW = adaptiveCols >= 12 ? 220 : 320;
+          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, thumbW)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code"><span>${code}</span><span>${imgCount} ảnh</span></div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 5) {
           const allImgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
+          const thumbW = expandCols >= 12 ? 220 : 320;
           const tilesHtml = allImgs.map((src, pIdx) => {
             const firstOnlyPrice = pIdx === 0 ? compactPriceBadge : "";
             const firstOnlyCode = pIdx === 0 ? `<span class="expand-code-badge">${code}</span>` : "";
             const firstOnlySel = pIdx === 0 ? selBadge : "";
-            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}<img src="${src}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle} #${pIdx + 1}"/>${firstOnlyPrice}${firstOnlyCode}</div>`;
+            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}${gridImgTag(src, viTitle + ' #' + (pIdx + 1), thumbW)}${firstOnlyPrice}${firstOnlyCode}</div>`;
           }).join("");
           const sepHtml = idx < slice.length - 1 ? `<div class="expand-sep" aria-hidden="true"></div>` : "";
           return tilesHtml + sepHtml;
         }
-        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})"><img src="${it.image}" referrerpolicy="no-referrer" loading="lazy" alt="${viTitle}"/>${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle, 320)}${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
+      updateRetryFab();
 
       const sentinel = document.getElementById("scrollSentinel");
       const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? 12 : STEP_SIZE;
@@ -1758,6 +1852,23 @@
       document.getElementById("qInput").value = initQ;
       syncChipStates();
     }
+    // Restore saved layout & column count from cookie/localStorage if not specified in URL
+    (function restoreBrowseCookie() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("leon_browse_state") || "null"); } catch {}
+      if (!saved) {
+        const m = document.cookie.match(/(?:^|;\s*)leon_browse_state=([^;]+)/);
+        if (m) { try { saved = JSON.parse(decodeURIComponent(m[1])); } catch {} }
+      }
+      if (saved) {
+        if (saved.adaptiveCols >= 3 && saved.adaptiveCols <= 20) adaptiveCols = saved.adaptiveCols;
+        if (saved.expandCols >= 3 && saved.expandCols <= 20) expandCols = saved.expandCols;
+        if ([1, 2, 3, 5].includes(saved.layout) || (saved.layout === 4 && window.innerWidth > 720)) {
+          currentLayout = saved.layout;
+        }
+      }
+    })();
+
     const initCols = parseInt(urlParams.get("cols") || "", 10);
     const initView = (urlParams.get("view") || urlParams.get("layout") || "").toLowerCase();
     if (initView === "2" || initView === "3col") currentLayout = 2;
