@@ -1438,8 +1438,9 @@
       const innerW = canvasW - pad * 2;
 
       const { boxes, totalH } = computeAdaptiveCollageBoxes(n, innerW, gap);
-      const footerH = n >= 16 ? 108 : 98;
-      const canvasH = Math.round(pad * 2 + totalH + footerH);
+      const footerH = n >= 16 ? 104 : 94;
+      const contactBarH = n >= 16 ? 56 : 52;
+      const canvasH = Math.round(pad * 2 + totalH + footerH + contactBarH);
 
       const canvas = document.createElement("canvas");
       canvas.width = canvasW;
@@ -1457,7 +1458,7 @@
       });
 
       // Bottom matte-black footer bar with Search Code & Price Tag on bottom-right corner
-      const fy = canvasH - footerH;
+      const fy = canvasH - footerH - contactBarH;
       ctx.fillStyle = "#121214";
       ctx.fillRect(0, fy, canvasW, footerH);
 
@@ -1485,7 +1486,7 @@
       ctx.fillText(`Tổng hợp ${n} ảnh sản phẩm`, pad + 30, fy + footerH / 2 + 20);
 
       // Bottom-right corner: Search Code Pill + Price Tag Pill
-      const pillH = n >= 16 ? 58 : 54;
+      const pillH = n >= 16 ? 56 : 52;
       const pillY = fy + (footerH - pillH) / 2 + 2;
       const pillFont = `800 ${n >= 16 ? 28 : 25}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
       ctx.font = pillFont;
@@ -1521,6 +1522,20 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(priceText, priceX + priceW / 2, pillY + pillH / 2 + 1);
+      ctx.restore();
+
+      // Bottom Contact Sub-Bar: Phone / Zalo / Facebook
+      const cy = fy + footerH;
+      ctx.save();
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, cy, canvasW, contactBarH);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(0, cy, canvasW, 1.5);
+      ctx.fillStyle = "#e5e5ea";
+      ctx.font = `700 ${n >= 16 ? 23 : 21}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("📞 Phone / Zalo: 0773 612 793   •   💬 Facebook: fb.com/leon.pham.775208", canvasW / 2, cy + contactBarH / 2 + 1);
       ctx.restore();
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
