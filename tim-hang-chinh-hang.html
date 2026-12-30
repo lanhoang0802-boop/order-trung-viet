@@ -370,8 +370,10 @@
       onQueryUpdate();
     }
 
+    const STOP_WORDS = new Set(["and", "&", "va", "the", "for", "of", "in", "cho", "voi"]);
+
     function renderSyncedProducts(rawQuery, cnQuery) {
-      const tokens = stripAccents(rawQuery).split(/\s+/).filter(t => t.length >= 2);
+      const tokens = stripAccents(rawQuery).split(/[\s,&/+]+/).filter(t => t.length >= 2 && !STOP_WORDS.has(t));
       const cnTokens = (cnQuery || "").toLowerCase().split(/\s+/).filter(Boolean);
       const checkHay = (it) => ({
         hay: stripAccents([it.store, it.title_cn, it.id, it.query_tag].join(" ")),
@@ -472,13 +474,13 @@
           }));
         } else {
           const apiHost = "taobao-datahub.p.rapidapi.com";
-          const r = await fetch(`https://${apiHost}/item_search?q=${encodeURIComponent(cnQuery)}&page=1&pageSize=12&sort=salesDesc`, {
+          const r = await fetch(`https://${apiHost}/item_search?q=${encodeURIComponent(cnQuery)}&page=1&pageSize=40&sort=salesDesc`, {
             headers: { "x-rapidapi-key": rapidKey, "x-rapidapi-host": apiHost }
           });
           const raw = await r.json();
           if (!r.ok) throw new Error(raw.message || `HTTP ${r.status}`);
           const norm = (u) => (u && u.startsWith("//") ? "https:" + u : (u || ""));
-          items = (raw?.result?.resultList || []).slice(0, 12).map((row, i) => {
+          items = (raw?.result?.resultList || []).slice(0, 40).map((row, i) => {
             const it = row.item || {};
             const seller = row.seller || {};
             const sku = it?.sku?.def || {};
@@ -658,7 +660,7 @@
     document.getElementById("rapidKeyInput").value = localStorage.getItem("leon_rapidapi_key") || "";
 
     updateQuickCalc();
-    fetch("assets/authentic-trending.json")
+    fetch("assets/authentic-trending.json?t=" + Date.now(), { cache: "no-store" })
       .then(r => r.json())
       .then(d => {
         SYNCED_ITEMS = d.items || [];
