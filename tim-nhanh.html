@@ -605,14 +605,20 @@
       hist = hist.slice(0, 8);
       try { localStorage.setItem("leon_search_history", JSON.stringify(hist)); } catch {}
       document.cookie = `leon_search_history=${encodeURIComponent(JSON.stringify(hist))}; max-age=${30*86400}; path=/; SameSite=Lax`;
-      setBag(getBag());
+      if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    setBag(getBag());
     renderHistory();
     }
 
     function clearHistory() {
       try { localStorage.removeItem("leon_search_history"); } catch {}
       document.cookie = "leon_search_history=; max-age=0; path=/";
-      setBag(getBag());
+      if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    setBag(getBag());
     renderHistory();
     }
 
@@ -896,7 +902,14 @@
       return `<table class="size-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
     }
 
-    /* ========== AUTOMATIC PROGRESSIVE IMAGE LOADER (HD ORIGINAL -> RETRY HD -> LIGHT WEBP -> 🔄) ========== */
+    /* ========== ORDERED TOP-TO-BOTTOM, LEFT-TO-RIGHT IMAGE QUEUE + PROGRESSIVE FALLBACK ========== */
+    const MAX_CONCURRENT_IMGS = window.innerWidth <= 720 ? 4 : 6;
+    const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    let activeImgLoads = 0;
+    let imgQueue = [];
+    let imgSeqCounter = 0;
+    let imgVisibilityIO = null;
+
     function toLightFallbackUrl(src, width = 420) {
       if (!src || !/^https?:\/\//i.test(src)) return src || "";
       return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${width}&q=74&output=webp`;
@@ -934,52 +947,136 @@
       host.appendChild(btn);
     }
 
+    function releaseImgSlot(img) {
+      if (img && img.dataset.loadingSlot === "1") {
+        img.dataset.loadingSlot = "0";
+        activeImgLoads = Math.max(0, activeImgLoads - 1);
+      }
+      pumpImgQueue();
+    }
+
+    function pumpImgQueue() {
+      while (activeImgLoads < MAX_CONCURRENT_IMGS && imgQueue.length > 0) {
+        // Prioritize images currently in viewport first, strictly ordered top->bottom, left->right (data-seq)
+        const vh = window.innerHeight || 800;
+        let pickIdx = -1;
+        let bestSeq = Infinity;
+        for (let i = 0; i < imgQueue.length; i++) {
+          const el = imgQueue[i];
+          if (!el.isConnected || el.dataset.loaded === "1" || el.dataset.loadingSlot === "1") {
+            imgQueue.splice(i, 1);
+            i--;
+            continue;
+          }
+          const r = el.getBoundingClientRect();
+          const inView = r.bottom >= -100 && r.top <= vh + 220;
+          if (inView) {
+            const seq = Number(el.dataset.seq || 0);
+            if (seq < bestSeq) { bestSeq = seq; pickIdx = i; }
+          }
+        }
+        if (pickIdx === -1) {
+          // None directly in viewport -> pick earliest queued by DOM order (top->bottom, left->right)
+          let minSeq = Infinity;
+          for (let i = 0; i < imgQueue.length; i++) {
+            const seq = Number(imgQueue[i].dataset.seq || 0);
+            if (seq < minSeq) { minSeq = seq; pickIdx = i; }
+          }
+        }
+        if (pickIdx === -1) break;
+
+        const img = imgQueue.splice(pickIdx, 1)[0];
+        const orig = img.getAttribute("data-orig");
+        if (!orig) continue;
+
+        activeImgLoads++;
+        img.dataset.loadingSlot = "1";
+        img.dataset.queued = "0";
+        img.src = orig;
+      }
+    }
+
+    function enqueueImg(img) {
+      if (!img || img.dataset.loaded === "1" || img.dataset.loadingSlot === "1" || img.dataset.queued === "1") return;
+      img.dataset.queued = "1";
+      imgQueue.push(img);
+      pumpImgQueue();
+    }
+
+    function initOrderedImageQueue() {
+      imgQueue = [];
+      activeImgLoads = 0;
+      if (imgVisibilityIO) imgVisibilityIO.disconnect();
+      const imgs = Array.from(document.querySelectorAll('#resultsContainer img[data-orig]'));
+      imgs.forEach((img, i) => { img.dataset.seq = String(i); });
+
+      imgVisibilityIO = new IntersectionObserver((entries) => {
+        // Sort entering batch strictly top->bottom, left->right by DOM sequence
+        const entering = entries
+          .filter(e => e.isIntersecting)
+          .map(e => e.target)
+          .sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
+        entering.forEach(img => {
+          imgVisibilityIO.unobserve(img);
+          enqueueImg(img);
+        });
+      }, { rootMargin: "320px 0px" });
+
+      imgs.forEach(img => imgVisibilityIO.observe(img));
+    }
+
     function onGridImgLoad(img) {
+      if (!img.src || img.src.startsWith("data:")) return;
+      img.dataset.loaded = "1";
       img.classList.remove("img-shimmer");
       img.removeAttribute("data-failed");
       removeImgRetryOverlay(img);
       if (img.parentElement) img.parentElement.classList.remove("img-shimmer");
+      releaseImgSlot(img);
       updateRetryFab();
     }
 
     function onGridImgError(img) {
+      if (!img.src || img.src.startsWith("data:")) return;
       const orig = img.getAttribute("data-orig") || "";
       const tries = parseInt(img.getAttribute("data-tries") || "0", 10);
       if (tries === 0 && orig) {
         // Attempt 2: automatic retry original HD image
         img.setAttribute("data-tries", "1");
         setTimeout(() => {
+          if (!img.isConnected) { releaseImgSlot(img); return; }
           img.src = orig + (orig.includes("?") ? "&" : "?") + "r1=" + Date.now();
-        }, 500);
+        }, 450);
         return;
       }
       if (tries === 1 && orig) {
         // Attempt 3: auto-downgrade to lightweight WebP thumbnail via global CDN
         img.setAttribute("data-tries", "2");
         setTimeout(() => {
+          if (!img.isConnected) { releaseImgSlot(img); return; }
           img.src = toLightFallbackUrl(orig, 420);
-        }, 650);
+        }, 600);
         return;
       }
-      // Attempt 4: show 🔄 overlay for batch reload
+      // Attempt 4: show 🔄 overlay for batch reload & free concurrency slot
       img.classList.remove("img-shimmer");
       img.setAttribute("data-failed", "1");
       showImgRetryOverlay(img);
+      releaseImgSlot(img);
       updateRetryFab();
     }
 
     function continueLoadImages() {
-      const failed = Array.from(document.querySelectorAll('#resultsContainer img[data-failed="1"]'));
+      const failed = Array.from(document.querySelectorAll('#resultsContainer img[data-failed="1"]'))
+        .sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
       if (!failed.length) { updateRetryFab(); return; }
-      failed.forEach((img, idx) => {
-        const orig = img.getAttribute("data-orig") || img.src;
+      failed.forEach((img) => {
         img.removeAttribute("data-failed");
         img.setAttribute("data-tries", "0");
+        img.dataset.loaded = "0";
         removeImgRetryOverlay(img);
         img.classList.add("img-shimmer");
-        setTimeout(() => {
-          img.src = orig + (orig.includes("?") ? "&" : "?") + "retry=" + Date.now();
-        }, Math.min(idx * 85, 2400));
+        enqueueImg(img);
       });
       updateRetryFab();
     }
@@ -999,7 +1096,7 @@
 
     function gridImgTag(origSrc, altText) {
       const safeAlt = String(altText || "").replace(/"/g, "&quot;");
-      return `<img class="img-shimmer" src="${origSrc}" data-orig="${origSrc}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
+      return `<img class="img-shimmer" src="${BLANK_IMG}" data-orig="${origSrc}" referrerpolicy="no-referrer" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
     }
 
     function buildMiniThumbs(it, idx) {
@@ -1007,7 +1104,7 @@
       if (imgs.length <= 1) return "";
       const maxThumbs = imgs.length > 5 ? 4 : imgs.length;
       const shown = imgs.slice(0, maxThumbs).map((src, ti) =>
-        `<img class="img-shimmer" src="${src}" data-orig="${src}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
+        `<img class="img-shimmer" src="${BLANK_IMG}" data-orig="${src}" referrerpolicy="no-referrer" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
       ).join("");
       const more = imgs.length > 5 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 4}</div>` : "";
       return `<div class="mini-thumbs">${shown}${more}</div>`;
@@ -1349,6 +1446,7 @@
         }
         return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
+      initOrderedImageQueue();
       updateRetryFab();
 
       const sentinel = document.getElementById("scrollSentinel");
@@ -1874,6 +1972,9 @@
       });
     });
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
     setBag(getBag());
     renderHistory();
     const urlParams = new URLSearchParams(window.location.search);
