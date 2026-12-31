@@ -1,16 +1,16 @@
 # Báo cáo Auto-Sync Szwego
 
-### Báo cáo Auto-Sync Szwego — 31/12/2026 18:12 (VN)
+### Báo cáo Auto-Sync Szwego — 31/12/2026 19:26 (VN)
 
 - **Cơ chế:** Sync nối tiếp không gãy (từ watermark mới nhất tính lên) · **Tổng Pool dùng chung:** `6,000` SP/lần (tự share giữa 6 shop)
-- **Cần sync:** `0` | **Đã sync lần này:** `+0` (thêm mới ròng `+0`) | **Còn chưa sync:** `0`
-- **Tổng sản phẩm trong kho (60 ngày):** `13,617` / `15,000` SP
+- **Cần sync:** `69` | **Đã sync lần này:** `+69` (thêm mới ròng `+69`) | **Còn chưa sync:** `0`
+- **Tổng sản phẩm trong kho (60 ngày):** `13,686` / `15,000` SP
 - **Shop còn tồn đọng:** Không có — tất cả 6 shop đã Up to date 100%
 
 | Shop Link | Cần sync | Pool cấp | Đã sync | Còn chưa sync | Sync đến (VN) | Hôm nay (12-31) | Hôm qua (12-30) | TB/ngày (7d) | Đánh giá |
 |---|---:|---:|---:|---:|---|---:|---:|---:|---|
 | Túi nam | 0 | 0 | +0 | **0** | 30/12 22:14 | 0/0 | 216/216 | 78.0 | ✅ Up to date 100% |
-| Áo quần 01 | 0 | 0 | +0 | **0** | 31/12 16:41 | 4,005/4,725 | 1,945/2,155 | 485.6 | ✅ Up to date 100% |
+| Áo quần 01 | 69 | 69 | +69 | **0** | 31/12 18:56 | 4,769/4,769 | 1,945/2,155 | 485.6 | ✅ Up to date 100% |
 | Áo quần 02 | 0 | 0 | +0 | **0** | 31/12 15:00 | 676/676 | 1,185/1,185 | 280.4 | ✅ Up to date 100% |
 | Giày dép | 0 | 0 | +0 | **0** | 31/12 11:12 | 208/208 | 155/155 | 135.7 | ✅ Up to date 100% |
 | Túi nữ | 0 | 0 | +0 | **0** | 30/12 21:43 | 0/0 | 219/219 | 119.0 | ✅ Up to date 100% |
@@ -22,7 +22,7 @@ _Trung bình/ngày tính trên **7 ngày đã trọn vẹn** gần nhất (khôn
 
 | Ngày (VN) | Túi nam | Áo quần 01 | Áo quần 02 | Giày dép | Túi nữ | Mắt kính | Tổng ngày |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2026-12-31 (hôm nay) | 0 | 4,725 | 676 | 208 | 0 | 264 | **5,873** |
+| 2026-12-31 (hôm nay) | 0 | 4,769 | 676 | 208 | 0 | 264 | **5,917** |
 | 2026-12-30 | 216 | 2,155 | 1,185 | 155 | 219 | 184 | **4,114** |
 | 2026-12-29 | 0 | 1,202 | 403 | 352 | 236 | 173 | **2,366** |
 | 2026-12-28 | 0 | 23 | 374 | 145 | 267 | 239 | **1,048** |
@@ -35,6 +35,7 @@ _Trung bình/ngày tính trên **7 ngày đã trọn vẹn** gần nhất (khôn
 
 | Thời gian (VN) | Pool | Cần sync | Đã sync | Còn chưa sync | Tổng kho | Shop còn tồn đọng |
 |---|---:|---:|---:|---:|---:|---|
+| 31/12/2026 19:26 | 6,000 | 69 | +69 | 0 | 13,686 | Không |
 | 31/12/2026 18:12 | 6,000 | 0 | +0 | 0 | 13,617 | Không |
 | 31/12/2026 18:02 | 6,000 | 5,841 | +5,841 | 0 | 13,617 | Không |
 | 31/12/2026 17:37 | 500 | 1 | +1 | 0 | 7,776 | Không |
