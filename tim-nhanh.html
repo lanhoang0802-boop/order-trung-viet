@@ -2969,18 +2969,84 @@
 
 
 
+    function extractDirectCodeQuery(rawQ) {
+      let s = (rawQ || "").trim();
+      if (!s) return "";
+      const urlMatch = s.match(/theme_detail\/[^\/\s#?]+\/([^\s#?\/]+)/i);
+      if (urlMatch) return urlMatch[1].trim().toLowerCase();
+      s = s.replace(/^[\[\(（\s]*(?:search\s*code|mã(?:\s*sp|\s*sản\s*phẩm)?|code)\s*[:：#]?\s*/i, "");
+      s = s.replace(/[\]\)）\s]+$/, "").trim();
+      if (!s || /\s/.test(s)) return "";
+      return s.toLowerCase();
+    }
+
+    function directCodeScore(it, qCode) {
+      if (!qCode) return 0;
+      if (it._codeLower && it._codeLower === qCode) return 200;
+      if (it._idLower && it._idLower === qCode) return 200;
+      if (qCode.length >= 6 && it._idLower) {
+        if (it._idTail === qCode || it._idLower.endsWith(qCode)) return 100;
+        const cleanQ = qCode.replace(/^[-_]+/, "");
+        if (cleanQ.length >= 6 && it._idTailClean && it._idTailClean === cleanQ) return 100;
+      }
+      return 0;
+    }
+
     function runSearch(reset) {
 
       if (reset) visibleCount = currentLayout === 4 ? Math.max(60, adaptiveCols * 6) : currentLayout === 5 ? 14 : INITIAL_LIMIT;
 
       const q = document.getElementById("qInput").value;
 
+      const directCode = extractDirectCodeQuery(q);
+
       const groups = buildQueryGroups(q);
 
 
 
-      document.getElementById("mappedInfo").innerHTML = groups.length
+      const scoreMatch = (it) => {
 
+        let score = directCode ? directCodeScore(it, directCode) : 0;
+
+        if (!groups.length) return score;
+
+        return score + groups.reduce((acc, g) => {
+
+          if (g.codes && g.codes.some(c => it._brandSet && it._brandSet.has(c))) return acc + 1;
+
+          return acc + (g.terms.some(t => it._headText.includes(t)) ? 1 : 0);
+
+        }, 0);
+
+      };
+
+
+
+      let hasDirectHit = false;
+
+      filteredItems = REAL_ITEMS
+
+        .filter(it => {
+
+          if (it._isSpam) return false;
+          if (currentShopFilter !== "all" && !(SHOP_GROUPS[currentShopFilter] || []).includes(it.shop_id)) return false;
+
+          if (directCode && directCodeScore(it, directCode) > 0) {
+            hasDirectHit = true;
+            return true;
+          }
+
+          return groups.every(g => matchesGroup(it, g));
+
+        })
+
+        .sort((a, b) => (scoreMatch(b) - scoreMatch(a)) || ((b.timestamp || 0) - (a.timestamp || 0)));
+
+
+
+      document.getElementById("mappedInfo").innerHTML = hasDirectHit
+        ? `Khớp mã: <span class="cn-badge">${directCode.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</span>`
+        : groups.length
         ? `Khớp: ${groups.map(g => {
 
             const codePreview = (g.codes && g.codes.length) ? g.codes.map(c => `#${c}`).join("/") : "";
@@ -2994,37 +3060,6 @@
           }).join(" + ")}`
 
         : "";
-
-
-
-      const scoreMatch = (it) => {
-
-        if (!groups.length) return 0;
-
-        return groups.reduce((acc, g) => {
-
-          if (g.codes && g.codes.some(c => it._brandSet && it._brandSet.has(c))) return acc + 1;
-
-          return acc + (g.terms.some(t => it._headText.includes(t)) ? 1 : 0);
-
-        }, 0);
-
-      };
-
-
-
-      filteredItems = REAL_ITEMS
-
-        .filter(it => {
-
-          if (it._isSpam) return false;
-          if (currentShopFilter !== "all" && !(SHOP_GROUPS[currentShopFilter] || []).includes(it.shop_id)) return false;
-
-          return groups.every(g => matchesGroup(it, g));
-
-        })
-
-        .sort((a, b) => (scoreMatch(b) - scoreMatch(a)) || ((b.timestamp || 0) - (a.timestamp || 0)));
 
 
 
@@ -4363,6 +4398,10 @@
             }
             it._isSpam = isSpamOrQr(it);
             it._brandSet = new Set(it.brand_codes || []);
+            it._codeLower = (it.search_code || "").trim().toLowerCase();
+            it._idLower = (it.id || "").trim().toLowerCase();
+            it._idTail = it._idLower.slice(-8);
+            it._idTailClean = it._idTail.replace(/^[-_]+/, "");
             it._searchText = stripAccents((it.title || "") + " " + (it.title_vi || "") + " " + (it.search_code || ""));
             it._headText = stripAccents((it.title || "").slice(0, 60) + " " + (it.title_vi || "").slice(0, 60));
           });
