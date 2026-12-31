@@ -73,6 +73,10 @@
     .chip-hot:hover { background: linear-gradient(135deg, #d46a84, #b84967); color: #fff; }
     .chip-hist { background: #fff5f8; color: var(--orange-deep); border-color: rgba(212, 106, 132, 0.32); }
     .controls-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .shop-filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; align-items: center; }
+    .shop-btn { padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--text); transition: all 0.2s ease; }
+    .shop-btn:hover { border-color: var(--orange); color: var(--orange-deep); background: #fff2f6; }
+    .shop-btn.active { background: linear-gradient(135deg, #d46a84, #b84e6b); color: #fff; border-color: transparent; }
     .layout-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .tab-btn { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.22s ease; }
     .tab-btn:hover { background: #fff2f6; border-color: rgba(212, 106, 132, 0.45); color: var(--orange-deep); transform: translateY(-1px); }
@@ -384,6 +388,14 @@
       <div id="historyBar" class="chips" style="display:none;margin-top:10px;"></div>
     </div>
 
+    <div class="shop-filter-bar" role="group" aria-label="Lọc theo link nguồn">
+      <button class="shop-btn active" onclick="setShopFilter('all', this)">Tất cả kho</button>
+      <button class="shop-btn" onclick="setShopFilter('shoes', this)">👟 Link giày</button>
+      <button class="shop-btn" onclick="setShopFilter('clothes', this)">👕 Link quần áo</button>
+      <button class="shop-btn" onclick="setShopFilter('glasses', this)">🕶️ Link kính</button>
+      <button class="shop-btn" onclick="setShopFilter('bags', this)">👜 Link túi</button>
+    </div>
+
     <div class="controls-bar">
       <div class="layout-tabs">
         <button class="tab-btn active" data-layout="1" onclick="setLayout(1, this)">Grid</button>
@@ -679,6 +691,19 @@
     let REAL_ITEMS = [];
     let DATA_LOADED = false;
     let currentLayout = 1;
+    let currentShopFilter = "all";
+    const SHOP_GROUPS = {
+      shoes: ["_ZyDmLKhUI344DS69XuB63RL3esY_jkiM"],
+      clothes: ["_dgxmLR38kZt8f_alN0lrKJiLiv7WDfUc1AEqgHQ", "_drxmL5haZkix31daMm1C8VtqIOvF_C9cO28m-qw"],
+      glasses: ["_ZgImLKP32-8MDd97K1PrqrVZrwfFyuQQ"],
+      bags: ["_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI", "_ZbTmLI3AfZFC9fW69kK6d5ySMdz3s9i0"]
+    };
+    function setShopFilter(key, btn) {
+      currentShopFilter = key;
+      document.querySelectorAll(".shop-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      runSearch(true);
+    }
     let adaptiveCols = Math.min(20, Math.max(3, parseInt(localStorage.getItem("boutique_adaptive_cols") || "8", 10) || 8));
     let expandCols = Math.min(20, Math.max(3, parseInt(localStorage.getItem("boutique_expand_cols") || (window.innerWidth <= 720 ? "4" : "10"), 10) || 10));
     const selectedProducts = new Map(); // id -> item
@@ -1509,6 +1534,7 @@
       filteredItems = REAL_ITEMS
         .filter(it => {
           if (it._isSpam) return false;
+          if (currentShopFilter !== "all" && !(SHOP_GROUPS[currentShopFilter] || []).includes(it.shop_id)) return false;
           return groups.every(g => matchesGroup(it, g));
         })
         .sort((a, b) => (scoreMatch(b) - scoreMatch(a)) || ((b.timestamp || 0) - (a.timestamp || 0)));
