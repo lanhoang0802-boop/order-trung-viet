@@ -873,6 +873,25 @@ def main():
     size_mb = os.path.getsize(INDEX_PATH) / (1024 * 1024)
     print(f"Saved {len(sorted_items)} encoded items ({size_mb:.2f} MB, pruned > {RETENTION_DAYS} days).", flush=True)
 
+    # Also write 2-stage mobile split files: catalog-7d.json (<= 7 days) & catalog-archive.json (8-60 days)
+    cutoff_7d_ms = int((now_utc - timedelta(days=7)).timestamp() * 1000)
+    items_7d = [it for it in sorted_items if not it.get("timestamp") or it["timestamp"] >= cutoff_7d_ms]
+    items_arch = [it for it in sorted_items if it.get("timestamp") and it["timestamp"] < cutoff_7d_ms]
+    for split_name, split_list in (("catalog-7d.json", items_7d), ("catalog-archive.json", items_arch)):
+        split_path = os.path.join(REPO_DIR, "assets", split_name)
+        split_obj = {
+            "generated_at": run_at_vn,
+            "count": len(split_list),
+            "shops": data.get("shops", []),
+            "items_b64": base64.b64encode(
+                json.dumps(split_list, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            ).decode("ascii"),
+        }
+        with open(split_path, "w", encoding="utf-8") as sf:
+            json.dump(split_obj, sf, ensure_ascii=False, separators=(",", ":"))
+        sp_mb = os.path.getsize(split_path) / (1024 * 1024)
+        print(f"Saved {split_name}: {len(split_list)} items ({sp_mb:.2f} MB)", flush=True)
+
     run_report = {
         "run_at_vn": run_at_vn,
         "run_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
