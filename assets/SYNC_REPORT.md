@@ -1,16 +1,16 @@
 # Báo cáo Auto-Sync Szwego
 
-### Báo cáo Auto-Sync Szwego — 31/12/2026 19:26 (VN)
+### Báo cáo Auto-Sync Szwego — 31/12/2026 19:48 (VN)
 
 - **Cơ chế:** Sync nối tiếp không gãy (từ watermark mới nhất tính lên) · **Tổng Pool dùng chung:** `6,000` SP/lần (tự share giữa 6 shop)
-- **Cần sync:** `69` | **Đã sync lần này:** `+69` (thêm mới ròng `+69`) | **Còn chưa sync:** `0`
-- **Tổng sản phẩm trong kho (60 ngày):** `13,686` / `15,000` SP
+- **Cần sync:** `73` | **Đã sync lần này:** `+73` (thêm mới ròng `+73`) | **Còn chưa sync:** `0`
+- **Tổng sản phẩm trong kho (60 ngày):** `13,759` / `15,000` SP
 - **Shop còn tồn đọng:** Không có — tất cả 6 shop đã Up to date 100%
 
 | Shop Link | Cần sync | Pool cấp | Đã sync | Còn chưa sync | Sync đến (VN) | Hôm nay (12-31) | Hôm qua (12-30) | TB/ngày (7d) | Đánh giá |
 |---|---:|---:|---:|---:|---|---:|---:|---:|---|
 | Túi nam | 0 | 0 | +0 | **0** | 30/12 22:14 | 0/0 | 216/216 | 78.0 | ✅ Up to date 100% |
-| Áo quần 01 | 69 | 69 | +69 | **0** | 31/12 18:56 | 4,769/4,769 | 1,945/2,155 | 485.6 | ✅ Up to date 100% |
+| Áo quần 01 | 73 | 73 | +73 | **0** | 31/12 19:48 | 4,379/4,769 | 1,941/2,155 | 485.6 | ✅ Up to date 100% |
 | Áo quần 02 | 0 | 0 | +0 | **0** | 31/12 15:00 | 676/676 | 1,185/1,185 | 280.4 | ✅ Up to date 100% |
 | Giày dép | 0 | 0 | +0 | **0** | 31/12 11:12 | 208/208 | 155/155 | 135.7 | ✅ Up to date 100% |
 | Túi nữ | 0 | 0 | +0 | **0** | 30/12 21:43 | 0/0 | 219/219 | 119.0 | ✅ Up to date 100% |
@@ -35,6 +35,7 @@ _Trung bình/ngày tính trên **7 ngày đã trọn vẹn** gần nhất (khôn
 
 | Thời gian (VN) | Pool | Cần sync | Đã sync | Còn chưa sync | Tổng kho | Shop còn tồn đọng |
 |---|---:|---:|---:|---:|---:|---|
+| 31/12/2026 19:48 | 6,000 | 73 | +73 | 0 | 13,759 | Không |
 | 31/12/2026 19:26 | 6,000 | 69 | +69 | 0 | 13,686 | Không |
 | 31/12/2026 18:12 | 6,000 | 0 | +0 | 0 | 13,617 | Không |
 | 31/12/2026 18:02 | 6,000 | 5,841 | +5,841 | 0 | 13,617 | Không |
