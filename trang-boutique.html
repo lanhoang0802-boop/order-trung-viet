@@ -122,27 +122,37 @@
     .grid-adaptive.density-ultra .card-adaptive .card-actions { display: none; }
     .grid-adaptive.density-ultra .card-adaptive .ad-code { display: block; }
 
-    /* Layout 5: Full Expand — Zero-Gap Continuous Color-Coded Grouping (Rose Boutique Theme) */
-    .grid-expand { display: grid; grid-template-columns: repeat(var(--expand-cols, 8), minmax(0, 1fr)); column-gap: 0; row-gap: 8px; }
-    .expand-tile { --grp-c: #d46a84; --grp-bg: #fdf1f4; position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--grp-bg); border-top: 3px solid var(--grp-c); border-bottom: 3px solid var(--grp-c); padding: 2.5px 1.5px; cursor: zoom-in; transition: filter 0.14s ease, transform 0.14s ease; }
+    /* Layout 5: Full Expand — Zero-Gap Continuous 2D Polygon Grouping (Rose Boutique Theme) */
+    .grid-expand { display: grid; grid-template-columns: repeat(var(--expand-cols, 8), minmax(0, 1fr)); gap: 0; }
+    .expand-tile { --grp-c: #d46a84; --grp-bg: #fdf1f4; --exp-bw: 2.5px; --exp-mg: 2.5px; --exp-pd: 1.5px; --exp-in: 1.5px; --exp-r: 9px; --exp-outer: calc(var(--exp-bw) + var(--exp-mg) + var(--exp-pd)); position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--grp-bg); margin: var(--exp-mg); padding: var(--exp-pd); border: var(--exp-bw) solid var(--grp-c); cursor: zoom-in; transition: filter 0.14s ease; }
     .expand-tile[data-gpal="0"] { --grp-c: #d46a84; --grp-bg: #fdf1f4; }
     .expand-tile[data-gpal="1"] { --grp-c: #7c3aed; --grp-bg: #f5f3ff; }
     .expand-tile[data-gpal="2"] { --grp-c: #d97706; --grp-bg: #fffbeb; }
     .expand-tile[data-gpal="3"] { --grp-c: #0d9488; --grp-bg: #f0fdfa; }
     .expand-tile[data-gpal="4"] { --grp-c: #4f46e5; --grp-bg: #eef2ff; }
     .expand-tile[data-gpal="5"] { --grp-c: #be185d; --grp-bg: #fdf2f8; }
-    .expand-tile.is-solo { margin: 0 2.5px; padding: 2.5px; border: 3px solid var(--grp-c); border-left-width: 2.5px; border-right-width: 2.5px; border-radius: 10px; }
-    .expand-tile.is-first { margin-left: 3px; padding-left: 2.5px; border-left: 3px solid var(--grp-c); border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
-    .expand-tile.is-last { margin-right: 3px; padding-right: 2.5px; border-right: 3px solid var(--grp-c); border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
-    .expand-tile.is-wrap-out { margin-right: 2px; border-right: 2px dashed var(--grp-c); border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-    .expand-tile.is-wrap-in { margin-left: 2px; border-left: 2px dashed var(--grp-c); border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
-    .expand-tile.is-group-hover { filter: brightness(1.03); box-shadow: inset 0 0 0 1.5px var(--grp-c); z-index: 2; }
+    .expand-tile.same-t { margin-top: 0; border-top-width: 0; padding-top: var(--exp-in); }
+    .expand-tile.same-b { margin-bottom: 0; border-bottom-width: 0; padding-bottom: var(--exp-in); }
+    .expand-tile.same-l { margin-left: 0; border-left-width: 0; padding-left: var(--exp-in); }
+    .expand-tile.same-r { margin-right: 0; border-right-width: 0; padding-right: var(--exp-in); }
+    .expand-tile.same-t.row-mix-t { padding-top: var(--exp-outer); }
+    .expand-tile.same-b.row-mix-b { padding-bottom: var(--exp-outer); }
+    .expand-tile.r-tl { border-top-left-radius: var(--exp-r); }
+    .expand-tile.r-tr { border-top-right-radius: var(--exp-r); }
+    .expand-tile.r-br { border-bottom-right-radius: var(--exp-r); }
+    .expand-tile.r-bl { border-bottom-left-radius: var(--exp-r); }
+    .expand-tile.cut-tl::before { content: ""; position: absolute; top: -1px; left: -1px; width: calc(var(--exp-mg) + var(--exp-bw) + 1px); height: calc(var(--exp-mg) + var(--exp-bw) + 1px); background: var(--bg); border-right: var(--exp-bw) solid var(--grp-c); border-bottom: var(--exp-bw) solid var(--grp-c); border-bottom-right-radius: 3px; z-index: 5; pointer-events: none; }
+    .expand-tile.cut-br::after { content: ""; position: absolute; bottom: -1px; right: -1px; width: calc(var(--exp-mg) + var(--exp-bw) + 1px); height: calc(var(--exp-mg) + var(--exp-bw) + 1px); background: var(--bg); border-left: var(--exp-bw) solid var(--grp-c); border-top: var(--exp-bw) solid var(--grp-c); border-top-left-radius: 3px; z-index: 5; pointer-events: none; }
+    .expand-tile.wrap-disc-out { border-right-style: dashed; }
+    .expand-tile.wrap-disc-in { border-left-style: dashed; }
+    .expand-tile.is-group-hover { filter: brightness(1.04); z-index: 2; }
     .expand-pic { position: relative; width: 100%; flex: 1; aspect-ratio: 1/1; border-radius: 6px; overflow: hidden; background: #f9eef1; }
     .expand-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
     .expand-tile:hover .expand-pic img { transform: scale(1.04); }
-    .exp-price { position: absolute; top: 4px; left: 4px; z-index: 3; background: var(--grp-c); color: #ffffff; padding: 2px 6px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; line-height: 1.25; box-shadow: 0 2px 6px rgba(74, 34, 48, 0.24); pointer-events: none; max-width: calc(100% - 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .exp-top { position: absolute; top: 3px; left: 3px; right: 3px; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 2px; pointer-events: none; }
+    .exp-price { min-width: 0; background: var(--grp-c); color: #ffffff; padding: 1.5px 5px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; line-height: 1.2; box-shadow: 0 2px 6px rgba(74, 34, 48, 0.24); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .exp-price.no-price { background: rgba(74, 34, 48, 0.72); }
-    .exp-count { position: absolute; top: 4px; right: 4px; z-index: 3; background: rgba(59, 34, 44, 0.74); color: #ffffff; padding: 1.5px 5px; border-radius: 999px; font-size: 0.58rem; font-weight: 800; line-height: 1.25; pointer-events: none; }
+    .exp-count { flex-shrink: 0; background: rgba(59, 34, 44, 0.78); color: #ffffff; padding: 1.5px 4.5px; border-radius: 999px; font-size: 0.56rem; font-weight: 800; line-height: 1.2; }
     .exp-num { position: absolute; bottom: 4px; left: 4px; z-index: 3; background: var(--grp-c); color: #ffffff; padding: 1px 5px; border-radius: 999px; font-size: 0.58rem; font-weight: 800; line-height: 1.25; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); pointer-events: none; opacity: 0.92; }
     .exp-wrap-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; background: var(--grp-c); color: #ffffff; width: 13px; height: 22px; display: grid; place-items: center; font-size: 0.62rem; font-weight: 900; pointer-events: none; opacity: 0.9; }
     .exp-wrap-arrow.out { right: 0; border-radius: 5px 0 0 5px; }
@@ -152,14 +162,11 @@
     .exp-save { flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 250, 247, 0.94); color: var(--rose-dark); font-size: 0.66rem; display: grid; place-items: center; cursor: pointer; padding: 0; line-height: 1; }
     .exp-save:hover { background: var(--grp-c); color: #ffffff; border-color: var(--grp-c); }
     .expand-tile > .sel-check-badge { top: 4px; right: 4px; min-width: 20px; height: 20px; font-size: 0.62rem; }
-    .grid-expand.expand-dense { row-gap: 5px; }
-    .grid-expand.expand-dense .expand-tile { border-top-width: 2px; border-bottom-width: 2px; padding: 1.5px 1px; }
-    .grid-expand.expand-dense .expand-tile.is-solo { margin: 0 1.5px; padding: 1.5px; border-width: 2px; border-radius: 6px; }
-    .grid-expand.expand-dense .expand-tile.is-first { margin-left: 1.5px; padding-left: 1.5px; border-left-width: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
-    .grid-expand.expand-dense .expand-tile.is-last { margin-right: 1.5px; padding-right: 1.5px; border-right-width: 2px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+    .grid-expand.expand-dense .expand-tile { --exp-bw: 2px; --exp-mg: 1.5px; --exp-pd: 1px; --exp-in: 1px; --exp-r: 6px; }
     .grid-expand.expand-dense .expand-pic { border-radius: 4px; }
-    .grid-expand.expand-dense .exp-price { top: 2px; left: 2px; padding: 1px 4px; font-size: 0.52rem; }
-    .grid-expand.expand-dense .exp-count { top: 2px; right: 2px; padding: 1px 3px; font-size: 0.48rem; }
+    .grid-expand.expand-dense .exp-top { top: 2px; left: 2px; right: 2px; gap: 1px; }
+    .grid-expand.expand-dense .exp-price { padding: 1px 3.5px; font-size: 0.5rem; }
+    .grid-expand.expand-dense .exp-count { padding: 1px 3px; font-size: 0.46rem; }
     .grid-expand.expand-dense .exp-num { bottom: 2px; left: 2px; padding: 0 3px; font-size: 0.48rem; }
     .grid-expand.expand-dense .exp-foot { padding: 8px 2px 2px; gap: 2px; }
     .grid-expand.expand-dense .exp-code { font-size: 0.5rem; padding: 1px 3px; border-radius: 4px; }
@@ -175,14 +182,11 @@
       .ctrl-pill { padding: 6px 9px; font-size: 0.73rem; min-height: 33px; }
       .adaptive-slider-wrap.allow-mobile.show { grid-column: 1 / -1; margin-left: 0; width: 100%; padding: 4px 10px; min-height: 31px; font-size: 0.74rem; }
       .meta-strip { margin-bottom: 8px !important; font-size: 0.74rem !important; gap: 4px !important; }
-      .grid-expand { row-gap: 6px; }
-      .expand-tile { border-top-width: 2.5px; border-bottom-width: 2.5px; padding: 2px 1px; }
-      .expand-tile.is-solo { margin: 0 2px; padding: 2px; border-width: 2.5px; border-left-width: 2px; border-right-width: 2px; border-radius: 8px; }
-      .expand-tile.is-first { margin-left: 2px; padding-left: 2px; border-left-width: 2.5px; border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
-      .expand-tile.is-last { margin-right: 2px; padding-right: 2px; border-right-width: 2.5px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+      .expand-tile { --exp-bw: 2.5px; --exp-mg: 2px; --exp-pd: 1.5px; --exp-in: 1.5px; --exp-r: 8px; }
       .expand-pic { border-radius: 5px; }
-      .exp-price { top: 3px; left: 3px; padding: 1px 5px; font-size: 0.58rem; }
-      .exp-count { top: 3px; right: 3px; padding: 1px 4px; font-size: 0.52rem; }
+      .exp-top { top: 2.5px; left: 2.5px; right: 2.5px; }
+      .exp-price { padding: 1px 4.5px; font-size: 0.55rem; }
+      .exp-count { padding: 1px 3.5px; font-size: 0.5rem; }
       .exp-num { bottom: 3px; left: 3px; padding: 1px 4px; font-size: 0.52rem; }
       .exp-foot { padding: 10px 3px 3px; gap: 2px; }
       .exp-code { font-size: 0.54rem; padding: 1.5px 3px; }
@@ -360,7 +364,8 @@
     .lb-thumbs img.active { border-color: var(--orange); }
 
     /* Floating Bag Button & Modals */
-    .bag-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: var(--rose-dark); color: #fff; border: 2px solid #e694aa; font-weight: 800; font-size: 0.9rem; cursor: pointer; box-shadow: 0 12px 28px rgba(74, 37, 49, 0.28); transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bag-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: none; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: var(--rose-dark); color: #fff; border: 2px solid #e694aa; font-weight: 800; font-size: 0.9rem; cursor: pointer; box-shadow: 0 12px 28px rgba(74, 37, 49, 0.28); transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bag-fab.show { display: inline-flex; }
     .bag-fab:hover { background: linear-gradient(135deg, #e07b96, #c95876); border-color: #fff; transform: translateY(-2px); box-shadow: 0 14px 32px rgba(212, 106, 132, 0.42); }
     .bag-count { background: var(--orange); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 0.78rem; font-weight: 800; }
     .bag-fab:hover .bag-count { background: #fff; color: var(--orange-deep); }
@@ -498,7 +503,7 @@
   </dialog>
 
   <!-- Floating Bag Button -->
-  <button class="bag-fab" onclick="openBag()" aria-label="Mở túi hàng đã lưu">
+  <button id="bagFab" class="bag-fab" onclick="openBag()" aria-label="Mở túi hàng đã lưu">
     🛍️ Túi hàng <span id="bagCount" class="bag-count">0</span>
   </button>
 
@@ -1402,6 +1407,8 @@
     function setBag(items) {
       try { localStorage.setItem("boutique_saved_bag", JSON.stringify(items)); } catch {}
       document.getElementById("bagCount").textContent = items.length;
+      const fab = document.getElementById("bagFab");
+      if (fab) fab.classList.toggle("show", items.length > 0);
     }
     function openSaveDialog(idx) {
       pendingSaveIdx = idx;
@@ -1725,8 +1732,7 @@
         const effCols = getEffectiveExpandCols();
         lastExpandEffCols = effCols;
         const packed = packExpandItems(slice, effCols);
-        let cellIdx = 0;
-        const htmlParts = [];
+        const cells = [];
 
         packed.forEach((entry, gIdx) => {
           const { it, origIdx, imgs } = entry;
@@ -1739,44 +1745,70 @@
           const code = it.search_code || (it.id || "").slice(-8);
           const selIdx = selOrder.indexOf(it.id);
           const isSel = selIdx !== -1;
-          const selCls = isSel ? " is-selected" : "";
-          const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
-          const priceLabel = estCompact ? estCompact : "Liên hệ";
-          const priceCls = estCompact ? "exp-price" : "exp-price no-price";
 
           allImgs.forEach((src, pIdx) => {
-            const colPos = cellIdx % effCols;
-            const isSolo = total === 1;
-            const isFirst = !isSolo && pIdx === 0;
-            const isLast = !isSolo && pIdx === total - 1;
-            const isWrapOut = !isSolo && !isLast && colPos === effCols - 1;
-            const isWrapIn = !isSolo && !isFirst && colPos === 0;
-            cellIdx++;
-
-            const cls = [
-              "expand-tile",
-              isSolo ? "is-solo" : "",
-              isFirst ? "is-first" : "",
-              isLast ? "is-last" : "",
-              isWrapOut ? "is-wrap-out" : "",
-              isWrapIn ? "is-wrap-in" : "",
-              selCls.trim()
-            ].filter(Boolean).join(" ");
-
-            const headBadges = pIdx === 0
-              ? `<span class="${priceCls}">${priceLabel}</span>${total > 1 ? `<span class="exp-count">1/${total}</span>` : ""}`
-              : `<span class="exp-num">${pIdx + 1}/${total}</span>`;
-            const footBar = pIdx === 0
-              ? `<div class="exp-foot"><span class="exp-code" title="Mã sản phẩm: ${code}">${code}</span><button type="button" class="exp-save" onclick="event.stopPropagation();openSaveDialog(${origIdx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button></div>`
-              : "";
-            const wrapArrow = (isWrapOut ? `<span class="exp-wrap-arrow out" aria-hidden="true">▸</span>` : "")
-              + (isWrapIn ? `<span class="exp-wrap-arrow in" aria-hidden="true">◂</span>` : "");
-            const firstSel = pIdx === 0 ? selBadge : "";
-
-            htmlParts.push(
-              `<div class="${cls}" data-gpal="${pal}" data-prod-idx="${origIdx}" data-prod-id="${it.id}" title="${code} · ${est ? est : 'Liên hệ giá'} · ${viTitle} (${pIdx + 1}/${total})" onclick="handleCardImgClick(event, ${origIdx}, ${pIdx})">${firstSel}<div class="expand-pic">${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}${headBadges}${footBar}${wrapArrow}</div></div>`
-            );
+            const idx = cells.length;
+            cells.push({
+              it, origIdx, src, pIdx, total, pal, est, estCompact, viTitle, code, isSel, selIdx,
+              gIdx, col: idx % effCols, row: Math.floor(idx / effCols)
+            });
           });
+        });
+
+        const totalCells = cells.length;
+        const rowOuterTop = {};
+        const rowOuterBot = {};
+        const edgeMeta = cells.map((c, i) => {
+          const sameT = i >= effCols && cells[i - effCols].gIdx === c.gIdx;
+          const sameB = i + effCols < totalCells && cells[i + effCols].gIdx === c.gIdx;
+          const sameL = c.col > 0 && cells[i - 1].gIdx === c.gIdx;
+          const sameR = c.col < effCols - 1 && i + 1 < totalCells && cells[i + 1].gIdx === c.gIdx;
+          const sameTL = sameT && sameL && (i - effCols - 1 >= 0) && cells[i - effCols - 1].gIdx === c.gIdx;
+          const sameBR = sameB && sameR && (i + effCols + 1 < totalCells) && cells[i + effCols + 1].gIdx === c.gIdx;
+          if (!sameT) rowOuterTop[c.row] = true;
+          if (!sameB) rowOuterBot[c.row] = true;
+          return { sameT, sameB, sameL, sameR, sameTL, sameBR };
+        });
+
+        const htmlParts = cells.map((c, i) => {
+          const { sameT, sameB, sameL, sameR, sameTL, sameBR } = edgeMeta[i];
+          const disconnectedOut = c.total <= effCols && c.pIdx < c.total - 1 && c.col === effCols - 1;
+          const disconnectedIn = c.total <= effCols && c.pIdx > 0 && c.col === 0;
+          const selCls = c.isSel ? "is-selected" : "";
+          const selBadge = `<span class="sel-check-badge">${c.isSel ? `✓ ${c.selIdx + 1}` : "✓"}</span>`;
+          const priceLabel = c.estCompact ? c.estCompact : "Liên hệ";
+          const priceCls = c.estCompact ? "exp-price" : "exp-price no-price";
+
+          const cls = [
+            "expand-tile",
+            sameT ? "same-t" : "",
+            sameB ? "same-b" : "",
+            sameL ? "same-l" : "",
+            sameR ? "same-r" : "",
+            (sameT && rowOuterTop[c.row]) ? "row-mix-t" : "",
+            (sameB && rowOuterBot[c.row]) ? "row-mix-b" : "",
+            (!sameT && !sameL) ? "r-tl" : "",
+            (!sameT && !sameR) ? "r-tr" : "",
+            (!sameB && !sameR) ? "r-br" : "",
+            (!sameB && !sameL) ? "r-bl" : "",
+            (sameT && sameL && !sameTL) ? "cut-tl" : "",
+            (sameB && sameR && !sameBR) ? "cut-br" : "",
+            disconnectedOut ? "wrap-disc-out" : "",
+            disconnectedIn ? "wrap-disc-in" : "",
+            selCls
+          ].filter(Boolean).join(" ");
+
+          const headBadges = c.pIdx === 0
+            ? `<div class="exp-top"><span class="${priceCls}">${priceLabel}</span>${c.total > 1 ? `<span class="exp-count">1/${c.total}</span>` : ""}</div>`
+            : `<span class="exp-num">${c.pIdx + 1}/${c.total}</span>`;
+          const footBar = c.pIdx === 0
+            ? `<div class="exp-foot"><span class="exp-code" title="Mã sản phẩm: ${c.code}">${c.code}</span><button type="button" class="exp-save" onclick="event.stopPropagation();openSaveDialog(${c.origIdx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button></div>`
+            : "";
+          const wrapArrow = (disconnectedOut ? `<span class="exp-wrap-arrow out" aria-hidden="true">▸</span>` : "")
+            + (disconnectedIn ? `<span class="exp-wrap-arrow in" aria-hidden="true">◂</span>` : "");
+          const firstSel = c.pIdx === 0 ? selBadge : "";
+
+          return `<div class="${cls}" data-gpal="${c.pal}" data-prod-idx="${c.origIdx}" data-prod-id="${c.it.id}" title="${c.code} · ${c.est ? c.est : 'Liên hệ giá'} · ${c.viTitle} (${c.pIdx + 1}/${c.total})" onclick="handleCardImgClick(event, ${c.origIdx}, ${c.pIdx})">${firstSel}<div class="expand-pic">${gridImgTag(c.src, c.viTitle + ' #' + (c.pIdx + 1))}${headBadges}${footBar}${wrapArrow}</div></div>`;
         });
 
         container.innerHTML = htmlParts.join("");
