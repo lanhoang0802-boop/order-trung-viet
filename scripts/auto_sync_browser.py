@@ -873,10 +873,10 @@ def main():
     size_mb = os.path.getsize(INDEX_PATH) / (1024 * 1024)
     print(f"Saved {len(sorted_items)} encoded items ({size_mb:.2f} MB, pruned > {RETENTION_DAYS} days).", flush=True)
 
-    # Also write 2-stage mobile split files: catalog-7d.json (<= 7 days) & catalog-archive.json (8-60 days)
-    cutoff_7d_ms = int((now_utc - timedelta(days=7)).timestamp() * 1000)
-    items_7d = [it for it in sorted_items if not it.get("timestamp") or it["timestamp"] >= cutoff_7d_ms]
-    items_arch = [it for it in sorted_items if it.get("timestamp") and it["timestamp"] < cutoff_7d_ms]
+    # Also write 2-stage mobile split files: catalog-7d.json (newest 1,200 items ~3.5 MB) & catalog-archive.json (rest)
+    STAGE1_COUNT = 1200
+    items_7d = sorted_items[:STAGE1_COUNT]
+    items_arch = sorted_items[STAGE1_COUNT:]
     for split_name, split_list in (("catalog-7d.json", items_7d), ("catalog-archive.json", items_arch)):
         split_path = os.path.join(REPO_DIR, "assets", split_name)
         split_obj = {
