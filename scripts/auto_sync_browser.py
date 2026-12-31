@@ -1,15 +1,15 @@
-"""Automated Szwego Catalog Sync, Uncapped New-Item Counter & GitHub Publisher.
+"""Automated Szwego Catalog Sync, Exact Unsynced Backlog Counter & GitHub Publisher.
 
 Features:
 - Uses Szwego's cursor-paginated JSON API (`/album/personal/all` with `pageTimestamp`)
   and respects `tagId` query params (e.g., Mắt kính `tagList=[74962527]`).
-- Counts EVERY new valid item detected per shop even past `MAX_PER_SHOP` (500)
-  so every run reports exact `new_detected`, `new_synced`, `missed_over_cap`,
-  and per-day totals (`today` & `yesterday` in VN UTC+7).
+- Scans the full 2-day rolling VN window (Yesterday 00:00 VN -> Now, up to 120 pages/shop)
+  without stopping early at Page 1 when a previous run hit `MAX_PER_SHOP` (500).
+- Drains unsynced backlog up to `MAX_PER_SHOP` (500) per run and computes the exact
+  remaining unsynced count (`unsynced_remaining`, split into Today & Yesterday)
+  so every run reports exactly how many products are still left to sync.
 - Writes structured reports to stdout, `GITHUB_STEP_SUMMARY`,
   `assets/sync-report.json` (last 30 runs), and `assets/SYNC_REPORT.md`.
-- Supports `--backfill N`, `--count-only`, `--max-per-shop N`, and `--no-push`.
-- Prunes items older than 60 days; caps total index at 15,000 items.
 """
 import argparse
 import base64
@@ -33,7 +33,7 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 TZ_VN = timezone(timedelta(hours=7))
 FETCH_DAYS = 10
 MAX_PER_SHOP = 500
-MAX_SCAN_PAGES = 100  # ~3,200 items/shop ceiling for uncapped new-item detection
+MAX_SCAN_PAGES = 120  # ~3,840 items/shop ceiling for exact 2-day backlog counting
 RETENTION_DAYS = 60
 MAX_TOTAL = 15000
 MAX_REPORT_HISTORY = 30
@@ -165,35 +165,35 @@ def sync_shop_api(
     page,
     shop: dict,
     known_ids: set,
-    shop_cutoff_ms: int,
+    window_start_ms: int,
     retention_cutoff_ms: int,
     sync_cap: int,
     backfill_target: int = 0,
     max_scan_pages: int = MAX_SCAN_PAGES,
 ):
-    """Fetch & count new items via Szwego's cursor-paginated JSON API.
+    """Scan full 2-day rolling window (Yesterday 00:00 VN -> Now) via cursor API.
 
-    Continues lightweight counting past `sync_cap` until hitting `known_ids`
-    or `shop_cutoff_ms` (up to `max_scan_pages`), so we get exact `new_detected`
-    vs `new_synced` and per-day counts.
+    - Never stops prematurely on already-known items inside the 2-day window, so
+      any unsynced backlog left over from a previous 500-capped run is BOTH
+      counted accurately AND drained by up to `sync_cap` items on the next run.
+    - Stops cleanly as soon as chronological timestamps cross `< window_start_ms`
+      (or reaches `max_scan_pages`).
     """
     tag_id = extract_tag_id(shop.get("url", ""))
     captured_new = []
     updated_existing = []
-    new_detected_ids = set()
-    daily_seen_ids = {}  # YYYY-MM-DD -> set(item_id)
+    window_unsynced_ids = set()
+    daily_seen_ids = {}  # YYYY-MM-DD -> set(valid item_id)
     seen_local = set()
     cursor_ts = ""
     pages_scanned = 0
     scan_truncated = False
     api_error = None
     first_page_max_ts = 0
-    consecutive_zero_new_pages = 0
 
     for page_num in range(1, max_scan_pages + 1):
         res = fetch_api_page(page, shop["id"], tag_id, cursor_ts)
         if not isinstance(res, dict) or res.get("errcode") != 0:
-            # Refresh session on this shop's URL once if needed
             if page_num == 1:
                 page.goto(shop["url"], wait_until="domcontentloaded", timeout=25000)
                 page.wait_for_timeout(3000)
@@ -208,8 +208,6 @@ def sync_shop_api(
             break
         pages_scanned = page_num
 
-        # Identify newest timestamp on page 1 so older top-pinned posts on page 1
-        # (which sometimes lack is_top/top_flag) never prematurely halt paging.
         if page_num == 1:
             for raw in items:
                 t = int(raw.get("time_stamp") or raw.get("update_time") or 0)
@@ -218,10 +216,7 @@ def sync_shop_api(
 
         saw_newest_on_p1 = (page_num > 1)
         chrono_count = 0
-        chrono_new = 0
-        chrono_known = 0
         chrono_older = 0
-        min_chrono_ts = None
 
         for raw in items:
             raw_ts = int(raw.get("time_stamp") or raw.get("update_time") or 0)
@@ -235,8 +230,6 @@ def sync_shop_api(
             parsed = parse_item(raw, shop)
             if not parsed:
                 continue
-            if not is_p1_pinned and parsed["timestamp"]:
-                min_chrono_ts = parsed["timestamp"] if min_chrono_ts is None else min(min_chrono_ts, parsed["timestamp"])
             if parsed["timestamp"] and parsed["timestamp"] < retention_cutoff_ms:
                 if not is_p1_pinned:
                     chrono_count += 1
@@ -246,48 +239,33 @@ def sync_shop_api(
                 continue
             seen_local.add(parsed["id"])
 
+            in_window = (not parsed["timestamp"]) or (parsed["timestamp"] >= window_start_ms)
             if not is_p1_pinned:
                 chrono_count += 1
-                daily_seen_ids.setdefault(parsed["date"], set()).add(parsed["id"])
+                if not in_window:
+                    chrono_older += 1
+                else:
+                    daily_seen_ids.setdefault(parsed["date"], set()).add(parsed["id"])
 
             if parsed["id"] in known_ids:
-                if len(updated_existing) < 64:
+                if len(updated_existing) < 64 and in_window:
                     updated_existing.append(parsed)
-                if not is_p1_pinned:
-                    chrono_known += 1
             elif backfill_target > 0:
-                if not is_p1_pinned:
-                    chrono_new += 1
-                new_detected_ids.add(parsed["id"])
+                window_unsynced_ids.add(parsed["id"])
                 if len(captured_new) < backfill_target:
                     captured_new.append(parsed)
-            elif not parsed["timestamp"] or parsed["timestamp"] >= shop_cutoff_ms:
-                if not is_p1_pinned:
-                    chrono_new += 1
-                new_detected_ids.add(parsed["id"])
+            elif in_window:
+                window_unsynced_ids.add(parsed["id"])
                 if len(captured_new) < sync_cap:
                     captured_new.append(parsed)
-            else:
-                if not is_p1_pinned:
-                    chrono_older += 1
 
-        # Decide whether to stop paging
         if backfill_target > 0:
             if len(captured_new) >= backfill_target:
                 break
         else:
-            if chrono_count > 0:
-                if chrono_new == 0:
-                    consecutive_zero_new_pages += 1
-                    past_or_at_cutoff = (min_chrono_ts is not None and min_chrono_ts <= shop_cutoff_ms)
-                    if chrono_older == chrono_count:
-                        break
-                    if chrono_known > 0 and past_or_at_cutoff:
-                        break
-                    if consecutive_zero_new_pages >= 2 and chrono_known == chrono_count:
-                        break
-                else:
-                    consecutive_zero_new_pages = 0
+            # Stop only when the chronological feed has fully crossed before Yesterday 00:00 VN
+            if chrono_count > 0 and chrono_older == chrono_count:
+                break
 
         pg = result.get("pagination") or {}
         next_ts = str(pg.get("pageTimestamp") or "")
@@ -298,12 +276,16 @@ def sync_shop_api(
         if page_num == max_scan_pages:
             scan_truncated = True
 
+    synced_ids = {it["id"] for it in captured_new}
+    unsynced_after = window_unsynced_ids - synced_ids
+
     return {
         "captured_new": captured_new,
         "updated_existing": updated_existing,
-        "new_detected": len(new_detected_ids),
+        "backlog_before": len(window_unsynced_ids),
         "new_synced": len(captured_new),
-        "missed_over_cap": max(0, len(new_detected_ids) - len(captured_new)),
+        "unsynced_remaining": len(unsynced_after),
+        "synced_ids": synced_ids,
         "scan_truncated": scan_truncated,
         "pages_scanned": pages_scanned,
         "daily_seen_ids": daily_seen_ids,
@@ -345,18 +327,20 @@ def write_reports(run_report: dict, summary_md: str):
         "",
         "## Lịch sử các lần Auto-Sync gần đây",
         "",
-        "| Thời gian (VN) | Cap/shop | Mới phát hiện | Đã sync | Bỏ qua (>cap) | Tổng kho | Shop vượt cap |",
+        "| Thời gian (VN) | Cap/shop | Cần sync (2 ngày) | Đã sync | Còn chưa sync | Tổng kho | Shop còn tồn đọng |",
         "|---|---:|---:|---:|---:|---:|---|",
     ]
     for r in history["runs"][:15]:
         t = r.get("run_at_vn", "")
         cap = r.get("max_per_shop", MAX_PER_SHOP)
-        det = fmt_count(r.get("total_detected", 0), r.get("any_truncated", False))
+        trunc = r.get("any_truncated", False)
+        det = fmt_count(r.get("total_detected", 0), trunc)
         syn = fmt_count(r.get("total_synced", 0), plus_sign=True)
-        mis = fmt_count(r.get("total_missed", 0), r.get("any_truncated", False))
+        rem_val = r.get("total_unsynced", r.get("total_missed", 0))
+        rem = fmt_count(rem_val, trunc and rem_val > 0)
         tot = f"{r.get('total_stored', 0):,}"
         over = ", ".join(r.get("shops_over_cap") or []) or "Không"
-        md_lines.append(f"| {t} | {cap} | {det} | {syn} | {mis} | {tot} | {over} |")
+        md_lines.append(f"| {t} | {cap} | {det} | {syn} | {rem} | {tot} | {over} |")
 
     with open(REPORT_MD_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines) + "\n")
@@ -400,7 +384,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--backfill", type=int, default=0, help="Fetch N older items per shop below existing ones")
     parser.add_argument("--max-per-shop", type=int, default=MAX_PER_SHOP, help="Sync cap per shop per run")
-    parser.add_argument("--max-scan-pages", type=int, default=MAX_SCAN_PAGES, help="Max API pages to scan per shop for uncapped counting")
+    parser.add_argument("--max-scan-pages", type=int, default=MAX_SCAN_PAGES, help="Max API pages to scan per shop (32 items/page)")
     parser.add_argument("--count-only", action="store_true", help="Scan and print report without modifying catalog-index.json")
     parser.add_argument("--no-push", action="store_true")
     args = parser.parse_args()
@@ -413,28 +397,24 @@ def main():
     now_utc = datetime.now(timezone.utc)
     now_vn = now_utc.astimezone(TZ_VN)
     today_str = now_vn.strftime("%Y-%m-%d")
-    yesterday_str = (now_vn - timedelta(days=1)).strftime("%Y-%m-%d")
-    default_fetch_cutoff_ms = int((now_utc - timedelta(days=FETCH_DAYS)).timestamp() * 1000)
+    yesterday_dt = (now_vn - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    yesterday_str = yesterday_dt.strftime("%Y-%m-%d")
+    window_start_ms = int(yesterday_dt.timestamp() * 1000)
     retention_cutoff_ms = int((now_utc - timedelta(days=RETENTION_DAYS)).timestamp() * 1000)
 
-    # Track newest timestamp & existing stored IDs per shop/day for accurate cumulative daily totals
-    newest_by_shop = {}
+    # Track stored IDs per shop/day for exact Synced / Total breakdown
     stored_daily_by_shop = {}  # shop_id -> {date_str: set(item_id)}
     for it in existing_items:
         sid = it.get("shop_id")
-        ts = it.get("timestamp") or 0
         dt = it.get("date") or ""
-        if sid:
-            if ts > newest_by_shop.get(sid, 0):
-                newest_by_shop[sid] = ts
-            if dt in (today_str, yesterday_str):
-                stored_daily_by_shop.setdefault(sid, {}).setdefault(dt, set()).add(it["id"])
+        if sid and dt in (today_str, yesterday_str):
+            stored_daily_by_shop.setdefault(sid, {}).setdefault(dt, set()).add(it["id"])
 
     all_new = []
     all_refreshed = []
     shop_reports = []
     summary_rows = [
-        f"| Shop Link | Mới phát hiện | Đã sync (cap {sync_cap}) | Bỏ qua (>cap) | Hôm nay ({today_str[5:]}) | Hôm qua ({yesterday_str[5:]}) | Trang quét | Đánh giá |",
+        f"| Shop Link | Cần sync (2 ngày) | Đã sync (cap {sync_cap}) | Còn chưa sync | Hôm nay ({today_str[5:]}) | Hôm qua ({yesterday_str[5:]}) | Trang quét | Đánh giá |",
         "|---|---:|---:|---:|---:|---:|---:|---|",
     ]
 
@@ -446,55 +426,71 @@ def main():
         )
         page = context.new_page()
         try:
-            # Establish guest session cookie on Szwego once
             if data.get("shops"):
                 page.goto(data["shops"][0]["url"], wait_until="domcontentloaded", timeout=25000)
                 page.wait_for_timeout(3000)
 
             for shop in data["shops"]:
                 sid = shop["id"]
-                shop_cutoff_ms = newest_by_shop.get(sid) or default_fetch_cutoff_ms
                 res = sync_shop_api(
                     page=page,
                     shop=shop,
                     known_ids=known_ids,
-                    shop_cutoff_ms=shop_cutoff_ms,
+                    window_start_ms=window_start_ms,
                     retention_cutoff_ms=retention_cutoff_ms,
                     sync_cap=sync_cap,
                     backfill_target=args.backfill,
                     max_scan_pages=args.max_scan_pages,
                 )
 
+                post_known = known_ids | res["synced_ids"]
                 stored_days = stored_daily_by_shop.get(sid, {})
-                today_ids = stored_days.get(today_str, set()) | res["daily_seen_ids"].get(today_str, set())
-                yest_ids = stored_days.get(yesterday_str, set()) | res["daily_seen_ids"].get(yesterday_str, set())
+                scanned_today = res["daily_seen_ids"].get(today_str, set())
+                scanned_yest = res["daily_seen_ids"].get(yesterday_str, set())
 
-                det = res["new_detected"]
+                all_today = stored_days.get(today_str, set()) | scanned_today
+                all_yest = stored_days.get(yesterday_str, set()) | scanned_yest
+
+                today_synced = len(all_today & post_known)
+                today_total = len(all_today)
+                unsynced_today = len(all_today - post_known)
+
+                yest_synced = len(all_yest & post_known)
+                yest_total = len(all_yest)
+                unsynced_yest = len(all_yest - post_known)
+
+                det = res["backlog_before"]
                 syn = res["new_synced"]
-                mis = res["missed_over_cap"]
+                rem = res["unsynced_remaining"]
                 trunc = res["scan_truncated"]
 
                 if res["api_error"]:
                     status = f"❌ Lỗi API ({res['api_error']})"
-                elif mis > 0 or trunc:
-                    status = f"⚠️ Vượt cap {sync_cap} (thiếu {fmt_count(mis, trunc, plus_sign=True)})"
+                elif rem > 0 or trunc:
+                    detail_parts = []
+                    if unsynced_today > 0:
+                        detail_parts.append(f"HN: {unsynced_today:,}")
+                    if unsynced_yest > 0:
+                        detail_parts.append(f"HQ: {unsynced_yest:,}")
+                    detail_str = f" ({' · '.join(detail_parts)})" if detail_parts else ""
+                    status = f"⚠️ Còn {fmt_count(rem, trunc)} chưa sync{detail_str}"
                 else:
-                    status = f"✅ Đủ (≤ {sync_cap})"
+                    status = "✅ Đã sync đủ 100%"
 
-                det_s = fmt_count(det, trunc)
+                det_s = fmt_count(det, trunc and det > 0)
                 syn_s = fmt_count(syn, plus_sign=True)
-                mis_s = fmt_count(mis, trunc) if (mis > 0 or trunc) else "0"
-                today_s = fmt_count(len(today_ids), trunc and len(res["daily_seen_ids"].get(today_str, set())) > 0)
-                yest_s = fmt_count(len(yest_ids), trunc and len(res["daily_seen_ids"].get(yesterday_str, set())) > 0)
+                rem_s = fmt_count(rem, trunc) if (rem > 0 or trunc) else "0"
+                today_s = f"{today_synced:,}/{fmt_count(today_total, trunc and len(scanned_today) > 0)}"
+                yest_s = f"{yest_synced:,}/{fmt_count(yest_total, trunc and len(scanned_yest) > 0)}"
 
                 print(
-                    f"{shop['name']}: detected={det_s} | synced={syn_s} | missed={mis_s} "
+                    f"{shop['name']}: backlog={det_s} | synced={syn_s} | unsynced_left={rem_s} "
                     f"| today({today_str})={today_s} | yesterday({yesterday_str})={yest_s} "
                     f"| pages={res['pages_scanned']} | {status}",
                     flush=True,
                 )
                 summary_rows.append(
-                    f"| {shop['name']} | {det_s} | {syn_s} | {mis_s} | {today_s} | {yest_s} | {res['pages_scanned']} | {status} |"
+                    f"| {shop['name']} | {det_s} | {syn_s} | **{rem_s}** | {today_s} | {yest_s} | {res['pages_scanned']} | {status} |"
                 )
 
                 shop_reports.append({
@@ -502,13 +498,18 @@ def main():
                     "shop_name": shop["name"],
                     "new_detected": det,
                     "new_synced": syn,
-                    "missed_over_cap": mis,
+                    "unsynced_remaining": rem,
+                    "missed_over_cap": rem,  # backward-compatible alias
+                    "unsynced_today": unsynced_today,
+                    "unsynced_yesterday": unsynced_yest,
                     "scan_truncated": trunc,
                     "pages_scanned": res["pages_scanned"],
                     "today_date": today_str,
-                    "today_count": len(today_ids),
+                    "today_synced": today_synced,
+                    "today_count": today_total,
                     "yesterday_date": yesterday_str,
-                    "yesterday_count": len(yest_ids),
+                    "yesterday_synced": yest_synced,
+                    "yesterday_count": yest_total,
                     "status": status,
                     "api_error": res["api_error"],
                 })
@@ -521,9 +522,13 @@ def main():
 
     total_detected = sum(r["new_detected"] for r in shop_reports)
     total_synced = sum(r["new_synced"] for r in shop_reports)
-    total_missed = sum(r["missed_over_cap"] for r in shop_reports)
+    total_unsynced = sum(r["unsynced_remaining"] for r in shop_reports)
     any_truncated = any(r["scan_truncated"] for r in shop_reports)
-    shops_over_cap = [r["shop_name"] for r in shop_reports if r["missed_over_cap"] > 0 or r["scan_truncated"]]
+    shops_over_cap = [
+        f"{r['shop_name']} (còn {fmt_count(r['unsynced_remaining'], r['scan_truncated'])})"
+        for r in shop_reports
+        if r["unsynced_remaining"] > 0 or r["scan_truncated"]
+    ]
 
     merged = {it["id"]: it for it in existing_items}
     old_vi_map = {it["id"]: it.get("title_vi", "") for it in existing_items if it.get("title_vi")}
@@ -543,10 +548,10 @@ def main():
     summary_header = [
         f"### Báo cáo Auto-Sync Szwego — {run_at_vn} (VN)",
         "",
-        f"- **Giới hạn sync mỗi shop (`MAX_PER_SHOP`):** `{sync_cap}` SP/lần (tối đa quét `{args.max_scan_pages}` trang ≈ `{args.max_scan_pages * 32:,}` SP/shop để đếm chính xác)",
-        f"- **Tổng mới phát hiện:** `{fmt_count(total_detected, any_truncated)}` | **Đã sync lần này:** `{fmt_count(total_synced, plus_sign=True)}` (thêm mới ròng `{net_added:+d}`) | **Bỏ qua do cap:** `{fmt_count(total_missed, any_truncated)}`",
+        f"- **Phạm vi quét tồn đọng:** Hôm qua (`{yesterday_str}`) + Hôm nay (`{today_str}`) · Cap: `{sync_cap}` SP/shop/lần (tối đa `{args.max_scan_pages}` trang ≈ `{args.max_scan_pages * 32:,}` SP/shop)",
+        f"- **Cần sync (2 ngày):** `{fmt_count(total_detected, any_truncated and total_detected > 0)}` | **Đã sync lần này:** `{fmt_count(total_synced, plus_sign=True)}` (thêm mới ròng `{net_added:+d}`) | **Còn chưa sync:** `{fmt_count(total_unsynced, any_truncated and total_unsynced > 0)}`",
         f"- **Tổng sản phẩm trong kho (60 ngày):** `{len(sorted_items):,}` SP",
-        f"- **Shop vượt giới hạn {sync_cap}:** {', '.join(f'**{s}**' for s in shops_over_cap) if shops_over_cap else 'Không có (tất cả đều đủ)'}",
+        f"- **Shop còn tồn đọng chưa sync:** {', '.join(f'**{s}**' for s in shops_over_cap) if shops_over_cap else 'Không có (đã sync đủ 100%)'}",
         "",
     ]
     summary_md = "\n".join(summary_header + summary_rows) + "\n"
@@ -672,12 +677,14 @@ def main():
     run_report = {
         "run_at_vn": run_at_vn,
         "run_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "window_dates": [yesterday_str, today_str],
         "max_per_shop": sync_cap,
         "max_scan_pages": args.max_scan_pages,
         "total_detected": total_detected,
         "total_synced": total_synced,
         "net_added": net_added,
-        "total_missed": total_missed,
+        "total_unsynced": total_unsynced,
+        "total_missed": total_unsynced,  # backward-compatible alias
         "any_truncated": any_truncated,
         "total_stored": len(sorted_items),
         "shops_over_cap": shops_over_cap,

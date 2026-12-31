@@ -4493,11 +4493,13 @@
         box.innerHTML = `<div class="as-alert warn">Chưa có dữ liệu báo cáo sync trong <code>assets/sync-report.json</code>.</div>`;
         return;
       }
-      const plus = latest.any_truncated ? "+" : "";
+      const totalUnsynced = Number(latest.total_unsynced != null ? latest.total_unsynced : (latest.total_missed || 0));
+      const plus = (latest.any_truncated && totalUnsynced > 0) ? "+" : "";
+      const detPlus = (latest.any_truncated && Number(latest.total_detected || 0) > 0) ? "+" : "";
       const overShops = latest.shops_over_cap || [];
-      const alertHtml = overShops.length
-        ? `<div class="as-alert warn">⚠️ <strong>Shop vượt giới hạn ${latest.max_per_shop || 500} SP/lần:</strong> ${overShops.map(adminEscapeHtml).join(", ")} — cân nhắc tăng <code>MAX_PER_SHOP</code> nếu muốn lấy đủ 100%.</div>`
-        : `<div class="as-alert ok">✅ Tất cả 6 shop đều nằm trong giới hạn <strong>${latest.max_per_shop || 500} SP/lần</strong> — không bỏ sót sản phẩm nào.</div>`;
+      const alertHtml = (totalUnsynced > 0 || overShops.length)
+        ? `<div class="as-alert warn">⚠️ <strong>Còn ${totalUnsynced.toLocaleString("vi-VN")}${plus} SP chưa sync (2 ngày gần nhất):</strong> ${overShops.map(adminEscapeHtml).join(", ")} — bấm <strong>▶ Chạy Sync lại</strong> để kéo tiếp ${latest.max_per_shop || 500} SP/shop hoặc tăng <code>MAX_PER_SHOP</code>.</div>`
+        : `<div class="as-alert ok">✅ Đã sync đủ <strong>100%</strong> sản phẩm trong 2 ngày gần nhất của tất cả 6 shop — không còn tồn đọng.</div>`;
 
       const shops = latest.shops || [];
       const firstShop = shops[0] || {};
@@ -4505,16 +4507,26 @@
       const yestHdr = firstShop.yesterday_date ? `Hôm qua (${firstShop.yesterday_date.slice(5)})` : "Hôm qua";
 
       const rowsHtml = shops.map(s => {
-        const isOver = (s.missed_over_cap || 0) > 0 || s.scan_truncated;
+        const rem = Number(s.unsynced_remaining != null ? s.unsynced_remaining : (s.missed_over_cap || 0));
+        const isOver = rem > 0 || s.scan_truncated;
         const tPlus = s.scan_truncated ? "+" : "";
+        const todayStr = s.today_synced != null
+          ? `${Number(s.today_synced).toLocaleString("vi-VN")}/${Number(s.today_count || 0).toLocaleString("vi-VN")}${s.scan_truncated && Number(s.today_count || 0) > 0 ? "+" : ""}`
+          : Number(s.today_count || 0).toLocaleString("vi-VN");
+        const yestStr = s.yesterday_synced != null
+          ? `${Number(s.yesterday_synced).toLocaleString("vi-VN")}/${Number(s.yesterday_count || 0).toLocaleString("vi-VN")}${s.scan_truncated && Number(s.yesterday_count || 0) > 0 ? "+" : ""}`
+          : Number(s.yesterday_count || 0).toLocaleString("vi-VN");
+        const remDetail = (isOver && (s.unsynced_today || s.unsynced_yesterday))
+          ? `<div style="font-size:0.66rem;font-weight:600;color:#9a3412;">HN:${Number(s.unsynced_today || 0).toLocaleString("vi-VN")} · HQ:${Number(s.unsynced_yesterday || 0).toLocaleString("vi-VN")}</div>`
+          : "";
         return `
           <tr class="${isOver ? "over-cap" : ""}">
             <td><strong>${adminEscapeHtml(s.shop_name)}</strong></td>
-            <td>${Number(s.new_detected || 0).toLocaleString("vi-VN")}${tPlus}</td>
+            <td>${Number(s.new_detected || 0).toLocaleString("vi-VN")}${s.scan_truncated && Number(s.new_detected || 0) > 0 ? "+" : ""}</td>
             <td style="color:#15803d;font-weight:700;">+${Number(s.new_synced || 0).toLocaleString("vi-VN")}</td>
-            <td style="color:${isOver ? "#b91c1c" : "var(--muted)"};font-weight:${isOver ? "800" : "500"};">${Number(s.missed_over_cap || 0).toLocaleString("vi-VN")}${isOver ? tPlus : ""}</td>
-            <td>${Number(s.today_count || 0).toLocaleString("vi-VN")}</td>
-            <td>${Number(s.yesterday_count || 0).toLocaleString("vi-VN")}</td>
+            <td style="color:${isOver ? "#b91c1c" : "#15803d"};font-weight:800;">${rem.toLocaleString("vi-VN")}${isOver ? tPlus : ""}${remDetail}</td>
+            <td>${todayStr}</td>
+            <td>${yestStr}</td>
             <td>${adminEscapeHtml(s.status || "")}</td>
           </tr>`;
       }).join("");
@@ -4526,18 +4538,21 @@
           <div class="as-tbl-wrap">
             <table class="as-tbl">
               <thead>
-                <tr><th>Thời gian (VN)</th><th>Phát hiện</th><th>Đã sync</th><th>Bỏ qua</th><th>Tổng kho</th><th>Shop vượt cap</th></tr>
+                <tr><th>Thời gian (VN)</th><th>Cần sync</th><th>Đã sync</th><th>Còn chưa sync</th><th>Tổng kho</th><th>Shop còn tồn đọng</th></tr>
               </thead>
               <tbody>
-                ${histRuns.map(r => `
+                ${histRuns.map(r => {
+                  const rRem = Number(r.total_unsynced != null ? r.total_unsynced : (r.total_missed || 0));
+                  return `
                   <tr>
                     <td>${adminEscapeHtml(r.run_at_vn || "")}</td>
-                    <td>${Number(r.total_detected || 0).toLocaleString("vi-VN")}${r.any_truncated ? "+" : ""}</td>
+                    <td>${Number(r.total_detected || 0).toLocaleString("vi-VN")}${r.any_truncated && Number(r.total_detected || 0) > 0 ? "+" : ""}</td>
                     <td style="color:#15803d;font-weight:700;">+${Number(r.total_synced || 0).toLocaleString("vi-VN")}</td>
-                    <td>${Number(r.total_missed || 0).toLocaleString("vi-VN")}${r.any_truncated ? "+" : ""}</td>
+                    <td style="color:${rRem > 0 ? "#b91c1c" : "#15803d"};font-weight:700;">${rRem.toLocaleString("vi-VN")}${r.any_truncated && rRem > 0 ? "+" : ""}</td>
                     <td>${Number(r.total_stored || 0).toLocaleString("vi-VN")}</td>
                     <td>${adminEscapeHtml((r.shops_over_cap || []).join(", ") || "Không")}</td>
-                  </tr>`).join("")}
+                  </tr>`;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -4547,12 +4562,12 @@
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:0.94rem;">📊 Báo cáo Sync · ${adminEscapeHtml(latest.run_at_vn || "")} (VN)</strong>
-          <span style="font-size:0.75rem;color:var(--muted);font-weight:600;">Cap: ${latest.max_per_shop || 500} SP/shop</span>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:600;">Quét 2 ngày · Cap: ${latest.max_per_shop || 500} SP/shop</span>
         </div>
         <div class="as-kpi-grid">
-          <div class="as-kpi"><div class="as-kpi-label">Mới phát hiện</div><div class="as-kpi-val orange">${Number(latest.total_detected || 0).toLocaleString("vi-VN")}${plus}</div></div>
-          <div class="as-kpi"><div class="as-kpi-label">Đã sync</div><div class="as-kpi-val green">+${Number(latest.total_synced || 0).toLocaleString("vi-VN")}</div></div>
-          <div class="as-kpi"><div class="as-kpi-label">Bỏ qua (&gt;cap)</div><div class="as-kpi-val ${(latest.total_missed || 0) > 0 ? "red" : ""}">${Number(latest.total_missed || 0).toLocaleString("vi-VN")}${plus}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Cần sync (2 ngày)</div><div class="as-kpi-val orange">${Number(latest.total_detected || 0).toLocaleString("vi-VN")}${detPlus}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Đã sync lần này</div><div class="as-kpi-val green">+${Number(latest.total_synced || 0).toLocaleString("vi-VN")}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Còn chưa sync</div><div class="as-kpi-val ${totalUnsynced > 0 ? "red" : "green"}">${totalUnsynced.toLocaleString("vi-VN")}${plus}</div></div>
           <div class="as-kpi"><div class="as-kpi-label">Tổng kho (60 ngày)</div><div class="as-kpi-val">${Number(latest.total_stored || 0).toLocaleString("vi-VN")}</div></div>
         </div>
         ${alertHtml}
@@ -4561,9 +4576,9 @@
             <thead>
               <tr>
                 <th>Shop Link</th>
-                <th>Phát hiện</th>
+                <th>Cần sync</th>
                 <th>Đã sync</th>
-                <th>Bỏ qua</th>
+                <th>Còn chưa sync</th>
                 <th>${adminEscapeHtml(todayHdr)}</th>
                 <th>${adminEscapeHtml(yestHdr)}</th>
                 <th>Đánh giá</th>
