@@ -4609,24 +4609,21 @@
 
     applyAdaptiveGridStyle();
 
-    function loadCatalogData(cacheBust = false) {
-      const url = cacheBust ? `assets/catalog-index.json?t=${Date.now()}` : "assets/catalog-index.json";
-      return fetch(url, cacheBust ? { cache: "no-store" } : undefined)
-        .then(r => r.json())
-        .then(d => {
-          if (d.items_b64) {
-            const bin = atob(d.items_b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            REAL_ITEMS = JSON.parse(new TextDecoder("utf-8").decode(bytes));
-          } else {
-            REAL_ITEMS = d.items || [];
-          }
-          const minusPreRe = /(?:➖|减)\s*$/;
+    function decodeAndPrepare(d) {
+      let arr = [];
+      if (d.items_b64) {
+        const bin = atob(d.items_b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        arr = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      } else {
+        arr = d.items || [];
+      }
+      const minusPreRe = /(?:➖|减)\s*$/;
           const boxPreRe = /(?:礼盒|包装|配盒|鞋盒|防尘袋|运费|邮费|不配)\s*(?:➖|➕|\+|\-|加|减|补)?\s*$/;
           const boxPostRe = /^\s*(?:包装|礼盒|配盒|鞋盒|运费|邮费)/;
           const bareLeadRe = /^[\s🇨🇳🔥✨⭐💥🎁🎉👉✅📌•·❤️🌟⚡]*(\d{2,4})(?!\d|\s*(?:年|款|春夏|秋冬|冬季|夏季|春季|秋季|SS|FW|cm|mm|g|克|斤|码|色|号|%|折|件|双|支|针|蓬|ml|ML|L|kg|KG|寸|度|天|个|条|套|米|万|千|百|\.|\/|x|X|×|\*|—|-|~))(?=\s|[\u4e00-\u9fff]|【|\[|\(|（|《)/i;
-          REAL_ITEMS.forEach(it => {
+          arr.forEach(it => {
             if (!it.price_rmb || it.price_rmb <= 0) {
               const rawT = (it.title || "").trim();
               const cands = [];
@@ -4669,9 +4666,46 @@
             it._searchText = stripAccents((it.title || "") + " " + (it.title_vi || "") + " " + (it.search_code || ""));
             it._headText = stripAccents((it.title || "").slice(0, 60) + " " + (it.title_vi || "").slice(0, 60));
           });
+          return arr;
+    }
+
+    let archivePromise = null;
+    function loadArchiveCatalog(cacheBust = false) {
+      if (archivePromise) return archivePromise;
+      const archUrl = cacheBust ? `assets/catalog-archive.json?t=${Date.now()}` : "assets/catalog-archive.json";
+      archivePromise = fetch(archUrl, cacheBust ? { cache: "no-store" } : undefined)
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => {
+          if (!d) return;
+          const more = decodeAndPrepare(d);
+          const seen = new Set(REAL_ITEMS.map(x => x.id));
+          let added = 0;
+          more.forEach(it => {
+            if (!seen.has(it.id)) {
+              seen.add(it.id);
+              REAL_ITEMS.push(it);
+              added++;
+            }
+          });
+          if (added > 0) runSearch(false);
+        })
+        .catch(() => {});
+      return archivePromise;
+    }
+
+    function loadCatalogData(cacheBust = false) {
+      archivePromise = null;
+      const url7d = cacheBust ? `assets/catalog-7d.json?t=${Date.now()}` : "assets/catalog-7d.json";
+      const urlFull = cacheBust ? `assets/catalog-index.json?t=${Date.now()}` : "assets/catalog-index.json";
+      const opts = cacheBust ? { cache: "no-store" } : undefined;
+      return fetch(url7d, opts)
+        .then(r => (r.ok ? r.json() : fetch(urlFull, opts).then(r2 => r2.json())))
+        .then(d => {
+          REAL_ITEMS = decodeAndPrepare(d);
           DATA_LOADED = true;
           document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
           runSearch(true);
+          setTimeout(() => loadArchiveCatalog(cacheBust), 400);
           return d;
         })
         .catch(err => {
