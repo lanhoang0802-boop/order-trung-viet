@@ -192,35 +192,72 @@
 
 
 
-    /* Layout 5: Full Expand Continuous Photo Stream */
+    /* Layout 5: Full Expand Grouped Product Cards */
 
-    .grid-expand { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 10px; column-gap: 3px; }
+    .grid-expand { display: flex; flex-direction: column; gap: 14px; }
 
-    .expand-tile { position: relative; width: calc((100% - (var(--expand-cols, 8) - 1) * 3px) / var(--expand-cols, 8) - 1px); aspect-ratio: 1/1; border-radius: 7px; overflow: hidden; background: #f3f4f6; border: 1px solid var(--border); cursor: zoom-in; flex-shrink: 0; }
+    .expand-group { position: relative; background: #ffffff; border: 1.5px solid rgba(0, 0, 0, 0.1); border-left: 4px solid var(--orange); border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); display: flex; flex-direction: column; gap: 9px; transition: box-shadow 0.18s ease, border-color 0.18s ease; }
 
-    .expand-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .expand-group:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
 
-    .expand-tile .price-overlay { top: 4px; left: 4px; padding: 2px 6px; font-size: clamp(0.56rem, 1vw, 0.7rem); pointer-events: none; }
+    .expand-group:nth-child(even) { background: #f8f8fa; border-left-color: #1d1d1f; }
 
-    .expand-code-badge { position: absolute; bottom: 4px; left: 4px; right: 4px; width: fit-content; max-width: calc(100% - 30px); background: rgba(18, 18, 22, 0.88); color: #fff; padding: 2px 6px; border-radius: 6px; font-size: clamp(0.54rem, 0.92vw, 0.68rem); font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; pointer-events: none; white-space: normal; word-break: break-all; }
+    .expand-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px dashed rgba(0, 0, 0, 0.1); }
 
-    .expand-save-btn { position: absolute; bottom: 4px; right: 4px; z-index: 4; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.45); background: rgba(232, 76, 0, 0.92); color: #fff; font-size: 0.68rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .expand-group-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1; }
 
-    .expand-save-btn:hover { background: #c93f00; }
+    .expand-idx-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: var(--orange-soft); color: var(--orange); flex-shrink: 0; }
 
-    .expand-sep { width: 14px; margin: 0 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; pointer-events: none; }
+    .expand-group:nth-child(even) .expand-idx-pill { background: rgba(29, 29, 31, 0.1); color: #1d1d1f; }
 
-    .expand-sep::after { content: ""; width: 3px; height: 64%; border-radius: 999px; background: linear-gradient(180deg, rgba(232,76,0,0.22), rgba(232,76,0,0.85), rgba(232,76,0,0.22)); }
+    .expand-code-pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px; background: #18181b; color: #ffffff; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.01em; text-decoration: none; flex-shrink: 0; }
 
-    .grid-expand.expand-dense .expand-tile { border-radius: 4px; }
+    .expand-code-pill:hover { background: var(--orange); }
 
-    .grid-expand.expand-dense .expand-tile .price-overlay { top: 2px; left: 2px; padding: 1px 4px; font-size: 0.52rem; }
+    .expand-price-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--orange); color: #ffffff; font-size: 0.74rem; font-weight: 800; flex-shrink: 0; }
 
-    .grid-expand.expand-dense .expand-code-badge { bottom: 2px; left: 2px; right: 2px; max-width: calc(100% - 4px); padding: 1px 4px; font-size: 0.5rem; }
+    .expand-price-pill.no-price { background: #e5e7eb; color: #525258; }
 
-    .grid-expand.expand-dense .expand-save-btn { top: 2px; right: 2px; bottom: auto; width: 18px; height: 18px; font-size: 0.54rem; border-radius: 4px; }
+    .expand-count-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.12); color: var(--muted); font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
 
-    .grid-expand.expand-dense .expand-sep { width: 10px; margin: 0 2px; }
+    .expand-group-title { font-size: 0.78rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 120px; flex: 1 1 180px; cursor: pointer; }
+
+    .expand-group-title:hover { color: var(--orange); }
+
+    .expand-group-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .expand-save-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--orange); background: #ffffff; color: #1d1d1f; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+
+    .expand-save-pill:hover { background: var(--orange); color: #ffffff; }
+
+    .expand-group-grid { display: grid; grid-template-columns: repeat(var(--expand-cols, 8), minmax(0, 1fr)); gap: 5px; }
+
+    .expand-tile { position: relative; width: 100%; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; background: #f3f4f6; border: 1px solid rgba(0, 0, 0, 0.08); cursor: zoom-in; }
+
+    .expand-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
+
+    .expand-tile:hover img { transform: scale(1.03); }
+
+    .expand-num-tag { position: absolute; bottom: 4px; left: 4px; background: rgba(18, 18, 22, 0.68); color: #ffffff; padding: 1px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 700; line-height: 1.3; pointer-events: none; }
+
+    .grid-expand.expand-dense .expand-group-grid { gap: 3px; }
+
+    .grid-expand.expand-dense .expand-tile { border-radius: 5px; }
+
+    .grid-expand.expand-dense .expand-num-tag { bottom: 2px; left: 2px; padding: 0 4px; font-size: 0.54rem; }
+
+    .expand-group > .sel-check-badge { top: -8px; right: 12px; }
+
+    @media (max-width: 720px) {
+      .grid-expand { gap: 10px; }
+      .expand-group { padding: 8px 9px 10px; border-radius: 13px; border-left-width: 3.5px; gap: 7px; }
+      .expand-group-head { padding-bottom: 6px; gap: 5px; }
+      .expand-idx-pill, .expand-code-pill, .expand-price-pill, .expand-count-pill { font-size: 0.66rem; padding: 2px 7px; }
+      .expand-save-pill { padding: 3px 8px; font-size: 0.68rem; }
+      .expand-group-title { flex-basis: 100%; font-size: 0.72rem; }
+      .expand-group-grid { gap: 4px; }
+      .expand-tile { border-radius: 6px; }
+    }
 
 
 
@@ -3102,21 +3139,17 @@
 
           const allImgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
 
+          const pricePill = est
+            ? `<span class="expand-price-pill">~${est}</span>`
+            : `<span class="expand-price-pill no-price">Hỏi giá</span>`;
+
           const tilesHtml = allImgs.map((src, pIdx) => {
 
-            const firstOnlyPrice = pIdx === 0 ? compactPriceBadge : "";
-
-            const firstOnlyCode = pIdx === 0 ? `<span class="expand-code-badge">${code}</span><button type="button" class="expand-save-btn" onclick="event.stopPropagation();openSaveDialog(${idx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button>` : "";
-
-            const firstOnlySel = pIdx === 0 ? selBadge : "";
-
-            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}${firstOnlyPrice}${firstOnlyCode}</div>`;
+            return `<div class="expand-tile" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (Ảnh ${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}<span class="expand-num-tag">${pIdx + 1}/${allImgs.length}</span></div>`;
 
           }).join("");
 
-          const sepHtml = idx < slice.length - 1 ? `<div class="expand-sep" aria-hidden="true"></div>` : "";
-
-          return tilesHtml + sepHtml;
+          return `<section class="expand-group${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="expand-group-head"><div class="expand-group-meta"><span class="expand-idx-pill">#${idx + 1}</span><a href="${it.link}" target="_blank" rel="noopener" class="expand-code-pill" onclick="event.stopPropagation()" title="Mở bài gốc">${code} ↗</a>${pricePill}<span class="expand-count-pill">📷 ${allImgs.length} ảnh</span><span class="expand-group-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx}, 0)">${viTitle}</span></div><div class="expand-group-actions"><button type="button" class="expand-save-pill" onclick="event.stopPropagation();openSaveDialog(${idx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️ Lưu sp</button></div></div><div class="expand-group-grid">${tilesHtml}</div></section>`;
 
         }
 
