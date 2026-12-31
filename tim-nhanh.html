@@ -652,6 +652,67 @@
 
 
 
+    /* Admin Sync Console Modal (0802190syncnow) */
+    dialog.admin-sync-modal { border: none; border-radius: 22px; padding: 0; max-width: 820px; width: 95%; margin: auto; box-shadow: 0 30px 70px rgba(0,0,0,0.42); background: #fff; color: var(--text); overflow: hidden; }
+    dialog.admin-sync-modal::backdrop { background: rgba(12, 12, 16, 0.72); backdrop-filter: blur(5px); }
+    .as-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; background: #121214; color: #f5f5f7; border-bottom: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap; }
+    .as-head-title { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 0.98rem; }
+    .as-head-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px rgba(232,76,0,0.75); }
+    .as-head-actions { display: flex; align-items: center; gap: 6px; }
+    .as-mini-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07); color: #f5f5f7; font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .as-mini-btn:hover { background: rgba(255,255,255,0.16); }
+    .as-close { border: none; background: none; color: #a1a1a6; font-size: 20px; cursor: pointer; padding: 2px 6px; line-height: 1; }
+    .as-close:hover { color: #fff; }
+    .as-body { padding: 18px 20px 22px; max-height: 82vh; overflow-y: auto; display: grid; gap: 14px; }
+    .as-token-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+    .as-token-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .as-token-input { flex: 1; min-width: 200px; padding: 9px 13px; border-radius: 10px; border: 1.5px solid #d2d2d7; font-size: 0.86rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+    .as-token-input:focus { border-color: var(--orange); }
+    .as-progress-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+    .as-prog-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 700; }
+    .as-prog-meta { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .as-pct-badge { background: var(--orange); color: #fff; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .as-bar-track { width: 100%; height: 11px; border-radius: 999px; background: rgba(0,0,0,0.08); overflow: hidden; }
+    .as-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #e84c00, #ff7a18); transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .as-bar-fill.done { background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .as-bar-fill.err { background: linear-gradient(90deg, #dc2626, #ef4444); }
+    .as-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+    .as-step-pill { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--muted); }
+    .as-step-pill.active { background: #fff7ed; border-color: var(--orange); color: var(--orange); }
+    .as-step-pill.done { background: #ecfdf5; border-color: #86efac; color: #15803d; }
+    .as-step-pill.err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .as-log-wrap { background: #0f0f12; color: #e5e7eb; border-radius: 14px; border: 1px solid #27272a; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem; line-height: 1.55; max-height: 210px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+    .as-log-line { margin-bottom: 2px; }
+    .as-log-ts { color: #71717a; margin-right: 6px; }
+    .as-log-ok { color: #4ade80; }
+    .as-log-warn { color: #fbbf24; }
+    .as-log-err { color: #f87171; }
+    .as-log-info { color: #e5e7eb; }
+    .as-report { display: grid; gap: 12px; }
+    .as-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .as-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .as-kpi-label { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .as-kpi-val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .as-kpi-val.orange { color: var(--orange); }
+    .as-kpi-val.green { color: #15803d; }
+    .as-kpi-val.red { color: #b91c1c; }
+    .as-alert { padding: 10px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; }
+    .as-alert.ok { background: #ecfdf5; border: 1px solid #86efac; color: #166534; }
+    .as-alert.warn { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+    .as-tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    .as-tbl { width: 100%; border-collapse: collapse; font-size: 0.78rem; background: #fff; }
+    .as-tbl th, .as-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    .as-tbl th:first-child, .as-tbl td:first-child, .as-tbl th:last-child, .as-tbl td:last-child { text-align: left; }
+    .as-tbl th { background: var(--surface); font-weight: 700; color: var(--text); font-size: 0.73rem; }
+    .as-tbl tr:last-child td { border-bottom: none; }
+    .as-tbl tr.over-cap td { background: #fff7ed; }
+    .as-footer-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    @media (max-width: 640px) {
+      .as-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .as-body { padding: 14px 12px 18px; }
+      .as-head { padding: 12px 14px; }
+    }
+
   </style>
 
 </head>
@@ -730,9 +791,9 @@
 
       <div class="search-row">
 
-        <input id="qInput" class="search-input" type="search" placeholder="Nhập từ khóa tìm kiếm: túi, giày, kính, áo, quần, thắt lưng..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){saveHistory(this.value);}" />
+        <input id="qInput" class="search-input" type="search" placeholder="Nhập từ khóa tìm kiếm: túi, giày, kính, áo, quần, thắt lưng..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSearchSubmit();}" />
 
-        <button class="btn btn-orange" onclick="saveHistory(document.getElementById('qInput').value); runSearch(true);">🔍 Tìm sản phẩm</button>
+        <button class="btn btn-orange" onclick="handleSearchSubmit()">🔍 Tìm sản phẩm</button>
 
       </div>
 
@@ -1000,6 +1061,67 @@
 
   </dialog>
 
+  <!-- Admin Sync Console Modal (triggered via secret command 0802190syncnow) -->
+  <dialog id="adminSyncModal" class="admin-sync-modal">
+    <div class="as-head">
+      <div class="as-head-title">
+        <span class="as-head-dot"></span>
+        <span>Admin Sync Console · Szwego 6 Kho</span>
+      </div>
+      <div class="as-head-actions">
+        <button type="button" class="as-mini-btn" onclick="adminLoadLatestReport()">📊 Báo cáo gần nhất</button>
+        <button type="button" class="as-mini-btn" onclick="toggleAdminTokenBox(true)">🔑 Token</button>
+        <button type="button" class="as-close" onclick="document.getElementById('adminSyncModal').close()" aria-label="Đóng">✕</button>
+      </div>
+    </div>
+    <div class="as-body">
+      <div id="asTokenBox" class="as-token-box" style="display:none;">
+        <div style="font-size:0.84rem;font-weight:700;color:#9a3412;">
+          🔑 Nhập GitHub Personal Access Token (chỉ cần nhập 1 lần trên thiết bị này)
+        </div>
+        <div style="font-size:0.76rem;color:#7c2d12;">
+          Token được lưu cục bộ trong <code>localStorage</code> trên trình duyệt của bạn (không gửi đi đâu ngoài <code>api.github.com</code>). Cần quyền <code>workflow</code> + <code>repo</code>.
+        </div>
+        <div class="as-token-row">
+          <input id="asTokenInput" class="as-token-input" type="password" autocomplete="off" placeholder="Dán GitHub Personal Access Token..." onkeydown="if(event.key==='Enter'){saveAdminTokenAndSync();}" />
+          <button type="button" class="btn btn-orange" onclick="saveAdminTokenAndSync()">Lưu &amp; Sync ngay</button>
+          <button type="button" class="btn btn-ghost" onclick="clearAdminToken()">Xóa token</button>
+        </div>
+      </div>
+
+      <div class="as-progress-card">
+        <div class="as-prog-top">
+          <span id="asPhaseLabel">Sẵn sàng đồng bộ 6 kho Szwego...</span>
+          <div class="as-prog-meta">
+            <span id="asElapsed">00:00</span>
+            <span id="asPctBadge" class="as-pct-badge">0%</span>
+          </div>
+        </div>
+        <div class="as-bar-track">
+          <div id="asBarFill" class="as-bar-fill"></div>
+        </div>
+        <div class="as-steps" id="asSteps">
+          <span class="as-step-pill" data-step="dispatch">1. Gửi lệnh</span>
+          <span class="as-step-pill" data-step="queue">2. Khởi tạo Runner</span>
+          <span class="as-step-pill" data-step="install">3. Cài Playwright</span>
+          <span class="as-step-pill" data-step="sync">4. Quét &amp; Dịch 6 shop</span>
+          <span class="as-step-pill" data-step="commit">5. Lưu &amp; Push</span>
+          <span class="as-step-pill" data-step="report">6. Đọc báo cáo</span>
+        </div>
+      </div>
+
+      <div id="asLogWrap" class="as-log-wrap" aria-live="polite"></div>
+
+      <div id="asReportBox" class="as-report" style="display:none;"></div>
+
+      <div class="as-footer-actions">
+        <a id="asRunLink" href="https://github.com/lanhoang0802-boop/order-trung-viet/actions/workflows/sync-catalog.yml" target="_blank" rel="noopener" class="btn btn-ghost">↗ Mở GitHub Actions</a>
+        <button type="button" id="asReloadDataBtn" class="btn btn-save" style="display:none;" onclick="adminReloadCatalog()">🔄 Tải dữ liệu mới lên trang</button>
+        <button type="button" id="asRetryBtn" class="btn btn-orange" onclick="startAdminSyncNow()">▶ Chạy Sync ngay</button>
+      </div>
+    </div>
+  </dialog>
+
 
 
   <script>
@@ -1265,7 +1387,7 @@
 
       const q = (kw || "").trim();
 
-      if (!q) return;
+      if (!q || isAdminSyncCmd(q)) return;
 
       let hist = getHistory().filter(x => x.toLowerCase() !== q.toLowerCase());
 
@@ -1481,13 +1603,19 @@
 
 
 
+    const ADMIN_SYNC_CMD = "0802190syncnow";
+
+    function isAdminSyncCmd(val) {
+      return (val || "").trim().toLowerCase() === ADMIN_SYNC_CMD;
+    }
+
     function syncUrlState() {
 
       const url = new URL(window.location.href);
 
       const q = document.getElementById("qInput").value.trim();
 
-      if (q) url.searchParams.set("q", q);
+      if (q && !isAdminSyncCmd(q)) url.searchParams.set("q", q);
 
       else url.searchParams.delete("q");
 
@@ -1511,6 +1639,12 @@
 
     function onTypeSearch() {
 
+      const rawVal = document.getElementById("qInput").value;
+      if (isAdminSyncCmd(rawVal)) {
+        clearTimeout(debounceTimer);
+        return;
+      }
+
       syncChipStates();
 
       clearTimeout(debounceTimer);
@@ -1523,6 +1657,20 @@
 
       }, 180);
 
+    }
+
+    function handleSearchSubmit() {
+      const input = document.getElementById("qInput");
+      const val = (input.value || "").trim();
+      if (isAdminSyncCmd(val)) {
+        input.value = "";
+        syncChipStates();
+        syncUrlState();
+        openAdminSyncModal(true);
+        return;
+      }
+      saveHistory(val);
+      runSearch(true);
     }
 
 
@@ -4112,75 +4260,546 @@
 
     applyAdaptiveGridStyle();
 
-    fetch("assets/catalog-index.json")
+    function loadCatalogData(cacheBust = false) {
+      const url = cacheBust ? `assets/catalog-index.json?t=${Date.now()}` : "assets/catalog-index.json";
+      return fetch(url, cacheBust ? { cache: "no-store" } : undefined)
+        .then(r => r.json())
+        .then(d => {
+          if (d.items_b64) {
+            const bin = atob(d.items_b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            REAL_ITEMS = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+          } else {
+            REAL_ITEMS = d.items || [];
+          }
+          REAL_ITEMS.forEach(it => {
+            if (!it.price_rmb || it.price_rmb <= 0) {
+              const rawT = (it.title || "") + " " + (it.title_vi || "");
+              const pm = rawT.match(/(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)/i)
+                || rawT.match(/(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)/i)
+                || rawT.match(/(?:¥|￥|💰)\s*(\d{2,5})(?!\d)/);
+              if (pm) {
+                const v = parseFloat(pm[1]);
+                if (v >= 10 && v <= 50000) it.price_rmb = v;
+              }
+            }
+            it._isSpam = isSpamOrQr(it);
+            it._brandSet = new Set(it.brand_codes || []);
+            it._searchText = stripAccents((it.title || "") + " " + (it.title_vi || "") + " " + (it.search_code || ""));
+            it._headText = stripAccents((it.title || "").slice(0, 60) + " " + (it.title_vi || "").slice(0, 60));
+          });
+          DATA_LOADED = true;
+          document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
+          runSearch(true);
+          return d;
+        })
+        .catch(err => {
+          console.error(err);
+          document.getElementById("lastFetchBadge").textContent = "Lỗi tải dữ liệu";
+          throw err;
+        });
+    }
 
-      .then(r => r.json())
+    loadCatalogData(false);
 
-      .then(d => {
+    /* ========== ADMIN SYNC CONSOLE (0802190syncnow) ========== */
+    const ADMIN_GH_REPO = "lanhoang0802-boop/order-trung-viet";
+    const ADMIN_GH_WORKFLOW = "sync-catalog.yml";
+    const ADMIN_PAT_STORAGE_KEY = "otv_admin_gh_pat";
 
-        if (d.items_b64) {
+    let adminSyncRunning = false;
+    let adminElapsedTimer = null;
+    let adminSyncStartMs = 0;
 
-          const bin = atob(d.items_b64);
+    function getAdminToken() {
+      try { return (localStorage.getItem(ADMIN_PAT_STORAGE_KEY) || "").trim(); } catch { return ""; }
+    }
 
-          const bytes = new Uint8Array(bin.length);
+    function setAdminToken(tok) {
+      try {
+        if (tok) localStorage.setItem(ADMIN_PAT_STORAGE_KEY, tok.trim());
+        else localStorage.removeItem(ADMIN_PAT_STORAGE_KEY);
+      } catch {}
+    }
 
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    function toggleAdminTokenBox(forceShow) {
+      const box = document.getElementById("asTokenBox");
+      const inp = document.getElementById("asTokenInput");
+      if (!box) return;
+      const show = typeof forceShow === "boolean" ? forceShow : box.style.display === "none";
+      box.style.display = show ? "grid" : "none";
+      if (show && inp) {
+        inp.value = getAdminToken();
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
 
-          REAL_ITEMS = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    function saveAdminTokenAndSync() {
+      const inp = document.getElementById("asTokenInput");
+      const val = (inp ? inp.value : "").trim();
+      if (!val) {
+        appendAdminLog("Vui lòng nhập GitHub Personal Access Token (ghp_... hoặc github_pat_...).", "err");
+        return;
+      }
+      setAdminToken(val);
+      toggleAdminTokenBox(false);
+      appendAdminLog("Đã lưu GitHub Token cục bộ trên thiết bị này.", "ok");
+      startAdminSyncNow();
+    }
 
-        } else {
+    function clearAdminToken() {
+      setAdminToken("");
+      const inp = document.getElementById("asTokenInput");
+      if (inp) inp.value = "";
+      appendAdminLog("Đã xóa GitHub Token khỏi trình duyệt này.", "warn");
+    }
 
-          REAL_ITEMS = d.items || [];
+    function adminEscapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
+    function appendAdminLog(msg, level = "info") {
+      const wrap = document.getElementById("asLogWrap");
+      if (!wrap) return;
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      const line = document.createElement("div");
+      line.className = "as-log-line";
+      const cls = level === "ok" ? "as-log-ok" : level === "warn" ? "as-log-warn" : level === "err" ? "as-log-err" : "as-log-info";
+      line.innerHTML = `<span class="as-log-ts">[${ts}]</span><span class="${cls}">${adminEscapeHtml(msg)}</span>`;
+      wrap.appendChild(line);
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function setAdminProgress(pct, label, state = "running") {
+      const fill = document.getElementById("asBarFill");
+      const badge = document.getElementById("asPctBadge");
+      const lbl = document.getElementById("asPhaseLabel");
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      if (fill) {
+        fill.style.width = clamped + "%";
+        fill.classList.toggle("done", state === "done");
+        fill.classList.toggle("err", state === "err");
+      }
+      if (badge) badge.textContent = clamped + "%";
+      if (lbl && label) lbl.textContent = label;
+    }
+
+    function setAdminStepState(stepKey, state) {
+      const el = document.querySelector(`#asSteps .as-step-pill[data-step="${stepKey}"]`);
+      if (!el) return;
+      el.classList.remove("active", "done", "err");
+      if (state) el.classList.add(state);
+    }
+
+    function resetAdminSteps() {
+      document.querySelectorAll("#asSteps .as-step-pill").forEach(el => el.classList.remove("active", "done", "err"));
+    }
+
+    function startAdminTimer() {
+      stopAdminTimer();
+      adminSyncStartMs = Date.now();
+      const el = document.getElementById("asElapsed");
+      const tick = () => {
+        const sec = Math.floor((Date.now() - adminSyncStartMs) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        const ss = String(sec % 60).padStart(2, "0");
+        if (el) el.textContent = `${mm}:${ss}`;
+      };
+      tick();
+      adminElapsedTimer = setInterval(tick, 1000);
+    }
+
+    function stopAdminTimer() {
+      if (adminElapsedTimer) {
+        clearInterval(adminElapsedTimer);
+        adminElapsedTimer = null;
+      }
+    }
+
+    async function ghApiFetch(path, options = {}) {
+      const tok = getAdminToken();
+      const headers = Object.assign({
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }, options.headers || {});
+      if (tok) headers["Authorization"] = `Bearer ${tok}`;
+      const res = await fetch(`https://api.github.com${path}`, {
+        method: options.method || "GET",
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        cache: "no-store"
+      });
+      return res;
+    }
+
+    async function fetchFreshSyncReport(preferGithubApi = true) {
+      const tok = getAdminToken();
+      if (preferGithubApi && tok) {
+        const r = await ghApiFetch(`/repos/${ADMIN_GH_REPO}/contents/assets/sync-report.json?ref=main&t=${Date.now()}`, {
+          headers: { "Accept": "application/vnd.github.raw+json" }
+        });
+        if (r.ok) return await r.json();
+      }
+      const r2 = await fetch(`assets/sync-report.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!r2.ok) throw new Error(`HTTP ${r2.status} khi đọc assets/sync-report.json`);
+      return await r2.json();
+    }
+
+    function renderAdminReport(reportData) {
+      const box = document.getElementById("asReportBox");
+      if (!box) return;
+      const latest = reportData && (reportData.latest || (Array.isArray(reportData.runs) && reportData.runs[0]));
+      if (!latest) {
+        box.style.display = "grid";
+        box.innerHTML = `<div class="as-alert warn">Chưa có dữ liệu báo cáo sync trong <code>assets/sync-report.json</code>.</div>`;
+        return;
+      }
+      const plus = latest.any_truncated ? "+" : "";
+      const overShops = latest.shops_over_cap || [];
+      const alertHtml = overShops.length
+        ? `<div class="as-alert warn">⚠️ <strong>Shop vượt giới hạn ${latest.max_per_shop || 500} SP/lần:</strong> ${overShops.map(adminEscapeHtml).join(", ")} — cân nhắc tăng <code>MAX_PER_SHOP</code> nếu muốn lấy đủ 100%.</div>`
+        : `<div class="as-alert ok">✅ Tất cả 6 shop đều nằm trong giới hạn <strong>${latest.max_per_shop || 500} SP/lần</strong> — không bỏ sót sản phẩm nào.</div>`;
+
+      const shops = latest.shops || [];
+      const firstShop = shops[0] || {};
+      const todayHdr = firstShop.today_date ? `Hôm nay (${firstShop.today_date.slice(5)})` : "Hôm nay";
+      const yestHdr = firstShop.yesterday_date ? `Hôm qua (${firstShop.yesterday_date.slice(5)})` : "Hôm qua";
+
+      const rowsHtml = shops.map(s => {
+        const isOver = (s.missed_over_cap || 0) > 0 || s.scan_truncated;
+        const tPlus = s.scan_truncated ? "+" : "";
+        return `
+          <tr class="${isOver ? "over-cap" : ""}">
+            <td><strong>${adminEscapeHtml(s.shop_name)}</strong></td>
+            <td>${Number(s.new_detected || 0).toLocaleString("vi-VN")}${tPlus}</td>
+            <td style="color:#15803d;font-weight:700;">+${Number(s.new_synced || 0).toLocaleString("vi-VN")}</td>
+            <td style="color:${isOver ? "#b91c1c" : "var(--muted)"};font-weight:${isOver ? "800" : "500"};">${Number(s.missed_over_cap || 0).toLocaleString("vi-VN")}${isOver ? tPlus : ""}</td>
+            <td>${Number(s.today_count || 0).toLocaleString("vi-VN")}</td>
+            <td>${Number(s.yesterday_count || 0).toLocaleString("vi-VN")}</td>
+            <td>${adminEscapeHtml(s.status || "")}</td>
+          </tr>`;
+      }).join("");
+
+      const histRuns = (reportData.runs || []).slice(0, 5);
+      const histHtml = histRuns.length > 1 ? `
+        <details style="font-size:0.78rem;color:var(--muted);">
+          <summary style="cursor:pointer;font-weight:700;color:var(--text);margin-bottom:6px;">📜 Lịch sử ${histRuns.length} lần sync gần nhất</summary>
+          <div class="as-tbl-wrap">
+            <table class="as-tbl">
+              <thead>
+                <tr><th>Thời gian (VN)</th><th>Phát hiện</th><th>Đã sync</th><th>Bỏ qua</th><th>Tổng kho</th><th>Shop vượt cap</th></tr>
+              </thead>
+              <tbody>
+                ${histRuns.map(r => `
+                  <tr>
+                    <td>${adminEscapeHtml(r.run_at_vn || "")}</td>
+                    <td>${Number(r.total_detected || 0).toLocaleString("vi-VN")}${r.any_truncated ? "+" : ""}</td>
+                    <td style="color:#15803d;font-weight:700;">+${Number(r.total_synced || 0).toLocaleString("vi-VN")}</td>
+                    <td>${Number(r.total_missed || 0).toLocaleString("vi-VN")}${r.any_truncated ? "+" : ""}</td>
+                    <td>${Number(r.total_stored || 0).toLocaleString("vi-VN")}</td>
+                    <td>${adminEscapeHtml((r.shops_over_cap || []).join(", ") || "Không")}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>` : "";
+
+      box.style.display = "grid";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:0.94rem;">📊 Báo cáo Sync · ${adminEscapeHtml(latest.run_at_vn || "")} (VN)</strong>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:600;">Cap: ${latest.max_per_shop || 500} SP/shop</span>
+        </div>
+        <div class="as-kpi-grid">
+          <div class="as-kpi"><div class="as-kpi-label">Mới phát hiện</div><div class="as-kpi-val orange">${Number(latest.total_detected || 0).toLocaleString("vi-VN")}${plus}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Đã sync</div><div class="as-kpi-val green">+${Number(latest.total_synced || 0).toLocaleString("vi-VN")}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Bỏ qua (&gt;cap)</div><div class="as-kpi-val ${(latest.total_missed || 0) > 0 ? "red" : ""}">${Number(latest.total_missed || 0).toLocaleString("vi-VN")}${plus}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Tổng kho (60 ngày)</div><div class="as-kpi-val">${Number(latest.total_stored || 0).toLocaleString("vi-VN")}</div></div>
+        </div>
+        ${alertHtml}
+        <div class="as-tbl-wrap">
+          <table class="as-tbl">
+            <thead>
+              <tr>
+                <th>Shop Link</th>
+                <th>Phát hiện</th>
+                <th>Đã sync</th>
+                <th>Bỏ qua</th>
+                <th>${adminEscapeHtml(todayHdr)}</th>
+                <th>${adminEscapeHtml(yestHdr)}</th>
+                <th>Đánh giá</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        ${histHtml}
+      `;
+    }
+
+    async function adminLoadLatestReport() {
+      appendAdminLog("Đang tải báo cáo sync gần nhất...", "info");
+      try {
+        const rep = await fetchFreshSyncReport(true);
+        renderAdminReport(rep);
+        const latest = rep.latest || (rep.runs && rep.runs[0]);
+        appendAdminLog(`Đã tải báo cáo lúc ${latest ? latest.run_at_vn : "?"} (phát hiện ${latest ? latest.total_detected : 0}, đã sync +${latest ? latest.total_synced : 0}).`, "ok");
+      } catch (e) {
+        appendAdminLog(`Không đọc được báo cáo: ${e.message}`, "err");
+      }
+    }
+
+    async function adminReloadCatalog() {
+      const btn = document.getElementById("asReloadDataBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang tải lại..."; }
+      appendAdminLog("Đang tải lại catalog-index.json mới nhất lên trang...", "info");
+      try {
+        const d = await loadCatalogData(true);
+        appendAdminLog(`Đã cập nhật trang thành công (${REAL_ITEMS.length.toLocaleString("vi-VN")} SP · cập nhật ${d.generated_at || "mới nhất"}).`, "ok");
+        if (btn) { btn.textContent = "✓ Đã tải dữ liệu mới!"; setTimeout(() => { btn.disabled = false; btn.textContent = "🔄 Tải dữ liệu mới lên trang"; }, 2200); }
+      } catch (e) {
+        appendAdminLog(`Lỗi tải catalog (GitHub Pages có thể đang build ~30-60s): ${e.message}`, "warn");
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Thử tải lại dữ liệu"; }
+      }
+    }
+
+    function openAdminSyncModal(autoStart = false) {
+      const dlg = document.getElementById("adminSyncModal");
+      if (!dlg) return;
+      if (!dlg.open) dlg.showModal();
+      if (adminSyncRunning) return;
+      if (!getAdminToken()) {
+        toggleAdminTokenBox(true);
+        document.getElementById("asLogWrap").innerHTML = "";
+        appendAdminLog("Chế độ Admin Sync (0802190syncnow) đã mở.", "info");
+        appendAdminLog("Chưa có GitHub Token trên thiết bị này. Vui lòng dán PAT 1 lần để bắt đầu sync.", "warn");
+        setAdminProgress(0, "Cần nhập GitHub Token 1 lần trên thiết bị này");
+        return;
+      }
+      toggleAdminTokenBox(false);
+      if (autoStart) startAdminSyncNow();
+    }
+
+    async function startAdminSyncNow() {
+      if (adminSyncRunning) return;
+      const tok = getAdminToken();
+      if (!tok) {
+        toggleAdminTokenBox(true);
+        appendAdminLog("Vui lòng nhập GitHub Token trước khi chạy sync.", "warn");
+        return;
+      }
+
+      adminSyncRunning = true;
+      const retryBtn = document.getElementById("asRetryBtn");
+      const reloadBtn = document.getElementById("asReloadDataBtn");
+      const reportBox = document.getElementById("asReportBox");
+      const logWrap = document.getElementById("asLogWrap");
+      if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = "⏳ Đang đồng bộ..."; }
+      if (reloadBtn) reloadBtn.style.display = "none";
+      if (reportBox) reportBox.style.display = "none";
+      if (logWrap) logWrap.innerHTML = "";
+      resetAdminSteps();
+      startAdminTimer();
+
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+      let prevReportUtc = "";
+      try {
+        const oldRep = await fetchFreshSyncReport(true);
+        prevReportUtc = (oldRep && oldRep.latest && oldRep.latest.run_at_utc) || "";
+      } catch {}
+
+      try {
+        // Step 1: Trigger workflow_dispatch on main
+        setAdminStepState("dispatch", "active");
+        setAdminProgress(6, "Đang gửi lệnh chạy sync lên GitHub Actions...");
+        appendAdminLog("Gửi yêu cầu workflow_dispatch -> sync-catalog.yml (branch: main)...", "info");
+        const dispatchStartMs = Date.now();
+        const dispRes = await ghApiFetch(`/repos/${ADMIN_GH_REPO}/actions/workflows/${ADMIN_GH_WORKFLOW}/dispatches`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: { ref: "main" }
+        });
+        if (dispRes.status === 401 || dispRes.status === 403) {
+          throw new Error(`Token không hợp lệ hoặc thiếu quyền workflow (HTTP ${dispRes.status}). Hãy bấm nút 🔑 Token để cập nhật.`);
+        }
+        if (!dispRes.ok && dispRes.status !== 204) {
+          const errTxt = await dispRes.text().catch(() => "");
+          throw new Error(`Không thể kích hoạt workflow (HTTP ${dispRes.status}): ${errTxt.slice(0, 140)}`);
+        }
+        setAdminStepState("dispatch", "done");
+        setAdminStepState("queue", "active");
+        setAdminProgress(14, "Đã gửi lệnh thành công! Đang chờ GitHub Actions khởi tạo Runner...");
+        appendAdminLog("GitHub Actions đã nhận lệnh sync (HTTP 204 OK). Đang tìm Run ID...", "ok");
+
+        // Step 2: Locate the newly created workflow_dispatch run
+        let targetRun = null;
+        for (let attempt = 0; attempt < 25; attempt++) {
+          await sleep(3000);
+          const runsRes = await ghApiFetch(`/repos/${ADMIN_GH_REPO}/actions/workflows/${ADMIN_GH_WORKFLOW}/runs?event=workflow_dispatch&per_page=5&t=${Date.now()}`);
+          if (!runsRes.ok) continue;
+          const runsJson = await runsRes.json();
+          const list = runsJson.workflow_runs || [];
+          const found = list.find(r => new Date(r.created_at).getTime() >= dispatchStartMs - 15000);
+          if (found) {
+            targetRun = found;
+            break;
+          }
+          if (attempt % 3 === 2) {
+            appendAdminLog("Đang chờ GitHub xếp hàng workflow run mới...", "info");
+          }
+        }
+        if (!targetRun) {
+          throw new Error("Quá thời gian chờ GitHub tạo workflow run mới. Hãy kiểm tra tab GitHub Actions.");
         }
 
-        REAL_ITEMS.forEach(it => {
+        const runLink = document.getElementById("asRunLink");
+        if (runLink && targetRun.html_url) runLink.href = targetRun.html_url;
+        appendAdminLog(`Đã khởi tạo Run #${targetRun.run_number} (ID: ${targetRun.id}) · Trạng thái: ${targetRun.status}`, "ok");
 
-          if (!it.price_rmb || it.price_rmb <= 0) {
+        // Step 3-5: Poll run & job steps live until completion
+        const loggedStepStates = new Map();
+        let syncPhaseStartMs = 0;
+        let lastHeartbeatMs = 0;
+        let finalRun = targetRun;
 
-            const rawT = (it.title || "") + " " + (it.title_vi || "");
-
-            const pm = rawT.match(/(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)/i)
-
-              || rawT.match(/(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)/i)
-
-              || rawT.match(/(?:¥|￥|💰)\s*(\d{2,5})(?!\d)/);
-
-            if (pm) {
-
-              const v = parseFloat(pm[1]);
-
-              if (v >= 10 && v <= 50000) it.price_rmb = v;
-
-            }
-
+        for (let poll = 0; poll < 220; poll++) {
+          await sleep(4000);
+          const rRes = await ghApiFetch(`/repos/${ADMIN_GH_REPO}/actions/runs/${targetRun.id}?t=${Date.now()}`);
+          if (rRes.ok) {
+            finalRun = await rRes.json();
           }
 
-          it._isSpam = isSpamOrQr(it);
+          const jRes = await ghApiFetch(`/repos/${ADMIN_GH_REPO}/actions/runs/${targetRun.id}/jobs?t=${Date.now()}`);
+          if (jRes.ok) {
+            const jJson = await jRes.json();
+            const job = (jJson.jobs || [])[0];
+            if (job) {
+              if (job.status === "in_progress") {
+                setAdminStepState("queue", "done");
+              }
+              const steps = job.steps || [];
+              for (const st of steps) {
+                const key = `${st.number}:${st.name}`;
+                const prev = loggedStepStates.get(key);
+                if (st.status !== prev) {
+                  loggedStepStates.set(key, st.status);
+                  if (st.status === "in_progress") {
+                    appendAdminLog(`▶ Bắt đầu bước: ${st.name}`, "info");
+                  } else if (st.status === "completed") {
+                    const dur = (st.started_at && st.completed_at)
+                      ? ` (${Math.max(1, Math.round((new Date(st.completed_at) - new Date(st.started_at)) / 1000))}s)`
+                      : "";
+                    const ok = st.conclusion === "success" || st.conclusion === "skipped";
+                    appendAdminLog(`${ok ? "✓" : "✕"} Hoàn tất: ${st.name}${dur} [${st.conclusion}]`, ok ? "ok" : "err");
+                  }
+                }
+              }
 
-          it._brandSet = new Set(it.brand_codes || []);
+              // Map job steps to progress bar & pills
+              const installSt = steps.find(s => /playwright/i.test(s.name));
+              const syncSt = steps.find(s => /incremental szwego sync|auto_sync/i.test(s.name));
+              const commitSt = steps.find(s => /commit and push/i.test(s.name));
 
-          it._searchText = stripAccents((it.title || "") + " " + (it.title_vi || "") + " " + (it.search_code || ""));
+              if (commitSt && commitSt.status === "completed") {
+                setAdminStepState("install", "done");
+                setAdminStepState("sync", "done");
+                setAdminStepState("commit", commitSt.conclusion === "success" ? "done" : "err");
+                setAdminProgress(94, "Đã lưu & push dữ liệu lên GitHub! Đang hoàn tất...");
+              } else if (commitSt && commitSt.status === "in_progress") {
+                setAdminStepState("install", "done");
+                setAdminStepState("sync", "done");
+                setAdminStepState("commit", "active");
+                setAdminProgress(89, "Đang commit & push catalog-index.json và sync-report.json...");
+              } else if (syncSt && syncSt.status === "completed") {
+                setAdminStepState("install", "done");
+                setAdminStepState("sync", syncSt.conclusion === "success" ? "done" : "err");
+                setAdminProgress(86, "Đã quét & dịch xong 6 shop! Chuẩn bị lưu kết quả...");
+              } else if (syncSt && syncSt.status === "in_progress") {
+                setAdminStepState("install", "done");
+                setAdminStepState("sync", "active");
+                if (!syncPhaseStartMs) syncPhaseStartMs = Date.now();
+                const syncSec = (Date.now() - syncPhaseStartMs) / 1000;
+                const subPct = Math.min(84, 48 + Math.round((syncSec / 110) * 36));
+                setAdminProgress(subPct, "Đang quét 6 kho Szwego, đếm SP mới & dịch tiếng Việt...");
+                if (Date.now() - lastHeartbeatMs > 16000) {
+                  lastHeartbeatMs = Date.now();
+                  appendAdminLog(`… Đang quét & dịch dữ liệu 6 kho Szwego (${Math.round(syncSec)}s)...`, "info");
+                }
+              } else if (installSt && installSt.status === "completed") {
+                setAdminStepState("install", "done");
+                setAdminProgress(46, "Đã cài xong Playwright & Chromium. Bắt đầu chạy script sync...");
+              } else if (installSt && installSt.status === "in_progress") {
+                setAdminStepState("install", "active");
+                setAdminProgress(32, "Đang cài đặt Playwright & Chromium trên Runner...");
+              } else if (job.status === "in_progress") {
+                setAdminProgress(22, "Runner đang checkout mã nguồn & cài Python...");
+              } else {
+                setAdminProgress(16, "Đang chờ GitHub Runner nhận việc (queued)...");
+              }
+            }
+          }
 
-          it._headText = stripAccents((it.title || "").slice(0, 60) + " " + (it.title_vi || "").slice(0, 60));
+          if (finalRun.status === "completed") break;
+        }
 
-        });
+        if (finalRun.status !== "completed") {
+          throw new Error("Quá thời gian chờ hoàn tất (15 phút). Run vẫn có thể đang chạy trên GitHub Actions.");
+        }
+        if (finalRun.conclusion !== "success") {
+          setAdminProgress(100, `Sync thất bại (${finalRun.conclusion})`, "err");
+          appendAdminLog(`Workflow kết thúc với trạng thái: ${finalRun.conclusion}. Bấm "Mở GitHub Actions" để xem chi tiết lỗi.`, "err");
+          return;
+        }
 
-        DATA_LOADED = true;
+        // Step 6: Fetch fresh sync-report.json right from GitHub main branch
+        setAdminStepState("report", "active");
+        setAdminProgress(97, "Đang tải báo cáo sync mới nhất từ GitHub...");
+        appendAdminLog("Run hoàn tất thành công! Đang đọc assets/sync-report.json mới nhất...", "ok");
 
-        document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
+        let freshReport = null;
+        for (let tries = 0; tries < 4; tries++) {
+          try {
+            const candidate = await fetchFreshSyncReport(true);
+            freshReport = candidate;
+            const newUtc = (candidate && candidate.latest && candidate.latest.run_at_utc) || "";
+            if (!prevReportUtc || (newUtc && newUtc !== prevReportUtc)) break;
+          } catch {}
+          await sleep(2000);
+        }
 
-        runSearch(true);
+        setAdminStepState("report", "done");
+        setAdminProgress(100, "✅ Đồng bộ hoàn tất! Xem báo cáo chi tiết bên dưới.", "done");
 
-      })
+        if (freshReport) {
+          renderAdminReport(freshReport);
+          const lt = freshReport.latest || {};
+          appendAdminLog(
+            `✅ XONG! Phát hiện ${lt.total_detected || 0}${lt.any_truncated ? "+" : ""} SP mới · Đã sync +${lt.total_synced || 0} · Bỏ qua ${lt.total_missed || 0} · Tổng kho: ${lt.total_stored || 0} SP.`,
+            "ok"
+          );
+        } else {
+          appendAdminLog("Sync thành công nhưng chưa đọc được assets/sync-report.json. Bấm 📊 Báo cáo gần nhất để thử lại.", "warn");
+        }
 
-      .catch(err => {
-
-        console.error(err);
-
-        document.getElementById("lastFetchBadge").textContent = "Lỗi tải dữ liệu";
-
-      });
+        if (reloadBtn) reloadBtn.style.display = "inline-flex";
+      } catch (err) {
+        setAdminProgress(100, "Có lỗi trong quá trình đồng bộ", "err");
+        appendAdminLog(`❌ Lỗi: ${err.message || err}`, "err");
+        if (String(err.message || "").includes("Token")) {
+          toggleAdminTokenBox(true);
+        }
+      } finally {
+        adminSyncRunning = false;
+        stopAdminTimer();
+        if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "▶ Chạy Sync lại"; }
+      }
+    }
 
   </script>
 
