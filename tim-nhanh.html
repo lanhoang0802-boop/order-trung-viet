@@ -213,71 +213,91 @@
 
 
 
-    /* Layout 5: Full Expand Grouped Product Cards */
+    /* Layout 5: Full Expand — Zero-Gap Continuous Color-Coded Grouping */
 
-    .grid-expand { display: flex; flex-direction: column; gap: 14px; }
+    .grid-expand { display: grid; grid-template-columns: repeat(var(--expand-cols, 8), minmax(0, 1fr)); column-gap: 0; row-gap: 8px; }
 
-    .expand-group { position: relative; background: #ffffff; border: 1.5px solid rgba(0, 0, 0, 0.1); border-left: 4px solid var(--orange); border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); display: flex; flex-direction: column; gap: 9px; transition: box-shadow 0.18s ease, border-color 0.18s ease; }
+    .expand-tile { --grp-c: #ea580c; --grp-bg: #fff7ed; position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--grp-bg); border-top: 3px solid var(--grp-c); border-bottom: 3px solid var(--grp-c); padding: 2.5px 1.5px; cursor: zoom-in; transition: filter 0.14s ease, transform 0.14s ease; }
 
-    .expand-group:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+    .expand-tile[data-gpal="0"] { --grp-c: #ea580c; --grp-bg: #fff7ed; }
+    .expand-tile[data-gpal="1"] { --grp-c: #2563eb; --grp-bg: #eff6ff; }
+    .expand-tile[data-gpal="2"] { --grp-c: #059669; --grp-bg: #ecfdf5; }
+    .expand-tile[data-gpal="3"] { --grp-c: #7c3aed; --grp-bg: #f5f3ff; }
+    .expand-tile[data-gpal="4"] { --grp-c: #e11d48; --grp-bg: #fff1f2; }
+    .expand-tile[data-gpal="5"] { --grp-c: #0891b2; --grp-bg: #ecfeff; }
 
-    .expand-group:nth-child(even) { background: #f8f8fa; border-left-color: #1d1d1f; }
+    .expand-tile.is-solo { margin: 0 2.5px; padding: 2.5px; border: 3px solid var(--grp-c); border-left-width: 2.5px; border-right-width: 2.5px; border-radius: 10px; }
 
-    .expand-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px dashed rgba(0, 0, 0, 0.1); }
+    .expand-tile.is-first { margin-left: 3px; padding-left: 2.5px; border-left: 3px solid var(--grp-c); border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
 
-    .expand-group-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1; }
+    .expand-tile.is-last { margin-right: 3px; padding-right: 2.5px; border-right: 3px solid var(--grp-c); border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
 
-    .expand-idx-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: var(--orange-soft); color: var(--orange); flex-shrink: 0; }
+    .expand-tile.is-wrap-out { margin-right: 2px; border-right: 2px dashed var(--grp-c); border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
 
-    .expand-group:nth-child(even) .expand-idx-pill { background: rgba(29, 29, 31, 0.1); color: #1d1d1f; }
+    .expand-tile.is-wrap-in { margin-left: 2px; border-left: 2px dashed var(--grp-c); border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
 
-    .expand-code-pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px; background: #18181b; color: #ffffff; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.01em; text-decoration: none; flex-shrink: 0; }
+    .expand-tile.is-group-hover { filter: brightness(1.03); box-shadow: inset 0 0 0 1.5px var(--grp-c); z-index: 2; }
 
-    .expand-code-pill:hover { background: var(--orange); }
+    .expand-pic { position: relative; width: 100%; flex: 1; aspect-ratio: 1/1; border-radius: 6px; overflow: hidden; background: #f3f4f6; }
 
-    .expand-price-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--orange); color: #ffffff; font-size: 0.74rem; font-weight: 800; flex-shrink: 0; }
+    .expand-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
 
-    .expand-price-pill.no-price { background: #e5e7eb; color: #525258; }
+    .expand-tile:hover .expand-pic img { transform: scale(1.04); }
 
-    .expand-count-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.12); color: var(--muted); font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
+    .exp-price { position: absolute; top: 4px; left: 4px; z-index: 3; background: var(--grp-c); color: #ffffff; padding: 2px 6px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; line-height: 1.25; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24); pointer-events: none; max-width: calc(100% - 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .expand-group-title { font-size: 0.78rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 120px; flex: 1 1 180px; cursor: pointer; }
+    .exp-price.no-price { background: rgba(24, 24, 27, 0.72); }
 
-    .expand-group-title:hover { color: var(--orange); }
+    .exp-count { position: absolute; top: 4px; right: 4px; z-index: 3; background: rgba(18, 18, 22, 0.72); color: #ffffff; padding: 1.5px 5px; border-radius: 999px; font-size: 0.58rem; font-weight: 800; line-height: 1.25; pointer-events: none; }
 
-    .expand-group-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .exp-num { position: absolute; bottom: 4px; left: 4px; z-index: 3; background: var(--grp-c); color: #ffffff; padding: 1px 5px; border-radius: 999px; font-size: 0.58rem; font-weight: 800; line-height: 1.25; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); pointer-events: none; opacity: 0.92; }
 
-    .expand-save-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--orange); background: #ffffff; color: #1d1d1f; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .exp-wrap-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; background: var(--grp-c); color: #ffffff; width: 13px; height: 22px; display: grid; place-items: center; font-size: 0.62rem; font-weight: 900; pointer-events: none; opacity: 0.9; }
 
-    .expand-save-pill:hover { background: var(--orange); color: #ffffff; }
+    .exp-wrap-arrow.out { right: 0; border-radius: 5px 0 0 5px; }
 
-    .expand-group-grid { display: grid; grid-template-columns: repeat(var(--expand-cols, 8), minmax(0, 1fr)); gap: 5px; }
+    .exp-wrap-arrow.in { left: 0; border-radius: 0 5px 5px 0; }
 
-    .expand-tile { position: relative; width: 100%; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; background: #f3f4f6; border: 1px solid rgba(0, 0, 0, 0.08); cursor: zoom-in; }
+    .exp-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 14px 4px 4px; background: linear-gradient(transparent, rgba(12, 12, 16, 0.84)); }
 
-    .expand-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
+    .exp-code { min-width: 0; flex: 1; background: rgba(18, 18, 22, 0.78); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.22); padding: 2px 5px; border-radius: 6px; font-size: 0.6rem; font-weight: 800; line-height: 1.2; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 
-    .expand-tile:hover img { transform: scale(1.03); }
+    a.exp-code:hover { background: var(--grp-c); border-color: transparent; }
 
-    .expand-num-tag { position: absolute; bottom: 4px; left: 4px; background: rgba(18, 18, 22, 0.68); color: #ffffff; padding: 1px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 700; line-height: 1.3; pointer-events: none; }
+    .exp-save { flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.92); color: #18181b; font-size: 0.66rem; display: grid; place-items: center; cursor: pointer; padding: 0; line-height: 1; }
 
-    .grid-expand.expand-dense .expand-group-grid { gap: 3px; }
+    .exp-save:hover { background: var(--grp-c); color: #ffffff; border-color: var(--grp-c); }
 
-    .grid-expand.expand-dense .expand-tile { border-radius: 5px; }
+    .expand-tile > .sel-check-badge { top: 4px; right: 4px; min-width: 20px; height: 20px; font-size: 0.62rem; }
 
-    .grid-expand.expand-dense .expand-num-tag { bottom: 2px; left: 2px; padding: 0 4px; font-size: 0.54rem; }
-
-    .expand-group > .sel-check-badge { top: -8px; right: 12px; }
+    /* Dense mode scaling (6-8 cols mobile / 13-20 cols desktop) */
+    .grid-expand.expand-dense { row-gap: 5px; }
+    .grid-expand.expand-dense .expand-tile { border-top-width: 2px; border-bottom-width: 2px; padding: 1.5px 1px; }
+    .grid-expand.expand-dense .expand-tile.is-solo { margin: 0 1.5px; padding: 1.5px; border-width: 2px; border-radius: 6px; }
+    .grid-expand.expand-dense .expand-tile.is-first { margin-left: 1.5px; padding-left: 1.5px; border-left-width: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+    .grid-expand.expand-dense .expand-tile.is-last { margin-right: 1.5px; padding-right: 1.5px; border-right-width: 2px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+    .grid-expand.expand-dense .expand-pic { border-radius: 4px; }
+    .grid-expand.expand-dense .exp-price { top: 2px; left: 2px; padding: 1px 4px; font-size: 0.52rem; }
+    .grid-expand.expand-dense .exp-count { top: 2px; right: 2px; padding: 1px 3px; font-size: 0.48rem; }
+    .grid-expand.expand-dense .exp-num { bottom: 2px; left: 2px; padding: 0 3px; font-size: 0.48rem; }
+    .grid-expand.expand-dense .exp-foot { padding: 8px 2px 2px; gap: 2px; }
+    .grid-expand.expand-dense .exp-code { font-size: 0.5rem; padding: 1px 3px; border-radius: 4px; }
+    .grid-expand.expand-dense .exp-save { width: 16px; height: 16px; font-size: 0.52rem; border-radius: 4px; }
+    .grid-expand.expand-dense .exp-wrap-arrow { width: 10px; height: 16px; font-size: 0.5rem; }
 
     @media (max-width: 720px) {
-      .grid-expand { gap: 10px; }
-      .expand-group { padding: 8px 9px 10px; border-radius: 13px; border-left-width: 3.5px; gap: 7px; }
-      .expand-group-head { padding-bottom: 6px; gap: 5px; }
-      .expand-idx-pill, .expand-code-pill, .expand-price-pill, .expand-count-pill { font-size: 0.66rem; padding: 2px 7px; }
-      .expand-save-pill { padding: 3px 8px; font-size: 0.68rem; }
-      .expand-group-title { flex-basis: 100%; font-size: 0.72rem; }
-      .expand-group-grid { gap: 4px; }
-      .expand-tile { border-radius: 6px; }
+      .grid-expand { row-gap: 6px; }
+      .expand-tile { border-top-width: 2.5px; border-bottom-width: 2.5px; padding: 2px 1px; }
+      .expand-tile.is-solo { margin: 0 2px; padding: 2px; border-width: 2.5px; border-left-width: 2px; border-right-width: 2px; border-radius: 8px; }
+      .expand-tile.is-first { margin-left: 2px; padding-left: 2px; border-left-width: 2.5px; border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+      .expand-tile.is-last { margin-right: 2px; padding-right: 2px; border-right-width: 2.5px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+      .expand-pic { border-radius: 5px; }
+      .exp-price { top: 3px; left: 3px; padding: 1px 5px; font-size: 0.58rem; }
+      .exp-count { top: 3px; right: 3px; padding: 1px 4px; font-size: 0.52rem; }
+      .exp-num { bottom: 3px; left: 3px; padding: 1px 4px; font-size: 0.52rem; }
+      .exp-foot { padding: 10px 3px 3px; gap: 2px; }
+      .exp-code { font-size: 0.54rem; padding: 1.5px 3px; }
+      .exp-save { width: 19px; height: 19px; font-size: 0.58rem; }
     }
 
 
@@ -1890,6 +1910,12 @@
 
 
 
+    function getEffectiveExpandCols() {
+      const isMob = window.innerWidth <= 720;
+      const maxC = isMob ? 8 : 20;
+      return Math.min(maxC, Math.max(3, expandCols));
+    }
+
     function onAdaptiveColsChange(val) {
 
       const n = Math.min(20, Math.max(3, parseInt(val, 10) || 8));
@@ -1926,6 +1952,18 @@
 
         }
 
+      } else if (currentLayout === 5) {
+
+        const minNeeded = Math.max(24, getEffectiveExpandCols() * 4);
+
+        if (visibleCount < minNeeded && visibleCount < filteredItems.length) {
+
+          visibleCount = Math.min(minNeeded, filteredItems.length);
+
+        }
+
+        renderItems();
+
       }
 
     }
@@ -1947,7 +1985,9 @@
 
       } else if (currentLayout === 5) {
 
-        visibleCount = Math.min(14, filteredItems.length || 14);
+        const minNeeded = Math.max(24, getEffectiveExpandCols() * 4);
+
+        visibleCount = Math.min(minNeeded, filteredItems.length || minNeeded);
 
       }
 
@@ -1963,15 +2003,24 @@
 
 
 
+    let lastExpandEffCols = getEffectiveExpandCols();
     window.addEventListener("resize", () => {
 
       if (currentLayout === 4 && window.innerWidth <= 720) {
 
-        setLayout(1, document.querySelector('.tab-btn[data-layout="1"]'));
+        setLayout(1);
 
       } else {
 
         applyAdaptiveGridStyle();
+
+        if (currentLayout === 5) {
+          const eff = getEffectiveExpandCols();
+          if (eff !== lastExpandEffCols) {
+            lastExpandEffCols = eff;
+            renderItems();
+          }
+        }
 
       }
 
@@ -2994,7 +3043,7 @@
 
     function runSearch(reset) {
 
-      if (reset) visibleCount = currentLayout === 4 ? Math.max(60, adaptiveCols * 6) : currentLayout === 5 ? 14 : INITIAL_LIMIT;
+      if (reset) visibleCount = currentLayout === 4 ? Math.max(60, adaptiveCols * 6) : currentLayout === 5 ? Math.max(24, getEffectiveExpandCols() * 4) : INITIAL_LIMIT;
 
       const q = document.getElementById("qInput").value;
 
@@ -3131,81 +3180,124 @@
 
       const selOrder = Array.from(selectedProducts.keys());
 
-      container.innerHTML = slice.map((it, idx) => {
+      if (currentLayout === 5) {
+        const effCols = getEffectiveExpandCols();
+        lastExpandEffCols = effCols;
+        const packed = packExpandItems(slice, effCols);
+        let cellIdx = 0;
+        const htmlParts = [];
 
-        const est = calcEstVnd(it.price_rmb);
+        packed.forEach((entry, gIdx) => {
+          const { it, origIdx, imgs } = entry;
+          const allImgs = imgs.length ? imgs : (it.image ? [it.image] : []);
+          const total = allImgs.length;
+          const pal = gIdx % 6;
+          const est = calcEstVnd(it.price_rmb);
+          const estCompact = calcCompactVnd(it.price_rmb);
+          const viTitle = translateCnTitle(it);
+          const code = it.search_code || (it.id || "").slice(-8);
+          const selIdx = selOrder.indexOf(it.id);
+          const isSel = selIdx !== -1;
+          const selCls = isSel ? " is-selected" : "";
+          const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
+          const priceLabel = estCompact ? `~${estCompact}` : "Hỏi giá";
+          const priceCls = estCompact ? "exp-price" : "exp-price no-price";
 
-        const estCompact = calcCompactVnd(it.price_rmb);
+          allImgs.forEach((src, pIdx) => {
+            const colPos = cellIdx % effCols;
+            const isSolo = total === 1;
+            const isFirst = !isSolo && pIdx === 0;
+            const isLast = !isSolo && pIdx === total - 1;
+            const isWrapOut = !isSolo && !isLast && colPos === effCols - 1;
+            const isWrapIn = !isSolo && !isFirst && colPos === 0;
+            cellIdx++;
 
-        const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
+            const cls = [
+              "expand-tile",
+              isSolo ? "is-solo" : "",
+              isFirst ? "is-first" : "",
+              isLast ? "is-last" : "",
+              isWrapOut ? "is-wrap-out" : "",
+              isWrapIn ? "is-wrap-in" : "",
+              selCls.trim()
+            ].filter(Boolean).join(" ");
 
-        const compactPriceBadge = estCompact ? `<span class="price-overlay">~${estCompact}</span>` : "";
+            const headBadges = pIdx === 0
+              ? `<span class="${priceCls}">${priceLabel}</span>${total > 1 ? `<span class="exp-count">1/${total}</span>` : ""}`
+              : `<span class="exp-num">${pIdx + 1}/${total}</span>`;
+            const footBar = pIdx === 0
+              ? `<div class="exp-foot"><a href="${it.link}" target="_blank" rel="noopener" class="exp-code" onclick="event.stopPropagation()" title="Mở bài gốc: ${code}">${code}</a><button type="button" class="exp-save" onclick="event.stopPropagation();openSaveDialog(${origIdx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button></div>`
+              : "";
+            const wrapArrow = (isWrapOut ? `<span class="exp-wrap-arrow out" aria-hidden="true">▸</span>` : "")
+              + (isWrapIn ? `<span class="exp-wrap-arrow in" aria-hidden="true">◂</span>` : "");
+            const firstSel = pIdx === 0 ? selBadge : "";
 
-        const viTitle = translateCnTitle(it);
+            htmlParts.push(
+              `<div class="${cls}" data-gpal="${pal}" data-prod-idx="${origIdx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle} (${pIdx + 1}/${total})" onclick="handleCardImgClick(event, ${origIdx}, ${pIdx})">${firstSel}<div class="expand-pic">${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}${headBadges}${footBar}${wrapArrow}</div></div>`
+            );
+          });
+        });
 
-        const miniThumbs = buildMiniThumbs(it, idx);
+        container.innerHTML = htmlParts.join("");
+      } else {
+        container.innerHTML = slice.map((it, idx) => {
 
-        const btns = buildButtons(it, idx);
+          const est = calcEstVnd(it.price_rmb);
 
-        const code = it.search_code || (it.id || "").slice(-8);
+          const estCompact = calcCompactVnd(it.price_rmb);
 
-        const imgCount = (it.images && it.images.length) ? it.images.length : (it.image ? 1 : 0);
+          const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
 
-        const multiBadge = imgCount > 1 ? `<span class="multi-badge">📷 ${imgCount}</span>` : "";
+          const compactPriceBadge = estCompact ? `<span class="price-overlay">~${estCompact}</span>` : "";
 
-        const selIdx = selOrder.indexOf(it.id);
+          const viTitle = translateCnTitle(it);
 
-        const isSel = selIdx !== -1;
+          const miniThumbs = buildMiniThumbs(it, idx);
 
-        const selCls = isSel ? " is-selected" : "";
+          const btns = buildButtons(it, idx);
 
-        const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
+          const code = it.search_code || (it.id || "").slice(-8);
+
+          const imgCount = (it.images && it.images.length) ? it.images.length : (it.image ? 1 : 0);
+
+          const multiBadge = imgCount > 1 ? `<span class="multi-badge">📷 ${imgCount}</span>` : "";
+
+          const selIdx = selOrder.indexOf(it.id);
+
+          const isSel = selIdx !== -1;
+
+          const selCls = isSel ? " is-selected" : "";
+
+          const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
 
 
 
-        if (currentLayout === 1) {
+          if (currentLayout === 1) {
 
-          const szTbl = renderSizeTableHtml(it);
+            const szTbl = renderSizeTableHtml(it);
 
-          const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
+            const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
 
-          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
+            return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
 
-        }
+          }
 
-        if (currentLayout === 3) {
+          if (currentLayout === 3) {
 
-          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+            return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
 
-        }
+          }
 
-        if (currentLayout === 4) {
+          if (currentLayout === 4) {
 
-          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code">${code}</div><div class="card-actions">${btns}</div></div></article>`;
+            return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code">${code}</div><div class="card-actions">${btns}</div></div></article>`;
 
-        }
+          }
 
-        if (currentLayout === 5) {
+          return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div class="lb2-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
 
-          const allImgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
-
-          const pricePill = est
-            ? `<span class="expand-price-pill">~${est}</span>`
-            : `<span class="expand-price-pill no-price">Hỏi giá</span>`;
-
-          const tilesHtml = allImgs.map((src, pIdx) => {
-
-            return `<div class="expand-tile" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (Ảnh ${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}<span class="expand-num-tag">${pIdx + 1}/${allImgs.length}</span></div>`;
-
-          }).join("");
-
-          return `<section class="expand-group${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="expand-group-head"><div class="expand-group-meta"><span class="expand-idx-pill">#${idx + 1}</span><a href="${it.link}" target="_blank" rel="noopener" class="expand-code-pill" onclick="event.stopPropagation()" title="Mở bài gốc">${code} ↗</a>${pricePill}<span class="expand-count-pill">📷 ${allImgs.length} ảnh</span><span class="expand-group-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx}, 0)">${viTitle}</span></div><div class="expand-group-actions"><button type="button" class="expand-save-pill" onclick="event.stopPropagation();openSaveDialog(${idx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️ Lưu sp</button></div></div><div class="expand-group-grid">${tilesHtml}</div></section>`;
-
-        }
-
-        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div class="lb2-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
-
-      }).join("");
+        }).join("");
+      }
 
       initOrderedImageQueue();
 
@@ -3215,7 +3307,7 @@
 
       const sentinel = document.getElementById("scrollSentinel");
 
-      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? 12 : STEP_SIZE;
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? Math.max(16, getEffectiveExpandCols() * 3) : STEP_SIZE;
 
       if (visibleCount < filteredItems.length) {
 
@@ -3229,11 +3321,74 @@
 
     }
 
+    function packExpandItems(slice, effCols) {
+      const cols = Math.max(2, effCols || 4);
+      const pool = slice.map((it, origIdx) => {
+        const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
+        return { it, origIdx, imgs, n: imgs.length || 1 };
+      });
+      const used = new Uint8Array(pool.length);
+      const ordered = [];
+      let cursor = 0;
+      let colPos = 0;
+
+      while (ordered.length < pool.length) {
+        while (cursor < pool.length && used[cursor]) cursor++;
+        if (cursor >= pool.length) break;
+
+        let pick = cursor;
+        const rem = colPos === 0 ? cols : (cols - colPos);
+
+        // When leftover slots remain on the current row and the next product is larger than rem,
+        // look ahead up to 10 products to pull in a 1-photo / small product that fits cleanly with zero blank space.
+        if (rem < cols && pool[cursor].n > rem) {
+          let exactIdx = -1;
+          let fitIdx = -1;
+          const limit = Math.min(pool.length, cursor + 10);
+          for (let j = cursor + 1; j < limit; j++) {
+            if (used[j]) continue;
+            const cnt = pool[j].n;
+            if (cnt === rem) { exactIdx = j; break; }
+            if (cnt < rem && fitIdx === -1) fitIdx = j;
+          }
+          if (exactIdx !== -1) pick = exactIdx;
+          else if (fitIdx !== -1) pick = fitIdx;
+        }
+
+        used[pick] = 1;
+        ordered.push(pool[pick]);
+        colPos = (colPos + pool[pick].n) % cols;
+      }
+      return ordered;
+    }
+
+    (function initExpandGroupHover() {
+      const container = document.getElementById("resultsContainer");
+      let activePid = null;
+      const clearHover = () => {
+        if (!activePid) return;
+        container.querySelectorAll(".expand-tile.is-group-hover").forEach(el => el.classList.remove("is-group-hover"));
+        activePid = null;
+      };
+      container.addEventListener("mouseover", (e) => {
+        if (currentLayout !== 5) return;
+        const tile = e.target.closest(".expand-tile");
+        const pid = tile ? tile.getAttribute("data-prod-id") : null;
+        if (pid === activePid) return;
+        clearHover();
+        if (pid) {
+          activePid = pid;
+          container.querySelectorAll(`.expand-tile[data-prod-id="${CSS.escape(pid)}"]`).forEach(el => el.classList.add("is-group-hover"));
+        }
+      });
+      container.addEventListener("mouseleave", clearHover);
+    })();
+
 
 
     function loadMore() {
 
-      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? 12 : STEP_SIZE;
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? Math.max(16, getEffectiveExpandCols() * 3) : STEP_SIZE;
 
       if (visibleCount < filteredItems.length) {
 
