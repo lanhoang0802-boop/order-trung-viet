@@ -74,11 +74,15 @@
 
     .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
 
-    .search-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 24px; margin-bottom: 22px; }
+    .search-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; display: grid; gap: 9px; }
 
-    .search-row { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
+    .search-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    .search-input { flex: 1; min-width: 0; padding: 11px 16px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 0.95rem; outline: none; background: #fff; }
+    .search-head h1 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    .search-row { display: flex; gap: 7px; flex-wrap: nowrap; align-items: center; }
+
+    .search-input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 0.92rem; outline: none; background: #fff; }
 
     .search-input:focus { border-color: var(--orange); }
 
@@ -94,9 +98,28 @@
 
     .btn-price { background: #fff7ed; color: #c2410c; border-color: #fed7aa; font-weight: 700; cursor: default; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+    /* Compact Unified Dropdown & Pill Toolbar */
+    .toolbar-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-    .chip { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .ctrl-select { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23525258' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1.5px solid rgba(0, 0, 0, 0.12); border-radius: 999px; padding: 7px 28px 7px 12px; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--text); cursor: pointer; outline: none; transition: border-color 0.15s, background-color 0.15s; min-height: 35px; }
+
+    .ctrl-select:focus, .ctrl-select:hover { border-color: var(--orange); }
+
+    .ctrl-select.active-filter { border-color: var(--orange); background-color: #fff7ed; color: #c2410c; }
+
+    .ctrl-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid rgba(0, 0, 0, 0.12); background: #fff; font-family: inherit; font-size: 0.79rem; font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap; min-height: 35px; transition: all 0.15s ease; }
+
+    .ctrl-pill:hover { border-color: var(--orange); color: var(--orange); }
+
+    .ctrl-pill.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+    .extra-drawer { display: none; padding-top: 8px; border-top: 1px dashed rgba(0, 0, 0, 0.1); gap: 8px; flex-direction: column; }
+
+    .extra-drawer.open { display: flex; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; align-items: center; }
+
+    .chip { padding: 5px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 
     .chip:hover { border-color: var(--orange); color: var(--orange); }
 
@@ -106,31 +129,29 @@
 
     .chip-hist { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
 
-    .controls-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-    .shop-filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; align-items: center; }
-    .shop-btn { padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--text); }
-    .shop-btn:hover { border-color: var(--orange); color: var(--orange); }
-    .shop-btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
-
-    .layout-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-
-    .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
-
-
-
     /* Desktop Adaptive Grid Mode & Slider (3 - 20 cols) */
 
     body.adaptive-wide .container { max-width: min(98vw, 2400px); }
 
-    .adaptive-slider-wrap { display: none; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .adaptive-slider-wrap { display: none; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.1); padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; min-height: 35px; margin-left: auto; }
 
     .adaptive-slider-wrap.show { display: inline-flex; }
 
-    .adaptive-slider-wrap input[type="range"] { width: 170px; accent-color: var(--orange); cursor: pointer; }
+    .adaptive-slider-wrap input[type="range"] { width: 130px; accent-color: var(--orange); cursor: pointer; }
 
-    .adaptive-col-badge { min-width: 54px; text-align: center; background: var(--orange); color: #fff; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .adaptive-col-badge { min-width: 48px; text-align: center; background: var(--orange); color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; }
+
+    @media (max-width: 720px) {
+      .search-panel { padding: 10px 10px; border-radius: 16px; gap: 7px; margin-bottom: 8px; }
+      .search-head h1 { font-size: 1.1rem; }
+      .search-input { padding: 8px 12px; font-size: 0.86rem; }
+      .search-row .btn { padding: 8px 12px; font-size: 0.8rem; }
+      .toolbar-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 5px; }
+      .ctrl-select { width: 100%; min-width: 0; font-size: 0.74rem; padding: 6px 24px 6px 9px; min-height: 33px; background-position: right 7px center; }
+      .ctrl-pill { padding: 6px 9px; font-size: 0.73rem; min-height: 33px; }
+      .adaptive-slider-wrap.allow-mobile.show { grid-column: 1 / -1; margin-left: 0; width: 100%; padding: 4px 10px; min-height: 31px; font-size: 0.74rem; }
+      .meta-strip { margin-bottom: 8px !important; font-size: 0.74rem !important; gap: 4px !important; }
+    }
 
 
 
@@ -505,17 +526,11 @@
 
       .collage-bar .btn { padding: 9px 12px; font-size: 0.78rem; }
 
-      .container { padding: 14px 10px 88px; }
+      .container { padding: 8px 10px 88px; }
 
-      .search-panel { padding: 14px 12px; border-radius: 18px; margin-bottom: 14px; }
+      .chips { flex-wrap: wrap; gap: 5px; }
 
-      .chips { flex-wrap: wrap; gap: 6px; }
-
-      .chip { padding: 5px 10px; font-size: 0.74rem; }
-
-      .layout-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
-
-      .tab-btn { padding: 8px 3px; font-size: 0.68rem; text-align: center; }
+      .chip { padding: 5px 9px; font-size: 0.72rem; }
 
       .grid-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 
@@ -818,98 +833,65 @@
 
     <div class="search-panel">
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
-
-        <h1 style="font-size:1.65rem;font-weight:800;">Tìm nhanh</h1>
-
-        <span id="lastFetchBadge" style="font-size:0.8rem;font-weight:700;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
-
+      <div class="search-head">
+        <h1>Tìm nhanh</h1>
+        <span id="lastFetchBadge" style="font-size:0.74rem;font-weight:700;color:var(--muted);background:#fff;padding:4px 10px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
       </div>
 
       <div class="search-row">
-
-        <input id="qInput" class="search-input" type="search" placeholder="Nhập từ khóa tìm kiếm: túi, giày, kính, áo, quần, thắt lưng..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSearchSubmit();}" />
-
-        <button class="btn btn-orange" onclick="handleSearchSubmit()">🔍 Tìm sản phẩm</button>
-
+        <input id="qInput" class="search-input" type="search" placeholder="Nhập từ khóa hoặc mã SP (túi, giày, 733406)..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSearchSubmit();}" />
+        <button class="btn btn-orange" onclick="handleSearchSubmit()">🔍 Tìm</button>
       </div>
 
-      <div class="chips" aria-label="Từ khóa gợi ý">
+      <div class="toolbar-row" aria-label="Bộ lọc và chế độ hiển thị">
+        <select id="shopSelect" class="ctrl-select" aria-label="Lọc theo kho hàng" onchange="setShopFilter(this.value)">
+          <option value="all">📦 Tất cả kho</option>
+          <option value="shoes">👟 Link giày</option>
+          <option value="clothes">👕 Link quần áo</option>
+          <option value="glasses">🕶️ Link kính</option>
+          <option value="bags">👜 Link túi</option>
+        </select>
 
-        <button class="chip" data-kw="túi" onclick="pickTag('túi')">túi (包)</button>
+        <select id="layoutSelect" class="ctrl-select" aria-label="Chọn chế độ hiển thị" onchange="setLayout(Number(this.value))">
+          <option value="1">⊞ Grid</option>
+          <option value="2">◫ 3 cột</option>
+          <option value="3">▥ 5 cột</option>
+          <option value="4" class="desktop-only-opt">▦ Adaptive</option>
+          <option value="5">⊟ Full Expand</option>
+        </select>
 
-        <button class="chip" data-kw="giày" onclick="pickTag('giày')">giày (鞋)</button>
+        <button type="button" id="saleToggleBtn" class="ctrl-pill" onclick="toggleSaleChip()" title="Lọc nhanh hàng giảm giá">🔥 Sale</button>
+        <button type="button" id="moreFiltersBtn" class="ctrl-pill" onclick="toggleExtraFilters()" aria-expanded="false">🏷️ Gợi ý ▾</button>
 
-        <button class="chip" data-kw="kính" onclick="pickTag('kính')">kính (眼镜/墨镜)</button>
-
-        <button class="chip" data-kw="áo" onclick="pickTag('áo')">áo (衣/T恤/外套)</button>
-
-        <button class="chip" data-kw="quần" onclick="pickTag('quần')">quần (裤/牛仔裤)</button>
-
-        <button class="chip" data-kw="thắt lưng" onclick="pickTag('thắt lưng')">thắt lưng (皮带/腰带)</button>
-
-        <button class="chip" data-kw="adidas" onclick="pickTag('adidas')">adidas (阿迪达斯)</button>
-
-        <button class="chip" data-kw="特价" onclick="pickTag('特价')">🔥 Giảm giá · 特价</button>
-
+        <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
+          <label id="adaptiveSliderLabel" for="adaptiveColSlider">Hình/dòng:</label>
+          <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
+          <span id="adaptiveColVal" class="adaptive-col-badge">8</span>
+        </div>
       </div>
 
-      <div id="historyBar" class="chips" style="display:none;margin-top:10px;"></div>
-
-    </div>
-
-
-
-    <div class="shop-filter-bar" role="group" aria-label="Lọc theo link nguồn">
-      <button class="shop-btn active" onclick="setShopFilter('all', this)">Tất cả kho</button>
-      <button class="shop-btn" onclick="setShopFilter('shoes', this)">👟 Link giày</button>
-      <button class="shop-btn" onclick="setShopFilter('clothes', this)">👕 Link quần áo</button>
-      <button class="shop-btn" onclick="setShopFilter('glasses', this)">🕶️ Link kính</button>
-      <button class="shop-btn" onclick="setShopFilter('bags', this)">👜 Link túi</button>
-    </div>
-
-    <div class="controls-bar">
-
-      <div class="layout-tabs">
-
-        <button class="tab-btn active" data-layout="1" onclick="setLayout(1, this)">Grid</button>
-
-        <button class="tab-btn" data-layout="2" onclick="setLayout(2, this)">3 cột</button>
-
-        <button class="tab-btn" data-layout="3" onclick="setLayout(3, this)">5 cột</button>
-
-        <button class="tab-btn desktop-only-tab" data-layout="4" onclick="setLayout(4, this)">⊞ Adaptive</button>
-
-        <button class="tab-btn" data-layout="5" onclick="setLayout(5, this)">⊟ <span class="hide-mob">Full </span>Expand</button>
-
-      </div>
-
-      <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
-
-        <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
-
-        <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
-
-        <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
-
+      <div id="extraFilterDrawer" class="extra-drawer">
+        <div class="chips" aria-label="Từ khóa gợi ý">
+          <button class="chip" data-kw="túi" onclick="pickTag('túi')">túi (包)</button>
+          <button class="chip" data-kw="giày" onclick="pickTag('giày')">giày (鞋)</button>
+          <button class="chip" data-kw="kính" onclick="pickTag('kính')">kính (眼镜/墨镜)</button>
+          <button class="chip" data-kw="áo" onclick="pickTag('áo')">áo (衣/T恤/外套)</button>
+          <button class="chip" data-kw="quần" onclick="pickTag('quần')">quần (裤/牛仔裤)</button>
+          <button class="chip" data-kw="thắt lưng" onclick="pickTag('thắt lưng')">thắt lưng (皮带)</button>
+          <button class="chip" data-kw="adidas" onclick="pickTag('adidas')">adidas</button>
+          <button class="chip" data-kw="特价" onclick="pickTag('特价')">🔥 Giảm giá · 特价</button>
+        </div>
+        <div id="historyBar" class="chips" style="display:none;"></div>
       </div>
 
     </div>
-
-
 
     <div class="meta-strip">
-
-      <div id="mappedInfo"></div>
-
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-
-        <span style="font-size:0.78rem;color:var(--muted);">💡 Nhấn giữ <strong>3 giây</strong> lên sản phẩm để chọn tạo Price Collage</span>
-
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div id="countInfo"></div>
-
+        <div id="mappedInfo"></div>
       </div>
-
+      <span style="font-size:0.73rem;color:var(--muted);">💡 Giữ <strong>3s</strong> tạo Price Collage</span>
     </div>
 
 
@@ -1368,9 +1350,37 @@
       bags: ["_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI", "_ZbTmLI3AfZFC9fW69kK6d5ySMdz3s9i0"]
     };
     function setShopFilter(key, btn) {
-      currentShopFilter = key;
-      document.querySelectorAll(".shop-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      currentShopFilter = key || "all";
+      const sel = document.getElementById("shopSelect");
+      if (sel) {
+        sel.value = currentShopFilter;
+        sel.classList.toggle("active-filter", currentShopFilter !== "all");
+      }
+      runSearch(true);
+    }
+
+    function toggleExtraFilters(forceOpen) {
+      const drawer = document.getElementById("extraFilterDrawer");
+      const btn = document.getElementById("moreFiltersBtn");
+      if (!drawer || !btn) return;
+      const open = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      btn.classList.toggle("active", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "🏷️ Gợi ý ▴" : "🏷️ Gợi ý ▾";
+    }
+
+    function toggleSaleChip() {
+      const input = document.getElementById("qInput");
+      const cur = (input.value || "").trim();
+      const hasSale = /(?:^|\s)(?:特价|sale|giam gia|giảm giá)(?:\s|$)/i.test(cur);
+      if (hasSale) {
+        input.value = cur.replace(/(?:^|\s)(?:特价|sale|giam gia|giảm giá)(?=\s|$)/gi, " ").replace(/\s+/g, " ").trim();
+      } else {
+        input.value = cur ? `${cur} 特价` : "特价";
+      }
+      syncChipStates();
+      syncUrlState();
       runSearch(true);
     }
 
@@ -1635,6 +1645,12 @@
         btn.style.outline = has ? "2px solid var(--orange)" : "";
 
       });
+
+      const saleBtn = document.getElementById("saleToggleBtn");
+      if (saleBtn) {
+        const hasSale = /(?:^|\s)(?:特价|sale|giam gia)(?:\s|$)/i.test(val);
+        saleBtn.classList.toggle("active", hasSale);
+      }
 
     }
 
@@ -1920,9 +1936,8 @@
 
       currentLayout = num;
 
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-
-      if (btn) btn.classList.add("active");
+      const lSel = document.getElementById("layoutSelect");
+      if (lSel) lSel.value = String(currentLayout);
 
       if (currentLayout === 4) {
 
@@ -4285,11 +4300,13 @@
 
     }
 
-    document.querySelectorAll(".tab-btn").forEach(b => {
-
-      b.classList.toggle("active", Number(b.getAttribute("data-layout")) === currentLayout);
-
-    });
+    const initLayoutSel = document.getElementById("layoutSelect");
+    if (initLayoutSel) {
+      if (window.innerWidth <= 720) {
+        initLayoutSel.querySelectorAll(".desktop-only-opt").forEach(o => o.remove());
+      }
+      initLayoutSel.value = String(currentLayout);
+    }
 
     applyAdaptiveGridStyle();
 

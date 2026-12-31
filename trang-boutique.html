@@ -52,9 +52,11 @@
     .nav-links a { color: var(--muted); text-decoration: none; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); }
     .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
-    .search-panel { background: rgba(253, 241, 244, 0.86); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 24px; padding: 24px; margin-bottom: 22px; box-shadow: 0 10px 30px rgba(212, 106, 132, 0.08); }
-    .search-row { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
-    .search-input { flex: 1; min-width: 0; padding: 11px 16px; border-radius: 999px; border: 1.5px solid rgba(212, 106, 132, 0.28); font-size: 0.95rem; outline: none; background: #fff; color: var(--text); transition: border-color 0.22s ease, box-shadow 0.22s ease; }
+    .search-panel { background: rgba(253, 241, 244, 0.88); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 10px 30px rgba(212, 106, 132, 0.08); display: grid; gap: 9px; }
+    .search-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .search-head h1 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; }
+    .search-row { display: flex; gap: 7px; flex-wrap: nowrap; align-items: center; }
+    .search-input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1.5px solid rgba(212, 106, 132, 0.28); font-size: 0.92rem; outline: none; background: #fff; color: var(--text); transition: border-color 0.22s ease, box-shadow 0.22s ease; }
     .search-input:focus { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(212, 106, 132, 0.14); }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 14px; border-radius: 999px; font-weight: 600; font-size: 0.82rem; cursor: pointer; border: 1px solid transparent; text-decoration: none; white-space: nowrap; transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
     .btn:hover { transform: translateY(-1.5px); }
@@ -66,28 +68,30 @@
     .btn-ghost { background: #ffffff; color: var(--text); border-color: var(--border); }
     .btn-ghost:hover { background: #fff2f6; border-color: rgba(212, 106, 132, 0.45); color: var(--orange-deep); }
     .btn-price { background: #fdf1f4; color: var(--orange-deep); border-color: rgba(212, 106, 132, 0.3); font-weight: 700; cursor: default; }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
-    .chip { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--text); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.22s ease; }
+
+    /* Compact Unified Dropdown & Pill Toolbar (Rose Theme) */
+    .toolbar-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ctrl-select { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a64661' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1.5px solid rgba(212, 106, 132, 0.28); border-radius: 999px; padding: 7px 28px 7px 12px; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--text); cursor: pointer; outline: none; transition: border-color 0.15s, background-color 0.15s; min-height: 35px; }
+    .ctrl-select:focus, .ctrl-select:hover { border-color: var(--orange); }
+    .ctrl-select.active-filter { border-color: var(--orange); background-color: #fff0f4; color: var(--orange-deep); }
+    .ctrl-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid rgba(212, 106, 132, 0.28); background: #fff; font-family: inherit; font-size: 0.79rem; font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap; min-height: 35px; transition: all 0.15s ease; }
+    .ctrl-pill:hover { border-color: var(--orange); color: var(--orange-deep); background: #fff2f6; }
+    .ctrl-pill.active { background: linear-gradient(135deg, #d46a84, #b84e6b); border-color: transparent; color: #fff; }
+    .extra-drawer { display: none; padding-top: 8px; border-top: 1px dashed rgba(212, 106, 132, 0.25); gap: 8px; flex-direction: column; }
+    .extra-drawer.open { display: flex; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; align-items: center; }
+    .chip { padding: 5px 11px; border-radius: 999px; background: #fff; color: var(--text); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.22s ease; }
     .chip:hover { border-color: var(--orange); color: var(--orange-deep); background: #fff2f6; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(212, 106, 132, 0.16); }
     .chip-hot { background: linear-gradient(135deg, #e07b96, #c95876); color: #fff; border-color: transparent; }
     .chip-hot:hover { background: linear-gradient(135deg, #d46a84, #b84967); color: #fff; }
     .chip-hist { background: #fff5f8; color: var(--orange-deep); border-color: rgba(212, 106, 132, 0.32); }
-    .controls-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-    .shop-filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; align-items: center; }
-    .shop-btn { padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--text); transition: all 0.2s ease; }
-    .shop-btn:hover { border-color: var(--orange); color: var(--orange-deep); background: #fff2f6; }
-    .shop-btn.active { background: linear-gradient(135deg, #d46a84, #b84e6b); color: #fff; border-color: transparent; }
-    .layout-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .tab-btn { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.22s ease; }
-    .tab-btn:hover { background: #fff2f6; border-color: rgba(212, 106, 132, 0.45); color: var(--orange-deep); transform: translateY(-1px); }
-    .tab-btn.active { background: linear-gradient(135deg, #d46a84, #b84e6b); color: #fff; border-color: transparent; box-shadow: 0 5px 14px rgba(212, 106, 132, 0.28); }
 
     /* Desktop Adaptive Grid Mode & Slider (3 - 20 cols) */
     body.adaptive-wide .container { max-width: min(98vw, 2400px); }
-    .adaptive-slider-wrap { display: none; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .adaptive-slider-wrap { display: none; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(212, 106, 132, 0.22); padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; min-height: 35px; margin-left: auto; }
     .adaptive-slider-wrap.show { display: inline-flex; }
-    .adaptive-slider-wrap input[type="range"] { width: 170px; accent-color: var(--orange); cursor: pointer; }
-    .adaptive-col-badge { min-width: 54px; text-align: center; background: var(--orange); color: #fff; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .adaptive-slider-wrap input[type="range"] { width: 130px; accent-color: var(--orange); cursor: pointer; }
+    .adaptive-col-badge { min-width: 48px; text-align: center; background: var(--orange); color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; }
 
     .grid-adaptive { display: grid; grid-template-columns: repeat(var(--adaptive-cols, 8), minmax(0, 1fr)); gap: var(--adaptive-gap, 8px); }
     .card-adaptive { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
@@ -118,21 +122,52 @@
     .grid-adaptive.density-ultra .card-adaptive .card-actions { display: none; }
     .grid-adaptive.density-ultra .card-adaptive .ad-code { display: block; }
 
-    /* Layout 5: Full Expand Continuous Photo Stream */
-    .grid-expand { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 10px; column-gap: 3px; }
-    .expand-tile { position: relative; width: calc((100% - (var(--expand-cols, 8) - 1) * 3px) / var(--expand-cols, 8) - 1px); aspect-ratio: 1/1; border-radius: 7px; overflow: hidden; background: #f3f4f6; border: 1px solid var(--border); cursor: zoom-in; flex-shrink: 0; }
-    .expand-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .expand-tile .price-overlay { top: 4px; left: 4px; padding: 2px 6px; font-size: clamp(0.56rem, 1vw, 0.7rem); pointer-events: none; }
-    .expand-code-badge { position: absolute; bottom: 4px; left: 4px; right: 4px; width: fit-content; max-width: calc(100% - 30px); background: rgba(18, 18, 22, 0.88); color: #fff; padding: 2px 6px; border-radius: 6px; font-size: clamp(0.54rem, 0.92vw, 0.68rem); font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; pointer-events: none; white-space: normal; word-break: break-all; }
-    .expand-save-btn { position: absolute; bottom: 4px; right: 4px; z-index: 4; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.55); background: rgba(212, 106, 132, 0.94); color: #fff; font-size: 0.68rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: all 0.2s ease; }
-    .expand-save-btn:hover { background: var(--orange-deep); transform: scale(1.08); }
-    .expand-sep { width: 14px; margin: 0 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; pointer-events: none; }
-    .expand-sep::after { content: ""; width: 3px; height: 64%; border-radius: 999px; background: linear-gradient(180deg, rgba(212,106,132,0.18), rgba(212,106,132,0.82), rgba(212,106,132,0.18)); }
-    .grid-expand.expand-dense .expand-tile { border-radius: 4px; }
-    .grid-expand.expand-dense .expand-tile .price-overlay { top: 2px; left: 2px; padding: 1px 4px; font-size: 0.52rem; }
-    .grid-expand.expand-dense .expand-code-badge { bottom: 2px; left: 2px; right: 2px; max-width: calc(100% - 4px); padding: 1px 4px; font-size: 0.5rem; }
-    .grid-expand.expand-dense .expand-save-btn { top: 2px; right: 2px; bottom: auto; width: 18px; height: 18px; font-size: 0.54rem; border-radius: 4px; }
-    .grid-expand.expand-dense .expand-sep { width: 10px; margin: 0 2px; }
+    /* Layout 5: Full Expand Grouped Product Cards (Rose Boutique Theme) */
+    .grid-expand { display: flex; flex-direction: column; gap: 14px; }
+    .expand-group { position: relative; background: #ffffff; border: 1.5px solid rgba(212, 106, 132, 0.22); border-left: 4px solid var(--orange); border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 4px 16px rgba(212, 106, 132, 0.08); display: flex; flex-direction: column; gap: 9px; transition: box-shadow 0.18s ease; }
+    .expand-group:hover { box-shadow: 0 8px 24px rgba(212, 106, 132, 0.15); }
+    .expand-group:nth-child(even) { background: #fff9fb; border-left-color: var(--rose-dark); }
+    .expand-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px dashed rgba(212, 106, 132, 0.24); }
+    .expand-group-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1; }
+    .expand-idx-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: var(--orange-soft); color: var(--orange-deep); flex-shrink: 0; }
+    .expand-group:nth-child(even) .expand-idx-pill { background: rgba(125, 41, 69, 0.12); color: var(--rose-dark); }
+    .expand-code-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--rose-dark); color: #ffffff; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.01em; flex-shrink: 0; }
+    .expand-price-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #e07b96, #c95876); color: #ffffff; font-size: 0.74rem; font-weight: 800; flex-shrink: 0; }
+    .expand-price-pill.no-price { background: #f3e4e8; color: var(--muted); }
+    .expand-count-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: #ffffff; border: 1px solid rgba(212, 106, 132, 0.24); color: var(--muted); font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
+    .expand-group-title { font-size: 0.78rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 120px; flex: 1 1 180px; cursor: pointer; }
+    .expand-group-title:hover { color: var(--orange-deep); }
+    .expand-group-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .expand-save-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--orange); background: #fff9fb; color: var(--rose-dark); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .expand-save-pill:hover { background: var(--orange); color: #ffffff; }
+    .expand-group-grid { display: grid; grid-template-columns: repeat(var(--expand-cols, 8), minmax(0, 1fr)); gap: 5px; }
+    .expand-tile { position: relative; width: 100%; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; background: #f9eef1; border: 1px solid rgba(212, 106, 132, 0.14); cursor: zoom-in; }
+    .expand-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
+    .expand-tile:hover img { transform: scale(1.03); }
+    .expand-num-tag { position: absolute; bottom: 4px; left: 4px; background: rgba(74, 34, 48, 0.7); color: #ffffff; padding: 1px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 700; line-height: 1.3; pointer-events: none; }
+    .grid-expand.expand-dense .expand-group-grid { gap: 3px; }
+    .grid-expand.expand-dense .expand-tile { border-radius: 5px; }
+    .grid-expand.expand-dense .expand-num-tag { bottom: 2px; left: 2px; padding: 0 4px; font-size: 0.54rem; }
+    .expand-group > .sel-check-badge { top: -8px; right: 12px; }
+    @media (max-width: 720px) {
+      .search-panel { padding: 10px 10px !important; border-radius: 16px !important; gap: 7px; margin-bottom: 8px !important; }
+      .search-head h1 { font-size: 1.1rem; }
+      .search-input { padding: 8px 12px; font-size: 0.86rem; }
+      .search-row .btn { padding: 8px 12px; font-size: 0.8rem; }
+      .toolbar-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 5px; }
+      .ctrl-select { width: 100%; min-width: 0; font-size: 0.74rem; padding: 6px 24px 6px 9px; min-height: 33px; background-position: right 7px center; }
+      .ctrl-pill { padding: 6px 9px; font-size: 0.73rem; min-height: 33px; }
+      .adaptive-slider-wrap.allow-mobile.show { grid-column: 1 / -1; margin-left: 0; width: 100%; padding: 4px 10px; min-height: 31px; font-size: 0.74rem; }
+      .meta-strip { margin-bottom: 8px !important; font-size: 0.74rem !important; gap: 4px !important; }
+      .grid-expand { gap: 10px; }
+      .expand-group { padding: 8px 9px 10px; border-radius: 13px; border-left-width: 3.5px; gap: 7px; }
+      .expand-group-head { padding-bottom: 6px; gap: 5px; }
+      .expand-idx-pill, .expand-code-pill, .expand-price-pill, .expand-count-pill { font-size: 0.66rem; padding: 2px 7px; }
+      .expand-save-pill { padding: 3px 8px; font-size: 0.68rem; }
+      .expand-group-title { flex-basis: 100%; font-size: 0.72rem; }
+      .expand-group-grid { gap: 4px; }
+      .expand-tile { border-radius: 6px; }
+    }
 
     /* 3s Hold Multi-Select Visuals (All View Modes) */
     [data-prod-idx] { position: relative; -webkit-touch-callout: none; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
@@ -256,12 +291,9 @@
       .collage-bar > div:last-child { width: 100%; justify-content: space-between; }
       .collage-bar #createCollageBtn { flex: 1; }
       .collage-bar .btn { padding: 9px 12px; font-size: 0.78rem; }
-      .container { padding: 14px 10px 88px; }
-      .search-panel { padding: 14px 12px; border-radius: 18px; margin-bottom: 14px; }
-      .chips { flex-wrap: wrap; gap: 6px; }
-      .chip { padding: 5px 10px; font-size: 0.74rem; }
-      .layout-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
-      .tab-btn { padding: 8px 3px; font-size: 0.68rem; text-align: center; }
+      .container { padding: 8px 10px 88px; }
+      .chips { flex-wrap: wrap; gap: 5px; }
+      .chip { padding: 5px 9px; font-size: 0.72rem; }
       .grid-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .grid-lookbook { grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .grid-compact { grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -367,56 +399,62 @@
 
   <main class="container">
     <div class="search-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
-        <h1 style="font-size:1.65rem;font-weight:800;">Trang Boutique</h1>
-        <span id="lastFetchBadge" style="font-size:0.8rem;font-weight:700;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
+      <div class="search-head">
+        <h1>Trang Boutique</h1>
+        <span id="lastFetchBadge" style="font-size:0.74rem;font-weight:700;color:var(--muted);background:#fff;padding:4px 10px;border-radius:999px;border:1px solid var(--border);">Đang tải...</span>
       </div>
       <div class="search-row">
-        <input id="qInput" class="search-input" type="search" placeholder="Nhập từ khóa tìm kiếm: túi, giày, kính, áo, quần, thắt lưng..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){saveHistory(this.value);}" />
-        <button class="btn btn-orange" onclick="saveHistory(document.getElementById('qInput').value); runSearch(true);">🔍 Tìm sản phẩm</button>
+        <input id="qInput" class="search-input" type="search" placeholder="Nhập từ khóa hoặc mã SP (túi, giày, 733406)..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){saveHistory(this.value); runSearch(true);}" />
+        <button class="btn btn-orange" onclick="saveHistory(document.getElementById('qInput').value); runSearch(true);">🔍 Tìm</button>
       </div>
-      <div class="chips" aria-label="Từ khóa gợi ý">
-        <button class="chip" data-kw="túi" onclick="pickTag('túi')">túi (包)</button>
-        <button class="chip" data-kw="giày" onclick="pickTag('giày')">giày (鞋)</button>
-        <button class="chip" data-kw="kính" onclick="pickTag('kính')">kính (眼镜/墨镜)</button>
-        <button class="chip" data-kw="áo" onclick="pickTag('áo')">áo (衣/T恤/外套)</button>
-        <button class="chip" data-kw="quần" onclick="pickTag('quần')">quần (裤/牛仔裤)</button>
-        <button class="chip" data-kw="thắt lưng" onclick="pickTag('thắt lưng')">thắt lưng (皮带/腰带)</button>
-        <button class="chip" data-kw="adidas" onclick="pickTag('adidas')">adidas (阿迪达斯)</button>
-        <button class="chip" data-kw="特价" onclick="pickTag('特价')">🔥 Giảm giá · 特价</button>
-      </div>
-      <div id="historyBar" class="chips" style="display:none;margin-top:10px;"></div>
-    </div>
+      <div class="toolbar-row" aria-label="Bộ lọc và chế độ hiển thị">
+        <select id="shopSelect" class="ctrl-select" aria-label="Lọc theo kho hàng" onchange="setShopFilter(this.value)">
+          <option value="all">📦 Tất cả kho</option>
+          <option value="shoes">👟 Link giày</option>
+          <option value="clothes">👕 Link quần áo</option>
+          <option value="glasses">🕶️ Link kính</option>
+          <option value="bags">👜 Link túi</option>
+        </select>
 
-    <div class="shop-filter-bar" role="group" aria-label="Lọc theo link nguồn">
-      <button class="shop-btn active" onclick="setShopFilter('all', this)">Tất cả kho</button>
-      <button class="shop-btn" onclick="setShopFilter('shoes', this)">👟 Link giày</button>
-      <button class="shop-btn" onclick="setShopFilter('clothes', this)">👕 Link quần áo</button>
-      <button class="shop-btn" onclick="setShopFilter('glasses', this)">🕶️ Link kính</button>
-      <button class="shop-btn" onclick="setShopFilter('bags', this)">👜 Link túi</button>
-    </div>
+        <select id="layoutSelect" class="ctrl-select" aria-label="Chọn chế độ hiển thị" onchange="setLayout(Number(this.value))">
+          <option value="1">⊞ Grid</option>
+          <option value="2">◫ 3 cột</option>
+          <option value="3">▥ 5 cột</option>
+          <option value="4" class="desktop-only-opt">▦ Adaptive</option>
+          <option value="5">⊟ Full Expand</option>
+        </select>
 
-    <div class="controls-bar">
-      <div class="layout-tabs">
-        <button class="tab-btn active" data-layout="1" onclick="setLayout(1, this)">Grid</button>
-        <button class="tab-btn" data-layout="2" onclick="setLayout(2, this)">3 cột</button>
-        <button class="tab-btn" data-layout="3" onclick="setLayout(3, this)">5 cột</button>
-        <button class="tab-btn desktop-only-tab" data-layout="4" onclick="setLayout(4, this)">⊞ Adaptive</button>
-        <button class="tab-btn" data-layout="5" onclick="setLayout(5, this)">⊟ <span class="hide-mob">Full </span>Expand</button>
+        <button type="button" id="saleToggleBtn" class="ctrl-pill" onclick="toggleSaleChip()" title="Lọc nhanh hàng giảm giá">🔥 Sale</button>
+        <button type="button" id="moreFiltersBtn" class="ctrl-pill" onclick="toggleExtraFilters()" aria-expanded="false">🏷️ Gợi ý ▾</button>
+
+        <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
+          <label id="adaptiveSliderLabel" for="adaptiveColSlider">Hình/dòng:</label>
+          <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
+          <span id="adaptiveColVal" class="adaptive-col-badge">8</span>
+        </div>
       </div>
-      <div id="adaptiveSliderWrap" class="adaptive-slider-wrap" aria-label="Điều chỉnh số cột hiển thị">
-        <label id="adaptiveSliderLabel" for="adaptiveColSlider">Số cột:</label>
-        <input type="range" id="adaptiveColSlider" min="3" max="20" value="8" oninput="onAdaptiveColsChange(this.value)" />
-        <span id="adaptiveColVal" class="adaptive-col-badge">8 cột</span>
+
+      <div id="extraFilterDrawer" class="extra-drawer">
+        <div class="chips" aria-label="Từ khóa gợi ý">
+          <button class="chip" data-kw="túi" onclick="pickTag('túi')">túi (包)</button>
+          <button class="chip" data-kw="giày" onclick="pickTag('giày')">giày (鞋)</button>
+          <button class="chip" data-kw="kính" onclick="pickTag('kính')">kính (眼镜/墨镜)</button>
+          <button class="chip" data-kw="áo" onclick="pickTag('áo')">áo (衣/T恤/外套)</button>
+          <button class="chip" data-kw="quần" onclick="pickTag('quần')">quần (裤/牛仔裤)</button>
+          <button class="chip" data-kw="thắt lưng" onclick="pickTag('thắt lưng')">thắt lưng (皮带)</button>
+          <button class="chip" data-kw="adidas" onclick="pickTag('adidas')">adidas</button>
+          <button class="chip" data-kw="特价" onclick="pickTag('特价')">🔥 Giảm giá · 特价</button>
+        </div>
+        <div id="historyBar" class="chips" style="display:none;"></div>
       </div>
     </div>
 
     <div class="meta-strip">
-      <div id="mappedInfo"></div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span style="font-size:0.78rem;color:var(--muted);">💡 Nhấn giữ <strong>3 giây</strong> lên sản phẩm để chọn tạo Price Collage</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div id="countInfo"></div>
+        <div id="mappedInfo"></div>
       </div>
+      <span style="font-size:0.73rem;color:var(--muted);">💡 Giữ <strong>3s</strong> tạo Price Collage</span>
     </div>
 
     <div id="resultsContainer" class="grid-cards"></div>
@@ -699,9 +737,37 @@
       bags: ["_ZIImL-Avm0oxhqLnWj1ue6Q90PQIXNRI", "_ZbTmLI3AfZFC9fW69kK6d5ySMdz3s9i0"]
     };
     function setShopFilter(key, btn) {
-      currentShopFilter = key;
-      document.querySelectorAll(".shop-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      currentShopFilter = key || "all";
+      const sel = document.getElementById("shopSelect");
+      if (sel) {
+        sel.value = currentShopFilter;
+        sel.classList.toggle("active-filter", currentShopFilter !== "all");
+      }
+      runSearch(true);
+    }
+
+    function toggleExtraFilters(forceOpen) {
+      const drawer = document.getElementById("extraFilterDrawer");
+      const btn = document.getElementById("moreFiltersBtn");
+      if (!drawer || !btn) return;
+      const open = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      btn.classList.toggle("active", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "🏷️ Gợi ý ▴" : "🏷️ Gợi ý ▾";
+    }
+
+    function toggleSaleChip() {
+      const input = document.getElementById("qInput");
+      const cur = (input.value || "").trim();
+      const hasSale = /(?:^|\s)(?:特价|sale|giam gia|giảm giá)(?:\s|$)/i.test(cur);
+      if (hasSale) {
+        input.value = cur.replace(/(?:^|\s)(?:特价|sale|giam gia|giảm giá)(?=\s|$)/gi, " ").replace(/\s+/g, " ").trim();
+      } else {
+        input.value = cur ? `${cur} 特价` : "特价";
+      }
+      syncChipStates();
+      syncUrlState();
       runSearch(true);
     }
     let adaptiveCols = Math.min(20, Math.max(3, parseInt(localStorage.getItem("boutique_adaptive_cols") || "8", 10) || 8));
@@ -835,6 +901,11 @@
         const has = val === kw || val.startsWith(kw + " ") || val.endsWith(" " + kw) || val.includes(" " + kw + " ");
         btn.style.outline = has ? "2px solid var(--orange)" : "";
       });
+      const saleBtn = document.getElementById("saleToggleBtn");
+      if (saleBtn) {
+        const hasSale = /(?:^|\s)(?:特价|sale|giam gia)(?:\s|$)/i.test(val);
+        saleBtn.classList.toggle("active", hasSale);
+      }
     }
 
     function syncUrlState() {
@@ -964,8 +1035,8 @@
 
     function setLayout(num, btn) {
       currentLayout = num;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+      const lSel = document.getElementById("layoutSelect");
+      if (lSel) lSel.value = String(currentLayout);
       if (currentLayout === 4) {
         const minNeeded = Math.max(60, adaptiveCols * 6);
         if (visibleCount < minNeeded) visibleCount = Math.min(minNeeded, filteredItems.length || minNeeded);
@@ -980,7 +1051,7 @@
 
     window.addEventListener("resize", () => {
       if (currentLayout === 4 && window.innerWidth <= 720) {
-        setLayout(1, document.querySelector('.tab-btn[data-layout="1"]'));
+        setLayout(1);
       } else {
         applyAdaptiveGridStyle();
       }
@@ -1602,18 +1673,17 @@
           return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 4) {
-          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code">${code}</div><div class="card-actions">${btns}</div></div></article>`;
+          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? est : 'Liên hệ giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code">${code}</div><div class="card-actions">${btns}</div></div></article>`;
         }
         if (currentLayout === 5) {
           const allImgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
+          const pricePill = est
+            ? `<span class="expand-price-pill">${est}</span>`
+            : `<span class="expand-price-pill no-price">Liên hệ giá</span>`;
           const tilesHtml = allImgs.map((src, pIdx) => {
-            const firstOnlyPrice = pIdx === 0 ? compactPriceBadge : "";
-            const firstOnlyCode = pIdx === 0 ? `<span class="expand-code-badge">${code}</span><button type="button" class="expand-save-btn" onclick="event.stopPropagation();openSaveDialog(${idx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button>` : "";
-            const firstOnlySel = pIdx === 0 ? selBadge : "";
-            return `<div class="expand-tile${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} (${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${firstOnlySel}${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}${firstOnlyPrice}${firstOnlyCode}</div>`;
+            return `<div class="expand-tile" title="${code} · ${est ? est : 'Liên hệ giá'} (Ảnh ${pIdx + 1}/${allImgs.length})" onclick="handleCardImgClick(event, ${idx}, ${pIdx})">${gridImgTag(src, viTitle + ' #' + (pIdx + 1))}<span class="expand-num-tag">${pIdx + 1}/${allImgs.length}</span></div>`;
           }).join("");
-          const sepHtml = idx < slice.length - 1 ? `<div class="expand-sep" aria-hidden="true"></div>` : "";
-          return tilesHtml + sepHtml;
+          return `<section class="expand-group${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="expand-group-head"><div class="expand-group-meta"><span class="expand-idx-pill">#${idx + 1}</span><span class="expand-code-pill" title="Mã sản phẩm">${code}</span>${pricePill}<span class="expand-count-pill">📷 ${allImgs.length} ảnh</span><span class="expand-group-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx}, 0)">${viTitle}</span></div><div class="expand-group-actions"><button type="button" class="expand-save-pill" onclick="event.stopPropagation();openSaveDialog(${idx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️ Lưu sp</button></div></div><div class="expand-group-grid">${tilesHtml}</div></section>`;
         }
         return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div class="lb2-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
       }).join("");
@@ -2187,9 +2257,13 @@
       if (currentLayout === 5) expandCols = initCols;
       else adaptiveCols = initCols;
     }
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.classList.toggle("active", Number(b.getAttribute("data-layout")) === currentLayout);
-    });
+    const initLayoutSel = document.getElementById("layoutSelect");
+    if (initLayoutSel) {
+      if (window.innerWidth <= 720) {
+        initLayoutSel.querySelectorAll(".desktop-only-opt").forEach(o => o.remove());
+      }
+      initLayoutSel.value = String(currentLayout);
+    }
     applyAdaptiveGridStyle();
     fetch("assets/catalog-index.json")
       .then(r => r.json())
@@ -2202,15 +2276,42 @@
         } else {
           REAL_ITEMS = d.items || [];
         }
+        const minusPreRe = /(?:➖|减)\s*$/;
+        const boxPreRe = /(?:礼盒|包装|配盒|鞋盒|防尘袋|运费|邮费|不配)\s*(?:➖|➕|\+|\-|加|减|补)?\s*$/;
+        const boxPostRe = /^\s*(?:包装|礼盒|配盒|鞋盒|运费|邮费)/;
+        const bareLeadRe = /^[\s🇨🇳🔥✨⭐💥🎁🎉👉✅📌•·❤️🌟⚡]*(\d{2,4})(?!\d|\s*(?:年|款|春夏|秋冬|冬季|夏季|春季|秋季|SS|FW|cm|mm|g|克|斤|码|色|号|%|折|件|双|支|针|蓬|ml|ML|L|kg|KG|寸|度|天|个|条|套|米|万|千|百|\.|\/|x|X|×|\*|—|-|~))(?=\s|[\u4e00-\u9fff]|【|\[|\(|（|《)/i;
         REAL_ITEMS.forEach(it => {
           if (!it.price_rmb || it.price_rmb <= 0) {
-            const rawT = (it.title || "") + " " + (it.title_vi || "");
-            const pm = rawT.match(/(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)/i)
-              || rawT.match(/(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)/i)
-              || rawT.match(/(?:¥|￥|💰)\s*(\d{2,5})(?!\d)/);
-            if (pm) {
-              const v = parseFloat(pm[1]);
-              if (v >= 10 && v <= 50000) it.price_rmb = v;
+            const rawT = (it.title || "").trim();
+            const cands = [];
+            const bm = rawT.match(bareLeadRe);
+            if (bm) {
+              const v = parseFloat(bm[1]);
+              const post = rawT.slice(bm[0].length, bm[0].length + 10);
+              if (v >= 30 && v <= 3000 && !(v >= 2020 && v <= 2030) && !/^\s*(?:新款|新色|最新|早春|早秋|高帮|低帮|周年|代|版)/.test(post)) {
+                cands.push([0, 1, v]);
+              }
+            }
+            for (const re of [
+              /(?:(?<=#\d{3})|(?<![A-Za-z0-9]))P\s*(\d{2,5})(?!\d)/gi,
+              /(?:💰|¥|￥)\s*P?\s*(\d{2,5})(?!\d)/gi,
+              /(?<!\d)(\d{2,5})\s*(?:💰|¥|￥)(?!\d)/gi,
+              /(?:特价|秒杀|清仓|福利|现价|特惠|出厂价?|批发价?|拿货价?)\s*[:：¥￥💰pP得]?\s*(\d{2,5})(?!\d)/gi
+            ]) {
+              let m;
+              while ((m = re.exec(rawT)) !== null) {
+                const v = parseFloat(m[1]);
+                if (v < 10 || v > 50000 || (v >= 2020 && v <= 2030)) continue;
+                const pre = rawT.slice(Math.max(0, m.index - 14), m.index);
+                const post = rawT.slice(m.index + m[0].length, m.index + m[0].length + 10);
+                if (minusPreRe.test(pre)) continue;
+                if (v <= 35 && (boxPreRe.test(pre) || boxPostRe.test(post))) continue;
+                cands.push([m.index, 0, v]);
+              }
+            }
+            if (cands.length) {
+              cands.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+              it.price_rmb = cands[0][2];
             }
           }
           it._isSpam = isSpamOrQr(it);

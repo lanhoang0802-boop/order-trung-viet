@@ -127,9 +127,9 @@ def extract_price_rmb(it: dict, title: str):
 
 
 def extract_search_code(it: dict, title: str, item_id: str) -> str:
-    for key in ("goods_num", "search_code", "commodity_code", "item_no"):
+    for key in ("mark_code", "goodsNum", "goods_num", "search_code", "commodity_code", "item_no"):
         val = it.get(key)
-        if val:
+        if val is not None and str(val).strip():
             return str(val).strip()
     m = re.search(r"(?:Search\s*Code|货号|款号)[:：\s]+([A-Za-z0-9_-]+)", title, re.I)
     if m:
@@ -164,7 +164,7 @@ def parse_item(it: dict, shop: dict):
         return None
     if len(re.sub(r"https?://\S+", "", title).strip()) < 10 and not extract_price_rmb(it, title):
         return None
-    if it.get("is_top") or it.get("top_flag") == 1:
+    if it.get("is_top") or it.get("top_flag") == 1 or it.get("isTop") == 1:
         return None
     return {
         "id": item_id,
