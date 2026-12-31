@@ -4306,15 +4306,42 @@
           } else {
             REAL_ITEMS = d.items || [];
           }
+          const minusPreRe = /(?:➖|减)\s*$/;
+          const boxPreRe = /(?:礼盒|包装|配盒|鞋盒|防尘袋|运费|邮费|不配)\s*(?:➖|➕|\+|\-|加|减|补)?\s*$/;
+          const boxPostRe = /^\s*(?:包装|礼盒|配盒|鞋盒|运费|邮费)/;
+          const bareLeadRe = /^[\s🇨🇳🔥✨⭐💥🎁🎉👉✅📌•·❤️🌟⚡]*(\d{2,4})(?!\d|\s*(?:年|款|春夏|秋冬|冬季|夏季|春季|秋季|SS|FW|cm|mm|g|克|斤|码|色|号|%|折|件|双|支|针|蓬|ml|ML|L|kg|KG|寸|度|天|个|条|套|米|万|千|百|\.|\/|x|X|×|\*|—|-|~))(?=\s|[\u4e00-\u9fff]|【|\[|\(|（|《)/i;
           REAL_ITEMS.forEach(it => {
             if (!it.price_rmb || it.price_rmb <= 0) {
-              const rawT = (it.title || "") + " " + (it.title_vi || "");
-              const pm = rawT.match(/(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)/i)
-                || rawT.match(/(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)/i)
-                || rawT.match(/(?:¥|￥|💰)\s*(\d{2,5})(?!\d)/);
-              if (pm) {
-                const v = parseFloat(pm[1]);
-                if (v >= 10 && v <= 50000) it.price_rmb = v;
+              const rawT = (it.title || "").trim();
+              const cands = [];
+              const bm = rawT.match(bareLeadRe);
+              if (bm) {
+                const v = parseFloat(bm[1]);
+                const post = rawT.slice(bm[0].length, bm[0].length + 10);
+                if (v >= 30 && v <= 3000 && !(v >= 2020 && v <= 2030) && !/^\s*(?:新款|新色|最新|早春|早秋|高帮|低帮|周年|代|版)/.test(post)) {
+                  cands.push([0, 1, v]);
+                }
+              }
+              for (const re of [
+                /(?:(?<=#\d{3})|(?<![A-Za-z0-9]))P\s*(\d{2,5})(?!\d)/gi,
+                /(?:💰|¥|￥)\s*P?\s*(\d{2,5})(?!\d)/gi,
+                /(?<!\d)(\d{2,5})\s*(?:💰|¥|￥)(?!\d)/gi,
+                /(?:特价|秒杀|清仓|福利|现价|特惠|出厂价?|批发价?|拿货价?)\s*[:：¥￥💰pP得]?\s*(\d{2,5})(?!\d)/gi
+              ]) {
+                let m;
+                while ((m = re.exec(rawT)) !== null) {
+                  const v = parseFloat(m[1]);
+                  if (v < 10 || v > 50000 || (v >= 2020 && v <= 2030)) continue;
+                  const pre = rawT.slice(Math.max(0, m.index - 14), m.index);
+                  const post = rawT.slice(m.index + m[0].length, m.index + m[0].length + 10);
+                  if (minusPreRe.test(pre)) continue;
+                  if (v <= 35 && (boxPreRe.test(pre) || boxPostRe.test(post))) continue;
+                  cands.push([m.index, 0, v]);
+                }
+              }
+              if (cands.length) {
+                cands.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+                it.price_rmb = cands[0][2];
               }
             }
             it._isSpam = isSpamOrQr(it);
@@ -4493,18 +4520,21 @@
         box.innerHTML = `<div class="as-alert warn">Chưa có dữ liệu báo cáo sync trong <code>assets/sync-report.json</code>.</div>`;
         return;
       }
+      const totalPool = Number(latest.total_pool || latest.max_per_shop || 6000);
       const totalUnsynced = Number(latest.total_unsynced != null ? latest.total_unsynced : (latest.total_missed || 0));
       const plus = (latest.any_truncated && totalUnsynced > 0) ? "+" : "";
       const detPlus = (latest.any_truncated && Number(latest.total_detected || 0) > 0) ? "+" : "";
       const overShops = latest.shops_over_cap || [];
       const alertHtml = (totalUnsynced > 0 || overShops.length)
-        ? `<div class="as-alert warn">⚠️ <strong>Còn ${totalUnsynced.toLocaleString("vi-VN")}${plus} SP chưa sync (2 ngày gần nhất):</strong> ${overShops.map(adminEscapeHtml).join(", ")} — bấm <strong>▶ Chạy Sync lại</strong> để kéo tiếp ${latest.max_per_shop || 500} SP/shop hoặc tăng <code>MAX_PER_SHOP</code>.</div>`
-        : `<div class="as-alert ok">✅ Đã sync đủ <strong>100%</strong> sản phẩm trong 2 ngày gần nhất của tất cả 6 shop — không còn tồn đọng.</div>`;
+        ? `<div class="as-alert warn">⚠️ <strong>Còn ${totalUnsynced.toLocaleString("vi-VN")}${plus} SP chưa sync:</strong> ${overShops.map(adminEscapeHtml).join(", ")} — lần sync kế tiếp sẽ tự nối tiếp từ mốc watermark (không gãy). Bấm <strong>▶ Chạy Sync lại</strong> để kéo tiếp ngay.</div>`
+        : `<div class="as-alert ok">✅ <strong>Tất cả 6 shop đã Up to date 100%!</strong> Pool dùng chung ${totalPool.toLocaleString("vi-VN")} SP đã xử lý hết toàn bộ sản phẩm mới.</div>`;
 
       const shops = latest.shops || [];
       const firstShop = shops[0] || {};
       const todayHdr = firstShop.today_date ? `Hôm nay (${firstShop.today_date.slice(5)})` : "Hôm nay";
       const yestHdr = firstShop.yesterday_date ? `Hôm qua (${firstShop.yesterday_date.slice(5)})` : "Hôm qua";
+      const avgDays = Number(latest.avg_days_counted || firstShop.avg_days_counted || 0);
+      const avgHdr = avgDays > 0 ? `TB/ngày (${avgDays}d)` : "TB/ngày";
 
       const rowsHtml = shops.map(s => {
         const rem = Number(s.unsynced_remaining != null ? s.unsynced_remaining : (s.missed_over_cap || 0));
@@ -4517,19 +4547,70 @@
           ? `${Number(s.yesterday_synced).toLocaleString("vi-VN")}/${Number(s.yesterday_count || 0).toLocaleString("vi-VN")}${s.scan_truncated && Number(s.yesterday_count || 0) > 0 ? "+" : ""}`
           : Number(s.yesterday_count || 0).toLocaleString("vi-VN");
         const remDetail = (isOver && (s.unsynced_today || s.unsynced_yesterday))
-          ? `<div style="font-size:0.66rem;font-weight:600;color:#9a3412;">HN:${Number(s.unsynced_today || 0).toLocaleString("vi-VN")} · HQ:${Number(s.unsynced_yesterday || 0).toLocaleString("vi-VN")}</div>`
+          ? `<div style="font-size:0.65rem;font-weight:600;color:#9a3412;">HN:${Number(s.unsynced_today || 0).toLocaleString("vi-VN")} · HQ:${Number(s.unsynced_yesterday || 0).toLocaleString("vi-VN")}</div>`
           : "";
+        const avgStr = s.avg_per_day != null ? Number(s.avg_per_day).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "—";
+        const poolStr = s.pool_allocated != null ? Number(s.pool_allocated).toLocaleString("vi-VN") : "—";
+        const wmStr = s.watermark_vn || "—";
         return `
           <tr class="${isOver ? "over-cap" : ""}">
             <td><strong>${adminEscapeHtml(s.shop_name)}</strong></td>
             <td>${Number(s.new_detected || 0).toLocaleString("vi-VN")}${s.scan_truncated && Number(s.new_detected || 0) > 0 ? "+" : ""}</td>
+            <td style="color:var(--muted);">${poolStr}</td>
             <td style="color:#15803d;font-weight:700;">+${Number(s.new_synced || 0).toLocaleString("vi-VN")}</td>
             <td style="color:${isOver ? "#b91c1c" : "#15803d"};font-weight:800;">${rem.toLocaleString("vi-VN")}${isOver ? tPlus : ""}${remDetail}</td>
+            <td style="font-size:0.72rem;color:var(--muted);">${adminEscapeHtml(wmStr)}</td>
             <td>${todayStr}</td>
             <td>${yestStr}</td>
+            <td style="font-weight:700;color:#0f172a;">${avgStr}</td>
             <td>${adminEscapeHtml(s.status || "")}</td>
           </tr>`;
       }).join("");
+
+      // 7-day Daily Upload Volume + Average/Day Table
+      const dailyHist = reportData.daily_history || {};
+      const dailyDates = Object.keys(dailyHist).sort().reverse().slice(0, 7);
+      const shopNames = shops.map(s => s.shop_name);
+      const todayIso = firstShop.today_date || "";
+      let dailyTableHtml = "";
+      if (dailyDates.length && shopNames.length) {
+        const completedDates = dailyDates.filter(d => !todayIso || d < todayIso);
+        const avgDates = completedDates.length ? completedDates : dailyDates;
+        const avgVals = shopNames.map(sn => {
+          const sum = avgDates.reduce((acc, dt) => acc + Number((dailyHist[dt] && dailyHist[dt][sn]) || 0), 0);
+          return avgDates.length ? sum / avgDates.length : 0;
+        });
+        const avgSum = avgVals.reduce((a, b) => a + b, 0);
+        dailyTableHtml = `
+          <details open style="font-size:0.78rem;color:var(--muted);">
+            <summary style="cursor:pointer;font-weight:700;color:var(--text);margin-bottom:6px;">📈 Thống kê SP đăng theo ngày (7 ngày gần nhất · TB tính trên ${avgDates.length} ngày trọn vẹn)</summary>
+            <div class="as-tbl-wrap">
+              <table class="as-tbl">
+                <thead>
+                  <tr>
+                    <th>Ngày (VN)</th>
+                    ${shopNames.map(sn => `<th>${adminEscapeHtml(sn)}</th>`).join("")}
+                    <th>Tổng ngày</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${dailyDates.map(dt => {
+                    const row = dailyHist[dt] || {};
+                    const vals = shopNames.map(sn => Number(row[sn] || 0));
+                    const rowSum = vals.reduce((a, b) => a + b, 0);
+                    const lbl = dt === todayIso ? `${dt} (hôm nay)` : dt;
+                    return `<tr><td>${adminEscapeHtml(lbl)}</td>${vals.map(v => `<td>${v.toLocaleString("vi-VN")}</td>`).join("")}<td><strong>${rowSum.toLocaleString("vi-VN")}</strong></td></tr>`;
+                  }).join("")}
+                  <tr style="background:#fff7ed;">
+                    <td><strong>TB / ngày</strong></td>
+                    ${avgVals.map(v => `<td style="color:var(--orange);font-weight:800;">${v.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}</td>`).join("")}
+                    <td style="color:var(--orange);font-weight:800;">${avgSum.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>`;
+      }
 
       const histRuns = (reportData.runs || []).slice(0, 5);
       const histHtml = histRuns.length > 1 ? `
@@ -4562,10 +4643,10 @@
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:0.94rem;">📊 Báo cáo Sync · ${adminEscapeHtml(latest.run_at_vn || "")} (VN)</strong>
-          <span style="font-size:0.75rem;color:var(--muted);font-weight:600;">Quét 2 ngày · Cap: ${latest.max_per_shop || 500} SP/shop</span>
+          <span style="font-size:0.75rem;color:var(--muted);font-weight:600;">Pool dùng chung: ${totalPool.toLocaleString("vi-VN")} SP · Nối tiếp không gãy</span>
         </div>
         <div class="as-kpi-grid">
-          <div class="as-kpi"><div class="as-kpi-label">Cần sync (2 ngày)</div><div class="as-kpi-val orange">${Number(latest.total_detected || 0).toLocaleString("vi-VN")}${detPlus}</div></div>
+          <div class="as-kpi"><div class="as-kpi-label">Cần sync</div><div class="as-kpi-val orange">${Number(latest.total_detected || 0).toLocaleString("vi-VN")}${detPlus}</div></div>
           <div class="as-kpi"><div class="as-kpi-label">Đã sync lần này</div><div class="as-kpi-val green">+${Number(latest.total_synced || 0).toLocaleString("vi-VN")}</div></div>
           <div class="as-kpi"><div class="as-kpi-label">Còn chưa sync</div><div class="as-kpi-val ${totalUnsynced > 0 ? "red" : "green"}">${totalUnsynced.toLocaleString("vi-VN")}${plus}</div></div>
           <div class="as-kpi"><div class="as-kpi-label">Tổng kho (60 ngày)</div><div class="as-kpi-val">${Number(latest.total_stored || 0).toLocaleString("vi-VN")}</div></div>
@@ -4577,16 +4658,20 @@
               <tr>
                 <th>Shop Link</th>
                 <th>Cần sync</th>
+                <th>Pool cấp</th>
                 <th>Đã sync</th>
                 <th>Còn chưa sync</th>
+                <th>Sync đến</th>
                 <th>${adminEscapeHtml(todayHdr)}</th>
                 <th>${adminEscapeHtml(yestHdr)}</th>
+                <th>${adminEscapeHtml(avgHdr)}</th>
                 <th>Đánh giá</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
+        ${dailyTableHtml}
         ${histHtml}
       `;
     }

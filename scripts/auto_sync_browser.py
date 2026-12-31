@@ -1,15 +1,17 @@
-"""Automated Szwego Catalog Sync, Exact Unsynced Backlog Counter & GitHub Publisher.
+"""Automated Szwego Catalog Sync — Gap-Free Watermark + 6,000 Shared Pool + Daily Analytics.
 
 Features:
-- Uses Szwego's cursor-paginated JSON API (`/album/personal/all` with `pageTimestamp`)
-  and respects `tagId` query params (e.g., Mắt kính `tagList=[74962527]`).
-- Scans the full 2-day rolling VN window (Yesterday 00:00 VN -> Now, up to 120 pages/shop)
-  without stopping early at Page 1 when a previous run hit `MAX_PER_SHOP` (500).
-- Drains unsynced backlog up to `MAX_PER_SHOP` (500) per run and computes the exact
-  remaining unsynced count (`unsynced_remaining`, split into Today & Yesterday)
-  so every run reports exactly how many products are still left to sync.
-- Writes structured reports to stdout, `GITHUB_STEP_SUMMARY`,
-  `assets/sync-report.json` (last 30 runs), and `assets/SYNC_REPORT.md`.
+- Gap-free chronological sync: each shop tracks `synced_watermark_ms` (newest continuously
+  synced timestamp in DB). Unsynced items above the watermark are sorted OLDEST -> NEWEST
+  and synced upward, so if a run hits the pool limit today, the next run resumes seamlessly
+  from the exact watermark with ZERO gaps.
+- Dynamic Shared Pool (`TOTAL_POOL = 6000` items/run): scans all 6 shops first, then
+  allocates the 6,000-item pool via max-min fair water-filling. Unused quota from lighter
+  shops automatically transfers to heavier shops that need more.
+- Exact backlog reporting: every run reports `Cần sync`, `Pool cấp`, `Đã sync`,
+  `Còn chưa sync`, `Sync đến (VN)`, `Hôm nay`, `Hôm qua`, and `TB / ngày` (7-day average).
+- Persists 30-day `daily_history` in `assets/sync-report.json` and renders a 7-day
+  daily volume + average/day breakdown in `assets/SYNC_REPORT.md` & `GITHUB_STEP_SUMMARY`.
 """
 import argparse
 import base64
@@ -20,6 +22,7 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 
@@ -31,12 +34,13 @@ GITHUB_REPO = "lanhoang0802-boop/order-trung-viet"
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
 TZ_VN = timezone(timedelta(hours=7))
-FETCH_DAYS = 10
-MAX_PER_SHOP = 500
-MAX_SCAN_PAGES = 120  # ~3,840 items/shop ceiling for exact 2-day backlog counting
+TOTAL_POOL = 6000         # Shared sync pool across all 6 links per run
+MAX_SCAN_PAGES = 260      # ~8,320 items/shop ceiling for exact gap-free scanning
+WATERMARK_OVERLAP_MS = 60_000  # 60s overlap tolerance for same-second batch posts
 RETENTION_DAYS = 60
 MAX_TOTAL = 15000
 MAX_REPORT_HISTORY = 30
+MAX_DAILY_HISTORY = 30
 
 SPAM_PATTERNS = (
     "add friends", "qr code", "wechat", "whatsapp", "telegram", "viber",
@@ -64,6 +68,26 @@ def extract_tag_id(shop_url: str) -> str:
     return m.group(1) if m else ""
 
 
+def fmt_ts_vn(ts_ms: int) -> str:
+    if not ts_ms:
+        return "—"
+    return datetime.fromtimestamp(ts_ms / 1000, tz=TZ_VN).strftime("%d/%m %H:%M")
+
+
+MINUS_PRE_RE = re.compile(r"(?:➖|减)\s*$", re.I)
+BOX_ADDON_PRE_RE = re.compile(r"(?:礼盒|包装|配盒|鞋盒|防尘袋|运费|邮费|不配)\s*(?:➖|➕|\+|\-|加|减|补)?\s*$", re.I)
+BOX_ADDON_POST_RE = re.compile(r"^\s*(?:包装|礼盒|配盒|鞋盒|运费|邮费)", re.I)
+BARE_NON_PRICE_POST_RE = re.compile(r"^\s*(?:新款|新色|最新|早春|早秋|高帮|低帮|周年|代|版)", re.I)
+
+PRICE_PATS = (
+    ("bare_leading", re.compile(r"^[\s🇨🇳🔥✨⭐💥🎁🎉👉✅📌•·❤️🌟⚡]*(\d{2,4})(?!\d|\s*(?:年|款|春夏|秋冬|冬季|夏季|春季|秋季|SS|FW|cm|mm|g|克|斤|码|色|号|%|折|件|双|支|针|蓬|ml|ML|L|kg|KG|寸|度|天|个|条|套|米|万|千|百|\.|/|x|X|×|\*|—|-|~))(?=\s|[\u4e00-\u9fff]|【|\[|\(|（|《)", re.I)),
+    ("prefix_P",     re.compile(r"(?:(?<=#\d{3})|(?<![A-Za-z0-9]))P\s*(\d{2,5})(?!\d)", re.I)),
+    ("prefix_curr",  re.compile(r"(?:💰|¥|￥)\s*P?\s*(\d{2,5})(?!\d)", re.I)),
+    ("suffix_curr",  re.compile(r"(?<!\d)(\d{2,5})\s*(?:💰|¥|￥)(?!\d)", re.I)),
+    ("kw_price",     re.compile(r"(?:特价|秒杀|清仓|福利|现价|特惠|出厂价?|批发价?|拿货价?)\s*[:：¥￥💰pP得]?\s*(\d{2,5})(?!\d)", re.I)),
+)
+
+
 def extract_price_rmb(it: dict, title: str):
     for key in ("price", "wholesale_price", "personal_price", "goods_price"):
         val = it.get(key)
@@ -71,15 +95,35 @@ def extract_price_rmb(it: dict, title: str):
             m = re.search(r"(\d+(?:\.\d+)?)", str(val))
             if m and float(m.group(1)) > 0:
                 return float(m.group(1))
-    for pat in (
-        r"(?<![A-Za-z0-9])P\s*(\d{2,5})(?!\d)",
-        r"(?:¥|￥|💰)\s*(\d{2,5})(?!\d)",
-        r"(?:特价|秒杀|清仓|福利|现价|特惠)\s*[:：¥￥💰pP]?\s*(\d{2,5})(?!\d)",
-    ):
-        m = re.search(pat, title, re.I)
-        if m and 10 <= float(m.group(1)) <= 50000:
-            return float(m.group(1))
-    return None
+    if not title:
+        return None
+    t = title.strip()
+    candidates = []
+    for label, pat in PRICE_PATS:
+        for m in pat.finditer(t):
+            pre = t[max(0, m.start() - 14):m.start()]
+            post = t[m.end():m.end() + 10]
+            v = float(m.group(1))
+            if 2020 <= v <= 2030:
+                continue
+            if label != "bare_leading":
+                if MINUS_PRE_RE.search(pre):
+                    continue
+                if v <= 35 and (BOX_ADDON_PRE_RE.search(pre) or BOX_ADDON_POST_RE.match(post)):
+                    continue
+            else:
+                if not (30 <= v <= 3000):
+                    continue
+                if BARE_NON_PRICE_POST_RE.match(post):
+                    continue
+            if not (10 <= v <= 50000):
+                continue
+            prio = 0 if label != "bare_leading" else 1
+            candidates.append((m.start(), prio, v))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: (x[0], x[1]))
+    return candidates[0][2]
 
 
 def extract_search_code(it: dict, title: str, item_id: str) -> str:
@@ -137,6 +181,53 @@ def parse_item(it: dict, shop: dict):
     }
 
 
+def allocate_shared_pool(needs: dict, total_pool: int) -> dict:
+    """Max-min fair water-filling allocation of `total_pool` across shops.
+
+    Shops needing less than their equal share get 100% of their need and donate
+    all leftover quota to heavier shops automatically.
+    """
+    alloc = {sid: 0 for sid in needs}
+    remaining = max(0, int(total_pool))
+    active = [sid for sid, need in needs.items() if need > 0]
+
+    while remaining > 0 and active:
+        share = remaining // len(active)
+        if share == 0:
+            # Distribute final remainder (< len(active)) one-by-one
+            for sid in active:
+                if remaining <= 0:
+                    break
+                if alloc[sid] < needs[sid]:
+                    alloc[sid] += 1
+                    remaining -= 1
+            break
+
+        next_active = []
+        any_satisfied = False
+        for sid in active:
+            left_need = needs[sid] - alloc[sid]
+            if left_need <= share:
+                alloc[sid] += left_need
+                remaining -= left_need
+                any_satisfied = True
+            else:
+                next_active.append(sid)
+
+        if not any_satisfied:
+            # Every remaining active shop needs > share; split remaining evenly
+            base = remaining // len(next_active)
+            rem = remaining % len(next_active)
+            for idx, sid in enumerate(next_active):
+                give = min(needs[sid] - alloc[sid], base + (1 if idx < rem else 0))
+                alloc[sid] += give
+                remaining -= give
+            break
+        active = next_active
+
+    return alloc
+
+
 def launch_browser(p):
     for ch in ("chrome", "msedge", None):
         try:
@@ -161,28 +252,24 @@ def fetch_api_page(page, album_id: str, tag_id: str, cursor_ts: str):
     )
 
 
-def sync_shop_api(
+def scan_shop_above_watermark(
     page,
     shop: dict,
     known_ids: set,
-    window_start_ms: int,
+    watermark_ms: int,
     retention_cutoff_ms: int,
-    sync_cap: int,
-    backfill_target: int = 0,
     max_scan_pages: int = MAX_SCAN_PAGES,
 ):
-    """Scan full 2-day rolling window (Yesterday 00:00 VN -> Now) via cursor API.
+    """Scan a shop from newest down to `watermark_ms` (with 60s overlap tolerance).
 
-    - Never stops prematurely on already-known items inside the 2-day window, so
-      any unsynced backlog left over from a previous 500-capped run is BOTH
-      counted accurately AND drained by up to `sync_cap` items on the next run.
-    - Stops cleanly as soon as chronological timestamps cross `< window_start_ms`
-      (or reaches `max_scan_pages`).
+    Returns ALL unseen valid items above the watermark sorted OLDEST -> NEWEST so
+    the caller can allocate shared-pool quota bottom-up with ZERO chronological gaps.
     """
     tag_id = extract_tag_id(shop.get("url", ""))
-    captured_new = []
+    effective_floor_ms = max(retention_cutoff_ms, watermark_ms - WATERMARK_OVERLAP_MS) if watermark_ms else retention_cutoff_ms
+
+    unsynced_items = []
     updated_existing = []
-    window_unsynced_ids = set()
     daily_seen_ids = {}  # YYYY-MM-DD -> set(valid item_id)
     seen_local = set()
     cursor_ts = ""
@@ -190,6 +277,7 @@ def sync_shop_api(
     scan_truncated = False
     api_error = None
     first_page_max_ts = 0
+    max_chrono_ts = 0
 
     for page_num in range(1, max_scan_pages + 1):
         res = fetch_api_page(page, shop["id"], tag_id, cursor_ts)
@@ -230,42 +318,34 @@ def sync_shop_api(
             parsed = parse_item(raw, shop)
             if not parsed:
                 continue
-            if parsed["timestamp"] and parsed["timestamp"] < retention_cutoff_ms:
-                if not is_p1_pinned:
-                    chrono_count += 1
-                    chrono_older += 1
-                continue
             if parsed["id"] in seen_local:
                 continue
             seen_local.add(parsed["id"])
 
-            in_window = (not parsed["timestamp"]) or (parsed["timestamp"] >= window_start_ms)
+            t = parsed["timestamp"]
+            if not is_p1_pinned and t > max_chrono_ts:
+                max_chrono_ts = t
+
+            above_floor = (not t) or (t >= effective_floor_ms)
             if not is_p1_pinned:
                 chrono_count += 1
-                if not in_window:
+                if not above_floor:
                     chrono_older += 1
                 else:
                     daily_seen_ids.setdefault(parsed["date"], set()).add(parsed["id"])
 
-            if parsed["id"] in known_ids:
-                if len(updated_existing) < 64 and in_window:
-                    updated_existing.append(parsed)
-            elif backfill_target > 0:
-                window_unsynced_ids.add(parsed["id"])
-                if len(captured_new) < backfill_target:
-                    captured_new.append(parsed)
-            elif in_window:
-                window_unsynced_ids.add(parsed["id"])
-                if len(captured_new) < sync_cap:
-                    captured_new.append(parsed)
+            if not above_floor:
+                continue
 
-        if backfill_target > 0:
-            if len(captured_new) >= backfill_target:
-                break
-        else:
-            # Stop only when the chronological feed has fully crossed before Yesterday 00:00 VN
-            if chrono_count > 0 and chrono_older == chrono_count:
-                break
+            if parsed["id"] in known_ids:
+                if len(updated_existing) < 64:
+                    updated_existing.append(parsed)
+            else:
+                unsynced_items.append(parsed)
+
+        # Stop cleanly once the chronological feed crosses below our watermark floor
+        if chrono_count > 0 and chrono_older == chrono_count:
+            break
 
         pg = result.get("pagination") or {}
         next_ts = str(pg.get("pageTimestamp") or "")
@@ -276,19 +356,16 @@ def sync_shop_api(
         if page_num == max_scan_pages:
             scan_truncated = True
 
-    synced_ids = {it["id"] for it in captured_new}
-    unsynced_after = window_unsynced_ids - synced_ids
+    # Sort OLDEST -> NEWEST so we ALWAYS sync continuously upward from watermark!
+    unsynced_items.sort(key=lambda x: (x.get("timestamp") or 0, x.get("id") or ""))
 
     return {
-        "captured_new": captured_new,
+        "unsynced_asc": unsynced_items,
         "updated_existing": updated_existing,
-        "backlog_before": len(window_unsynced_ids),
-        "new_synced": len(captured_new),
-        "unsynced_remaining": len(unsynced_after),
-        "synced_ids": synced_ids,
-        "scan_truncated": scan_truncated,
-        "pages_scanned": pages_scanned,
         "daily_seen_ids": daily_seen_ids,
+        "max_chrono_ts": max_chrono_ts,
+        "pages_scanned": pages_scanned,
+        "scan_truncated": scan_truncated,
         "api_error": api_error,
     }
 
@@ -298,11 +375,13 @@ def load_report_history():
         try:
             with open(REPORT_JSON_PATH, "r", encoding="utf-8") as f:
                 d = json.load(f)
-            if isinstance(d, dict) and isinstance(d.get("runs"), list):
+            if isinstance(d, dict):
+                d.setdefault("runs", [])
+                d.setdefault("daily_history", {})
                 return d
         except Exception:
             pass
-    return {"runs": []}
+    return {"runs": [], "daily_history": {}}
 
 
 def fmt_count(n: int, truncated: bool = False, plus_sign: bool = False) -> str:
@@ -311,39 +390,119 @@ def fmt_count(n: int, truncated: bool = False, plus_sign: bool = False) -> str:
     return f"{prefix}{n:,}{suffix}"
 
 
-def write_reports(run_report: dict, summary_md: str):
+def compute_daily_averages(daily_history: dict, shop_names: list, today_str: str):
+    """Compute 7-day average posts/day per shop using recent completed days (excluding partial today)."""
+    all_dates = sorted(daily_history.keys(), reverse=True)
+    completed_dates = [dt for dt in all_dates if dt < today_str][:7]
+    use_dates = completed_dates if completed_dates else all_dates[:7]
+    avg_by_shop = {}
+    for sn in shop_names:
+        vals = [int((daily_history.get(dt) or {}).get(sn, 0)) for dt in use_dates]
+        avg_by_shop[sn] = round(sum(vals) / len(vals), 1) if vals else 0.0
+    return avg_by_shop, use_dates
+
+
+def write_reports(run_report: dict, summary_md: str, daily_history: dict, shop_names: list, today_str: str):
     history = load_report_history()
     runs = [run_report] + history.get("runs", [])
+    # Keep newest MAX_DAILY_HISTORY dates in daily_history
+    trimmed_daily = {k: daily_history[k] for k in sorted(daily_history.keys(), reverse=True)[:MAX_DAILY_HISTORY]}
+
     history["latest"] = run_report
     history["runs"] = runs[:MAX_REPORT_HISTORY]
+    history["daily_history"] = trimmed_daily
 
     with open(REPORT_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=2)
+
+    # Build 7-day daily upload volume table for weekly average analysis
+    avg_by_shop, completed_dates = compute_daily_averages(trimmed_daily, shop_names, today_str)
+    recent_dates = sorted(trimmed_daily.keys(), reverse=True)[:7]
+
+    daily_md = [
+        "## Thống kê SP đăng mỗi ngày (7 ngày gần nhất)",
+        "",
+        f"_Trung bình/ngày tính trên **{len(completed_dates)} ngày đã trọn vẹn** gần nhất (không tính ngày hôm nay chưa hết ngày)._",
+        "",
+        "| Ngày (VN) | " + " | ".join(shop_names) + " | Tổng ngày |",
+        "|---|" + "---:|" * len(shop_names) + "---:|",
+    ]
+    for dt in recent_dates:
+        row_map = trimmed_daily.get(dt) or {}
+        vals = [int(row_map.get(sn, 0)) for sn in shop_names]
+        label = f"{dt} (hôm nay)" if dt == today_str else dt
+        daily_md.append(f"| {label} | " + " | ".join(f"{v:,}" for v in vals) + f" | **{sum(vals):,}** |")
+
+    avg_vals = [avg_by_shop.get(sn, 0.0) for sn in shop_names]
+    daily_md.append(
+        "| **TB / ngày** | "
+        + " | ".join(f"**{v:,.1f}**" for v in avg_vals)
+        + f" | **{sum(avg_vals):,.1f}** |"
+    )
 
     md_lines = [
         "# Báo cáo Auto-Sync Szwego",
         "",
         summary_md.strip(),
         "",
+        "\n".join(daily_md),
+        "",
         "## Lịch sử các lần Auto-Sync gần đây",
         "",
-        "| Thời gian (VN) | Cap/shop | Cần sync (2 ngày) | Đã sync | Còn chưa sync | Tổng kho | Shop còn tồn đọng |",
+        "| Thời gian (VN) | Pool | Cần sync | Đã sync | Còn chưa sync | Tổng kho | Shop còn tồn đọng |",
         "|---|---:|---:|---:|---:|---:|---|",
     ]
     for r in history["runs"][:15]:
         t = r.get("run_at_vn", "")
-        cap = r.get("max_per_shop", MAX_PER_SHOP)
+        pool = r.get("total_pool", r.get("max_per_shop", TOTAL_POOL))
         trunc = r.get("any_truncated", False)
-        det = fmt_count(r.get("total_detected", 0), trunc)
+        det = fmt_count(r.get("total_detected", 0), trunc and r.get("total_detected", 0) > 0)
         syn = fmt_count(r.get("total_synced", 0), plus_sign=True)
         rem_val = r.get("total_unsynced", r.get("total_missed", 0))
         rem = fmt_count(rem_val, trunc and rem_val > 0)
         tot = f"{r.get('total_stored', 0):,}"
         over = ", ".join(r.get("shops_over_cap") or []) or "Không"
-        md_lines.append(f"| {t} | {cap} | {det} | {syn} | {rem} | {tot} | {over} |")
+        md_lines.append(f"| {t} | {pool:,} | {det} | {syn} | {rem} | {tot} | {over} |")
 
     with open(REPORT_MD_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines) + "\n")
+
+
+def translate_items_vi(items_to_translate: list):
+    if not items_to_translate:
+        return
+    print(f"Translating {len(items_to_translate)} items to Vietnamese...", flush=True)
+
+    def gtx_translate(text: str) -> str:
+        url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=vi&dt=t"
+        body = urllib.parse.urlencode({"q": text}).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read().decode("utf-8"))
+        return "".join(seg[0] for seg in res[0] if seg[0])
+
+    batches = [items_to_translate[i:i + 15] for i in range(0, len(items_to_translate), 15)]
+
+    def run_batch(chunk):
+        joined = "\n###\n".join(it["title"][:260].replace("\n", " ") for it in chunk)
+        for attempt in range(2):
+            try:
+                out = gtx_translate(joined)
+                parts = [x.strip() for x in out.split("###")]
+                if len(parts) == len(chunk):
+                    for it, vi in zip(chunk, parts):
+                        it["title_vi"] = vi
+                    time.sleep(0.12)
+                    return len(chunk)
+            except Exception:
+                time.sleep(0.5 * (attempt + 1))
+        return 0
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        for count in ex.map(run_batch, batches):
+            done += count
+    print(f"Translated {done}/{len(items_to_translate)} items.", flush=True)
 
 
 def push_to_github():
@@ -382,42 +541,44 @@ def push_to_github():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--backfill", type=int, default=0, help="Fetch N older items per shop below existing ones")
-    parser.add_argument("--max-per-shop", type=int, default=MAX_PER_SHOP, help="Sync cap per shop per run")
+    parser.add_argument("--total-pool", type=int, default=TOTAL_POOL, help="Shared total sync pool across all 6 shops per run")
     parser.add_argument("--max-scan-pages", type=int, default=MAX_SCAN_PAGES, help="Max API pages to scan per shop (32 items/page)")
     parser.add_argument("--count-only", action="store_true", help="Scan and print report without modifying catalog-index.json")
     parser.add_argument("--no-push", action="store_true")
     args = parser.parse_args()
 
-    sync_cap = max(1, args.max_per_shop)
+    total_pool = max(1, args.total_pool)
     data = load_index()
     existing_items = data.get("items", [])
     known_ids = {it["id"] for it in existing_items}
+    shops = data.get("shops", [])
+    shop_names = [s["name"] for s in shops]
 
     now_utc = datetime.now(timezone.utc)
     now_vn = now_utc.astimezone(TZ_VN)
     today_str = now_vn.strftime("%Y-%m-%d")
     yesterday_dt = (now_vn - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     yesterday_str = yesterday_dt.strftime("%Y-%m-%d")
-    window_start_ms = int(yesterday_dt.timestamp() * 1000)
+    yesterday_start_ms = int(yesterday_dt.timestamp() * 1000)
     retention_cutoff_ms = int((now_utc - timedelta(days=RETENTION_DAYS)).timestamp() * 1000)
 
-    # Track stored IDs per shop/day for exact Synced / Total breakdown
+    # Seed daily_history from previous report + existing stored items in catalog-index.json
+    prev_report = load_report_history()
+    daily_history = {k: dict(v) for k, v in (prev_report.get("daily_history") or {}).items()}
     stored_daily_by_shop = {}  # shop_id -> {date_str: set(item_id)}
     for it in existing_items:
         sid = it.get("shop_id")
+        sn = it.get("shop_name")
         dt = it.get("date") or ""
-        if sid and dt in (today_str, yesterday_str):
+        if sid and dt:
             stored_daily_by_shop.setdefault(sid, {}).setdefault(dt, set()).add(it["id"])
+    for s in shops:
+        for dt, id_set in stored_daily_by_shop.get(s["id"], {}).items():
+            daily_history.setdefault(dt, {})
+            daily_history[dt][s["name"]] = max(int(daily_history[dt].get(s["name"], 0)), len(id_set))
 
-    all_new = []
-    all_refreshed = []
-    shop_reports = []
-    summary_rows = [
-        f"| Shop Link | Cần sync (2 ngày) | Đã sync (cap {sync_cap}) | Còn chưa sync | Hôm nay ({today_str[5:]}) | Hôm qua ({yesterday_str[5:]}) | Trang quét | Đánh giá |",
-        "|---|---:|---:|---:|---:|---:|---:|---|",
-    ]
-
+    # PHASE 1: Scan all 6 shops above their continuous watermark (or yesterday 00:00 VN on first catch-up)
+    scan_results = {}
     with sync_playwright() as p:
         browser = launch_browser(p)
         context = browser.new_context(
@@ -426,99 +587,151 @@ def main():
         )
         page = context.new_page()
         try:
-            if data.get("shops"):
-                page.goto(data["shops"][0]["url"], wait_until="domcontentloaded", timeout=25000)
+            if shops:
+                page.goto(shops[0]["url"], wait_until="domcontentloaded", timeout=25000)
                 page.wait_for_timeout(3000)
 
-            for shop in data["shops"]:
+            for shop in shops:
                 sid = shop["id"]
-                res = sync_shop_api(
+                wm = int(shop.get("synced_watermark_ms") or 0)
+                # First run without watermark: catch up from yesterday 00:00 VN;
+                # Steady state: resume strictly from continuous watermark (gap-free!)
+                scan_wm = wm if wm > 0 else yesterday_start_ms
+                res = scan_shop_above_watermark(
                     page=page,
                     shop=shop,
                     known_ids=known_ids,
-                    window_start_ms=window_start_ms,
+                    watermark_ms=scan_wm,
                     retention_cutoff_ms=retention_cutoff_ms,
-                    sync_cap=sync_cap,
-                    backfill_target=args.backfill,
                     max_scan_pages=args.max_scan_pages,
                 )
-
-                post_known = known_ids | res["synced_ids"]
-                stored_days = stored_daily_by_shop.get(sid, {})
-                scanned_today = res["daily_seen_ids"].get(today_str, set())
-                scanned_yest = res["daily_seen_ids"].get(yesterday_str, set())
-
-                all_today = stored_days.get(today_str, set()) | scanned_today
-                all_yest = stored_days.get(yesterday_str, set()) | scanned_yest
-
-                today_synced = len(all_today & post_known)
-                today_total = len(all_today)
-                unsynced_today = len(all_today - post_known)
-
-                yest_synced = len(all_yest & post_known)
-                yest_total = len(all_yest)
-                unsynced_yest = len(all_yest - post_known)
-
-                det = res["backlog_before"]
-                syn = res["new_synced"]
-                rem = res["unsynced_remaining"]
-                trunc = res["scan_truncated"]
-
-                if res["api_error"]:
-                    status = f"❌ Lỗi API ({res['api_error']})"
-                elif rem > 0 or trunc:
-                    detail_parts = []
-                    if unsynced_today > 0:
-                        detail_parts.append(f"HN: {unsynced_today:,}")
-                    if unsynced_yest > 0:
-                        detail_parts.append(f"HQ: {unsynced_yest:,}")
-                    detail_str = f" ({' · '.join(detail_parts)})" if detail_parts else ""
-                    status = f"⚠️ Còn {fmt_count(rem, trunc)} chưa sync{detail_str}"
-                else:
-                    status = "✅ Đã sync đủ 100%"
-
-                det_s = fmt_count(det, trunc and det > 0)
-                syn_s = fmt_count(syn, plus_sign=True)
-                rem_s = fmt_count(rem, trunc) if (rem > 0 or trunc) else "0"
-                today_s = f"{today_synced:,}/{fmt_count(today_total, trunc and len(scanned_today) > 0)}"
-                yest_s = f"{yest_synced:,}/{fmt_count(yest_total, trunc and len(scanned_yest) > 0)}"
-
+                scan_results[sid] = (scan_wm, res)
                 print(
-                    f"{shop['name']}: backlog={det_s} | synced={syn_s} | unsynced_left={rem_s} "
-                    f"| today({today_str})={today_s} | yesterday({yesterday_str})={yest_s} "
-                    f"| pages={res['pages_scanned']} | {status}",
+                    f"[Scan] {shop['name']}: unsynced={len(res['unsynced_asc']):,}{'+' if res['scan_truncated'] else ''} "
+                    f"| pages={res['pages_scanned']} | wm={fmt_ts_vn(scan_wm)}",
                     flush=True,
                 )
-                summary_rows.append(
-                    f"| {shop['name']} | {det_s} | {syn_s} | **{rem_s}** | {today_s} | {yest_s} | {res['pages_scanned']} | {status} |"
-                )
-
-                shop_reports.append({
-                    "shop_id": sid,
-                    "shop_name": shop["name"],
-                    "new_detected": det,
-                    "new_synced": syn,
-                    "unsynced_remaining": rem,
-                    "missed_over_cap": rem,  # backward-compatible alias
-                    "unsynced_today": unsynced_today,
-                    "unsynced_yesterday": unsynced_yest,
-                    "scan_truncated": trunc,
-                    "pages_scanned": res["pages_scanned"],
-                    "today_date": today_str,
-                    "today_synced": today_synced,
-                    "today_count": today_total,
-                    "yesterday_date": yesterday_str,
-                    "yesterday_synced": yest_synced,
-                    "yesterday_count": yest_total,
-                    "status": status,
-                    "api_error": res["api_error"],
-                })
-
-                all_new.extend(res["captured_new"])
-                all_refreshed.extend(res["updated_existing"])
         finally:
             context.close()
             browser.close()
+
+    # PHASE 2: Dynamically allocate the shared 6,000 pool across all 6 shops
+    needs = {s["id"]: len(scan_results[s["id"]][1]["unsynced_asc"]) for s in shops}
+    pool_alloc = allocate_shared_pool(needs, total_pool)
+
+    # PHASE 3: Select OLDEST unsynced items first up to allocated quota & advance watermarks gap-free
+    all_new = []
+    all_refreshed = []
+    shop_reports = []
+
+    for shop in shops:
+        sid = shop["id"]
+        sn = shop["name"]
+        scan_wm, res = scan_results[sid]
+        unsynced_asc = res["unsynced_asc"]
+        quota = pool_alloc[sid]
+        selected = unsynced_asc[:quota]
+        remaining_items = unsynced_asc[quota:]
+
+        selected_ids = {it["id"] for it in selected}
+        post_known = known_ids | selected_ids
+
+        # Advance continuous watermark gap-free!
+        old_wm = int(shop.get("synced_watermark_ms") or 0)
+        if res["api_error"]:
+            new_wm = old_wm
+        elif len(remaining_items) == 0 and not res["scan_truncated"]:
+            # Fully caught up to newest post on this shop!
+            new_wm = max(old_wm, res["max_chrono_ts"], selected[-1]["timestamp"] if selected else 0)
+        elif selected:
+            # Partially caught up from oldest -> newest: move watermark cleanly to newest synced item
+            new_wm = max(old_wm, selected[-1].get("timestamp") or 0)
+        else:
+            new_wm = old_wm
+
+        if not args.count_only and new_wm > 0:
+            shop["synced_watermark_ms"] = new_wm
+            shop["synced_watermark_vn"] = fmt_ts_vn(new_wm)
+
+        # Update persistent daily_history with exact observed valid counts per calendar day
+        stored_days = stored_daily_by_shop.get(sid, {})
+        all_observed_dates = set(res["daily_seen_ids"].keys()) | {today_str, yesterday_str}
+        for dt in all_observed_dates:
+            union_ids = stored_days.get(dt, set()) | res["daily_seen_ids"].get(dt, set())
+            if union_ids or dt in (today_str, yesterday_str):
+                daily_history.setdefault(dt, {})
+                daily_history[dt][sn] = max(int(daily_history[dt].get(sn, 0)), len(union_ids))
+
+        all_today = stored_days.get(today_str, set()) | res["daily_seen_ids"].get(today_str, set())
+        all_yest = stored_days.get(yesterday_str, set()) | res["daily_seen_ids"].get(yesterday_str, set())
+
+        today_total = max(len(all_today), int((daily_history.get(today_str) or {}).get(sn, 0)))
+        today_synced = len(all_today & post_known)
+        unsynced_today = sum(1 for x in remaining_items if x.get("date") == today_str)
+
+        yest_total = max(len(all_yest), int((daily_history.get(yesterday_str) or {}).get(sn, 0)))
+        yest_synced = len(all_yest & post_known)
+        unsynced_yest = sum(1 for x in remaining_items if x.get("date") == yesterday_str)
+
+        all_new.extend(selected)
+        all_refreshed.extend(res["updated_existing"])
+
+        shop_reports.append({
+            "shop_id": sid,
+            "shop_name": sn,
+            "new_detected": len(unsynced_asc),
+            "pool_allocated": quota,
+            "new_synced": len(selected),
+            "unsynced_remaining": len(remaining_items),
+            "missed_over_cap": len(remaining_items),
+            "unsynced_today": unsynced_today,
+            "unsynced_yesterday": unsynced_yest,
+            "watermark_vn": fmt_ts_vn(new_wm),
+            "watermark_ms": new_wm,
+            "scan_truncated": res["scan_truncated"],
+            "pages_scanned": res["pages_scanned"],
+            "today_date": today_str,
+            "today_synced": today_synced,
+            "today_count": today_total,
+            "yesterday_date": yesterday_str,
+            "yesterday_synced": yest_synced,
+            "yesterday_count": yest_total,
+            "api_error": res["api_error"],
+        })
+
+    # Compute 7-day daily averages per shop and attach to report rows
+    avg_by_shop, avg_dates = compute_daily_averages(daily_history, shop_names, today_str)
+    summary_rows = [
+        f"| Shop Link | Cần sync | Pool cấp | Đã sync | Còn chưa sync | Sync đến (VN) | Hôm nay ({today_str[5:]}) | Hôm qua ({yesterday_str[5:]}) | TB/ngày ({len(avg_dates)}d) | Đánh giá |",
+        "|---|---:|---:|---:|---:|---|---:|---:|---:|---|",
+    ]
+    for r in shop_reports:
+        sn = r["shop_name"]
+        avg_d = avg_by_shop.get(sn, 0.0)
+        r["avg_per_day"] = avg_d
+        r["avg_days_counted"] = len(avg_dates)
+
+        det = r["new_detected"]
+        syn = r["new_synced"]
+        rem = r["unsynced_remaining"]
+        trunc = r["scan_truncated"]
+
+        if r["api_error"]:
+            status = f"❌ Lỗi API ({r['api_error']})"
+        elif rem > 0 or trunc:
+            status = f"⚠️ Còn {fmt_count(rem, trunc)} (mai sync tiếp từ {r['watermark_vn']})"
+        else:
+            status = "✅ Up to date 100%"
+        r["status"] = status
+
+        det_s = fmt_count(det, trunc and det > 0)
+        syn_s = fmt_count(syn, plus_sign=True)
+        rem_s = fmt_count(rem, trunc) if (rem > 0 or trunc) else "0"
+        today_s = f"{r['today_synced']:,}/{fmt_count(r['today_count'], trunc and r['today_count'] > 0)}"
+        yest_s = f"{r['yesterday_synced']:,}/{fmt_count(r['yesterday_count'], trunc and r['yesterday_count'] > 0)}"
+        summary_rows.append(
+            f"| {sn} | {det_s} | {r['pool_allocated']:,} | {syn_s} | **{rem_s}** | {r['watermark_vn']} | {today_s} | {yest_s} | {avg_d:,.1f} | {status} |"
+        )
 
     total_detected = sum(r["new_detected"] for r in shop_reports)
     total_synced = sum(r["new_synced"] for r in shop_reports)
@@ -548,14 +761,13 @@ def main():
     summary_header = [
         f"### Báo cáo Auto-Sync Szwego — {run_at_vn} (VN)",
         "",
-        f"- **Phạm vi quét tồn đọng:** Hôm qua (`{yesterday_str}`) + Hôm nay (`{today_str}`) · Cap: `{sync_cap}` SP/shop/lần (tối đa `{args.max_scan_pages}` trang ≈ `{args.max_scan_pages * 32:,}` SP/shop)",
-        f"- **Cần sync (2 ngày):** `{fmt_count(total_detected, any_truncated and total_detected > 0)}` | **Đã sync lần này:** `{fmt_count(total_synced, plus_sign=True)}` (thêm mới ròng `{net_added:+d}`) | **Còn chưa sync:** `{fmt_count(total_unsynced, any_truncated and total_unsynced > 0)}`",
-        f"- **Tổng sản phẩm trong kho (60 ngày):** `{len(sorted_items):,}` SP",
-        f"- **Shop còn tồn đọng chưa sync:** {', '.join(f'**{s}**' for s in shops_over_cap) if shops_over_cap else 'Không có (đã sync đủ 100%)'}",
+        f"- **Cơ chế:** Sync nối tiếp không gãy (từ watermark mới nhất tính lên) · **Tổng Pool dùng chung:** `{total_pool:,}` SP/lần (tự share giữa 6 shop)",
+        f"- **Cần sync:** `{fmt_count(total_detected, any_truncated and total_detected > 0)}` | **Đã sync lần này:** `{fmt_count(total_synced, plus_sign=True)}` (thêm mới ròng `{net_added:+d}`) | **Còn chưa sync:** `{fmt_count(total_unsynced, any_truncated and total_unsynced > 0)}`",
+        f"- **Tổng sản phẩm trong kho (60 ngày):** `{len(sorted_items):,}` / `{MAX_TOTAL:,}` SP",
+        f"- **Shop còn tồn đọng:** {', '.join(f'**{s}**' for s in shops_over_cap) if shops_over_cap else 'Không có — tất cả 6 shop đã Up to date 100%'}",
         "",
     ]
     summary_md = "\n".join(summary_header + summary_rows) + "\n"
-
     print("\n" + summary_md, flush=True)
 
     gh_summary = os.getenv("GITHUB_STEP_SUMMARY")
@@ -567,31 +779,11 @@ def main():
         print("Count-only mode enabled: skipped writing catalog-index.json and reports.")
         return
 
-    # Translate any item missing title_vi (zh-CN -> vi) in batches via gtx
+    # Translate any newly added items missing Vietnamese title
     to_translate = [it for it in sorted_items if it.get("title") and not it.get("title_vi")]
-    if to_translate:
-        print(f"Translating {len(to_translate)} items to Vietnamese...", flush=True)
-        def gtx_translate(text: str) -> str:
-            url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=vi&dt=t"
-            body = urllib.parse.urlencode({"q": text}).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                res = json.loads(r.read().decode("utf-8"))
-            return "".join(seg[0] for seg in res[0] if seg[0])
-        for i in range(0, len(to_translate), 12):
-            chunk = to_translate[i:i+12]
-            try:
-                out = gtx_translate("\n###\n".join(it["title"][:280].replace("\n", " ") for it in chunk))
-                parts = [x.strip() for x in out.split("###")]
-                if len(parts) == len(chunk):
-                    for it, vi in zip(chunk, parts):
-                        it["title_vi"] = vi
-            except Exception:
-                pass
-            time.sleep(0.08)
+    translate_items_vi(to_translate)
 
-    # Universal Rule: Mask ONLY core brand trademarks (#001-#048);
-    # keep all model/silhouette names (Dunk, Samba, 2002R, Track, XT-6, etc.) intact for exact search.
+    # Universal Rule: Mask ONLY core brand trademarks (#001-#048)
     BRAND_CODES = {
         "001": ["adidas", "阿迪达斯", "三叶草", "adi", "das"],
         "002": ["nike", "耐克", "nk", "swoosh"],
@@ -643,6 +835,13 @@ def main():
         "048": ["alo yoga", "alo"],
     }
     aliases = sorted(((n, c) for c, ns in BRAND_CODES.items() for n in ns), key=lambda x: len(x[0]), reverse=True)
+    compiled_aliases = [
+        (
+            re.compile((r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])") if (alias.isascii() and len(alias) <= 4) else re.escape(alias), re.I),
+            code,
+        )
+        for alias, code in aliases
+    ]
     for it in sorted_items:
         codes = set(it.get("brand_codes") or [])
         for fld in ("title", "title_vi"):
@@ -650,8 +849,7 @@ def main():
             if not val:
                 continue
             val = unicodedata.normalize("NFKC", val.replace("\xa0", " "))
-            for alias, code in aliases:
-                pat = re.compile((r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])") if (alias.isascii() and len(alias) <= 4) else re.escape(alias), re.I)
+            for pat, code in compiled_aliases:
                 if pat.search(val):
                     codes.add(code)
                     val = pat.sub(f"#{code}", val)
@@ -663,34 +861,38 @@ def main():
         json.dumps(sorted_items, ensure_ascii=False).encode("utf-8")
     ).decode("ascii")
     data["rules"] = {
-        "fetch_days": FETCH_DAYS,
-        "max_per_shop": sync_cap,
+        "total_pool": total_pool,
         "retention_days": RETENTION_DAYS,
         "max_total": MAX_TOTAL,
+        "sync_mode": "gap_free_watermark_shared_pool",
     }
     data["generated_at"] = run_at_vn
 
     with open(INDEX_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"Saved {len(sorted_items)} encoded items (pruned > {RETENTION_DAYS} days).", flush=True)
+    size_mb = os.path.getsize(INDEX_PATH) / (1024 * 1024)
+    print(f"Saved {len(sorted_items)} encoded items ({size_mb:.2f} MB, pruned > {RETENTION_DAYS} days).", flush=True)
 
     run_report = {
         "run_at_vn": run_at_vn,
         "run_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "window_dates": [yesterday_str, today_str],
-        "max_per_shop": sync_cap,
+        "sync_mode": "gap_free_watermark_shared_pool",
+        "total_pool": total_pool,
         "max_scan_pages": args.max_scan_pages,
         "total_detected": total_detected,
         "total_synced": total_synced,
         "net_added": net_added,
         "total_unsynced": total_unsynced,
-        "total_missed": total_unsynced,  # backward-compatible alias
+        "total_missed": total_unsynced,
         "any_truncated": any_truncated,
         "total_stored": len(sorted_items),
+        "catalog_size_mb": round(size_mb, 2),
         "shops_over_cap": shops_over_cap,
+        "avg_per_day_7d": avg_by_shop,
+        "avg_days_counted": len(avg_dates),
         "shops": shop_reports,
     }
-    write_reports(run_report, summary_md)
+    write_reports(run_report, summary_md, daily_history, shop_names, today_str)
     print(f"Saved sync reports to {REPORT_JSON_PATH} and {REPORT_MD_PATH}.", flush=True)
 
     if not args.no_push:

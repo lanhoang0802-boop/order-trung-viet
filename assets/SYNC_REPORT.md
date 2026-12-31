@@ -1,24 +1,41 @@
 # Báo cáo Auto-Sync Szwego
 
-### Báo cáo Auto-Sync Szwego — 31/12/2026 17:37 (VN)
+### Báo cáo Auto-Sync Szwego — 31/12/2026 18:12 (VN)
 
-- **Giới hạn sync mỗi shop (`MAX_PER_SHOP`):** `500` SP/lần (tối đa quét `100` trang ≈ `3,200` SP/shop để đếm chính xác)
-- **Tổng mới phát hiện:** `1` | **Đã sync lần này:** `+1` (thêm mới ròng `+1`) | **Bỏ qua do cap:** `0`
-- **Tổng sản phẩm trong kho (60 ngày):** `7,776` SP
-- **Shop vượt giới hạn 500:** Không có (tất cả đều đủ)
+- **Cơ chế:** Sync nối tiếp không gãy (từ watermark mới nhất tính lên) · **Tổng Pool dùng chung:** `6,000` SP/lần (tự share giữa 6 shop)
+- **Cần sync:** `0` | **Đã sync lần này:** `+0` (thêm mới ròng `+0`) | **Còn chưa sync:** `0`
+- **Tổng sản phẩm trong kho (60 ngày):** `13,617` / `15,000` SP
+- **Shop còn tồn đọng:** Không có — tất cả 6 shop đã Up to date 100%
 
-| Shop Link | Mới phát hiện | Đã sync (cap 500) | Bỏ qua (>cap) | Hôm nay (12-31) | Hôm qua (12-30) | Trang quét | Đánh giá |
-|---|---:|---:|---:|---:|---:|---:|---|
-| Túi nam | 0 | +0 | 0 | 0 | 216 | 1 | ✅ Đủ (≤ 500) |
-| Áo quần 01 | 1 | +1 | 0 | 120 | 850 | 3 | ✅ Đủ (≤ 500) |
-| Áo quần 02 | 0 | +0 | 0 | 500 | 500 | 1 | ✅ Đủ (≤ 500) |
-| Giày dép | 0 | +0 | 0 | 208 | 155 | 1 | ✅ Đủ (≤ 500) |
-| Túi nữ | 0 | +0 | 0 | 0 | 219 | 1 | ✅ Đủ (≤ 500) |
-| Mắt kính | 0 | +0 | 0 | 264 | 184 | 1 | ✅ Đủ (≤ 500) |
+| Shop Link | Cần sync | Pool cấp | Đã sync | Còn chưa sync | Sync đến (VN) | Hôm nay (12-31) | Hôm qua (12-30) | TB/ngày (7d) | Đánh giá |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---|
+| Túi nam | 0 | 0 | +0 | **0** | 30/12 22:14 | 0/0 | 216/216 | 78.0 | ✅ Up to date 100% |
+| Áo quần 01 | 0 | 0 | +0 | **0** | 31/12 16:41 | 4,005/4,725 | 1,945/2,155 | 485.6 | ✅ Up to date 100% |
+| Áo quần 02 | 0 | 0 | +0 | **0** | 31/12 15:00 | 676/676 | 1,185/1,185 | 280.4 | ✅ Up to date 100% |
+| Giày dép | 0 | 0 | +0 | **0** | 31/12 11:12 | 208/208 | 155/155 | 135.7 | ✅ Up to date 100% |
+| Túi nữ | 0 | 0 | +0 | **0** | 30/12 21:43 | 0/0 | 219/219 | 119.0 | ✅ Up to date 100% |
+| Mắt kính | 0 | 0 | +0 | **0** | 31/12 13:57 | 264/264 | 184/184 | 136.9 | ✅ Up to date 100% |
+
+## Thống kê SP đăng mỗi ngày (7 ngày gần nhất)
+
+_Trung bình/ngày tính trên **7 ngày đã trọn vẹn** gần nhất (không tính ngày hôm nay chưa hết ngày)._
+
+| Ngày (VN) | Túi nam | Áo quần 01 | Áo quần 02 | Giày dép | Túi nữ | Mắt kính | Tổng ngày |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12-31 (hôm nay) | 0 | 4,725 | 676 | 208 | 0 | 264 | **5,873** |
+| 2026-12-30 | 216 | 2,155 | 1,185 | 155 | 219 | 184 | **4,114** |
+| 2026-12-29 | 0 | 1,202 | 403 | 352 | 236 | 173 | **2,366** |
+| 2026-12-28 | 0 | 23 | 374 | 145 | 267 | 239 | **1,048** |
+| 2026-12-27 | 220 | 19 | 1 | 151 | 111 | 86 | **588** |
+| 2026-12-26 | 0 | 0 | 0 | 147 | 0 | 184 | **331** |
+| 2026-12-25 | 0 | 0 | 0 | 0 | 0 | 92 | **92** |
+| **TB / ngày** | **78.0** | **485.6** | **280.4** | **135.7** | **119.0** | **136.9** | **1,235.6** |
 
 ## Lịch sử các lần Auto-Sync gần đây
 
-| Thời gian (VN) | Cap/shop | Mới phát hiện | Đã sync | Bỏ qua (>cap) | Tổng kho | Shop vượt cap |
+| Thời gian (VN) | Pool | Cần sync | Đã sync | Còn chưa sync | Tổng kho | Shop còn tồn đọng |
 |---|---:|---:|---:|---:|---:|---|
+| 31/12/2026 18:12 | 6,000 | 0 | +0 | 0 | 13,617 | Không |
+| 31/12/2026 18:02 | 6,000 | 5,841 | +5,841 | 0 | 13,617 | Không |
 | 31/12/2026 17:37 | 500 | 1 | +1 | 0 | 7,776 | Không |
 | 31/12/2026 15:58 | 500 | 1,209 | +1,033 | 176 | 7,775 | Áo quần 02 |
