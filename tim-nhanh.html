@@ -4693,19 +4693,84 @@
       return archivePromise;
     }
 
+    function getSyncSlotKey() {
+      const vnNow = new Date(Date.now() + 7 * 3600 * 1000);
+      const ymd = vnNow.toISOString().slice(0, 10);
+      const mins = vnNow.getUTCHours() * 60 + vnNow.getUTCMinutes();
+      const slot = mins >= 12 * 60 + 5 ? "pm" : "am";
+      return `${ymd}-${slot}`;
+    }
+
+    function needsFreshSyncFetch(storageKey) {
+      const curSlot = getSyncSlotKey();
+      try {
+        const last = localStorage.getItem(storageKey);
+        if (last !== curSlot) return { fresh: true, slot: curSlot };
+      } catch {}
+      return { fresh: false, slot: curSlot };
+    }
+
+    async function fetchJsonWithProgress(url, opts, onPct) {
+      const res = await fetch(url, opts);
+      if (!res.ok) return null;
+      const total = parseInt(res.headers.get("Content-Length") || "0", 10);
+      if (!res.body || !res.body.getReader) {
+        onPct(90, "");
+        return await res.json();
+      }
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        if (total > 0) {
+          const pct = Math.min(99, Math.round((received / total) * 100));
+          onPct(pct, `${(received / 1048576).toFixed(1)}/${(total / 1048576).toFixed(1)} MB`);
+        } else {
+          onPct(null, `${(received / 1048576).toFixed(1)} MB`);
+        }
+      }
+      const full = new Uint8Array(received);
+      let pos = 0;
+      for (const c of chunks) { full.set(c, pos); pos += c.length; }
+      onPct(100, "");
+      return JSON.parse(new TextDecoder("utf-8").decode(full));
+    }
+
+    function updateLoadProgress(pct, detail) {
+      const badge = document.getElementById("lastFetchBadge");
+      const sent = document.getElementById("scrollSentinel");
+      const pctText = pct !== null ? `${pct}%` : detail;
+      if (badge) badge.textContent = `Đang tải ${pctText}`;
+      if (sent && !DATA_LOADED) {
+        const barW = pct !== null ? pct : 60;
+        sent.innerHTML = `<div style="max-width:320px;margin:0 auto;">
+          <div style="margin-bottom:6px;">⏳ Đang tải dữ liệu... <strong>${pctText}</strong> ${detail && pct !== null ? `(${detail})` : ""}</div>
+          <div style="height:6px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
+            <div style="height:100%;width:${barW}%;background:var(--orange);transition:width .15s;"></div>
+          </div>
+        </div>`;
+      }
+    }
     function loadCatalogData(cacheBust = false) {
       archivePromise = null;
-      const url7d = cacheBust ? `assets/catalog-7d.json?t=${Date.now()}` : "assets/catalog-7d.json";
-      const urlFull = cacheBust ? `assets/catalog-index.json?t=${Date.now()}` : "assets/catalog-index.json";
-      const opts = cacheBust ? { cache: "no-store" } : undefined;
-      return fetch(url7d, opts)
-        .then(r => (r.ok ? r.json() : fetch(urlFull, opts).then(r2 => r2.json())))
+      const slotInfo = needsFreshSyncFetch("otv_last_sync_slot");
+      const doFresh = cacheBust || slotInfo.fresh;
+      const q = doFresh ? `?v=${slotInfo.slot}${cacheBust ? "_" + Date.now() : ""}` : "";
+      const opts = doFresh ? { cache: "no-store" } : undefined;
+      return fetchJsonWithProgress("assets/catalog-7d.json" + q, opts, updateLoadProgress)
+        .then(d => d || fetchJsonWithProgress("assets/catalog-index.json" + q, opts, updateLoadProgress))
         .then(d => {
+          if (!d) throw new Error("No catalog data");
           REAL_ITEMS = decodeAndPrepare(d);
           DATA_LOADED = true;
+          try { localStorage.setItem("otv_last_sync_slot", slotInfo.slot); } catch {}
           document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
           runSearch(true);
-          setTimeout(() => loadArchiveCatalog(cacheBust), 400);
+          setTimeout(() => loadArchiveCatalog(doFresh), 400);
           return d;
         })
         .catch(err => {
