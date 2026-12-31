@@ -2047,86 +2047,156 @@
 
 
 
-    // Parse Chinese size chart rows (converting jin weight ranges ÷ 2 -> kg)
+    // Parse Chinese size chart headers & rows (converting jin weights ÷ 2 -> kg while preserving cm height ranges)
+    const SIZE_HDR_PATTERNS = [
+      [/^(?:尺码|码数|尺寸|码|size)$/i, null],
+      [/^推荐尺码$/i, "__REC_SIZE__"],
+      [/(?:胸围\s*[\(（]?\s*半围|半胸围|胸宽|平铺胸围)/i, "Ngang ngực"],
+      [/(?:胸围|胸)/i, "Ngực"],
+      [/(?:后中长|后衣长|后身长|后摆衣长|后长)/i, "Dài sau"],
+      [/(?:前衣长|前摆衣长|前身长|前长)/i, "Dài trước"],
+      [/(?:衣长|身长|全长)/i, "Dài áo"],
+      [/(?:裤长|外长)/i, "Dài quần"],
+      [/(?:裙长)/i, "Dài váy"],
+      [/(?:肩加袖|肩袖长|袖长连肩|连肩袖|肩袖|连肩)/i, "Vai–tay"],
+      [/(?:肩宽|肩)/i, "Vai"],
+      [/(?:袖口)/i, "Cửa tay"],
+      [/(?:袖长|长袖|袖)/i, "Dài tay"],
+      [/(?:腰围|腰)/i, "Eo"],
+      [/(?:臀围|駒围|臀)/i, "Mông"],
+      [/(?:大腿围|腿围)/i, "Đùi"],
+      [/(?:脚口|裤脚宽|裤脚|脚围)/i, "Ống quần"],
+      [/(?:下摆|摆围)/i, "Gấu áo"],
+      [/(?:前浪|前档|前裆)/i, "Đũng trước"],
+      [/(?:后浪|后档|后裆)/i, "Đũng sau"],
+      [/(?:领口|领围)/i, "Cổ áo"],
+      [/(?:推荐身高|建议身高|参考身高|适合身高|身高)/i, "Cao (cm)"],
+      [/(?:建议体重|推荐体重|参考体重|试穿体重|适合体重|体重建议|体重|试穿建议|推荐|建议)/i, "Nặng (kg)"],
+    ];
+
+    const SIZE_HDR_GLUED_RE = /(推荐尺码|尺码|码数|尺寸|胸围\s*[\(（]?半围[\)）]?|半胸围|胸宽|胸围|后中长|后衣长|后身长|后摆衣长|前摆衣长|前衣长|衣长|身长|裤长|裙长|肩加袖|肩袖长|袖长连肩|连肩袖|肩袖|肩宽|袖口|袖长|长袖|腰围|臀围|駒围|大腿围|腿围|裤脚宽|裤脚|脚口|脚围|下摆|摆围|前浪|前档|前裆|后浪|后档|后裆|领口|领围|推荐身高|建议身高|参考身高|适合身高|身高|建议体重|推荐体重|参考体重|试穿体重|适合体重|体重建议|试穿建议|体重|推荐|建议)/g;
+
+    function extractSizeHeaders(preText) {
+      const lines = (preText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      for (let li = lines.length - 1; li >= Math.max(0, lines.length - 4); li--) {
+        const ln = lines[li].replace(/[\u200B-\u200D\uFEFF]/g, "");
+        const found = [];
+        let m;
+        SIZE_HDR_GLUED_RE.lastIndex = 0;
+        while ((m = SIZE_HDR_GLUED_RE.exec(ln)) !== null) {
+          const tok = m[1];
+          for (const [re, label] of SIZE_HDR_PATTERNS) {
+            if (re.test(tok)) {
+              if (label === "__REC_SIZE__") {
+                if (found.length > 0) found.push("Nặng (kg)");
+              } else if (label !== null) {
+                found.push(label);
+              }
+              break;
+            }
+          }
+        }
+        if (found.length >= 2) return found;
+      }
+      return [];
+    }
+
+    function formatSizeCell(rawVal, colHdr) {
+      const c = String(rawVal || "").trim();
+      const isHeight = /Cao/i.test(colHdr || "");
+      const isWeight = /Nặng/i.test(colHdr || "");
+
+      const underM = c.match(/^(\d{2,3})\s*斤以下$/);
+      if (underM) return `<span class="kg-val">≤ ${Math.round(parseInt(underM[1], 10) / 2)} kg</span>`;
+
+      const overM = c.match(/^(\d{2,3})\s*斤以上$/);
+      if (overM) return `<span class="kg-val">≥ ${Math.round(parseInt(overM[1], 10) / 2)} kg</span>`;
+
+      const singleJin = c.match(/^(\d{2,3})\s*斤$/);
+      if (singleJin) return `<span class="kg-val">${Math.round(parseInt(singleJin[1], 10) / 2)} kg</span>`;
+
+      const rm = c.match(/^(\d{2,3}(?:\.\d)?)\s*[-–—‐‑~～]\s*(\d{2,3}(?:\.\d)?)\s*(斤|kg|cm)?$/i);
+      if (rm) {
+        const a = parseFloat(rm[1]), b = parseFloat(rm[2]);
+        const unit = (rm[3] || "").toLowerCase();
+        if (b >= a) {
+          if (isHeight || unit === "cm") return `${a}–${b} cm`;
+          if (unit === "kg" || (isWeight && a < 70 && b <= 115)) {
+            return `<span class="kg-val">${a}–${b} kg</span>`;
+          }
+          if (unit === "斤" || (isWeight && a >= 70 && b <= 300)) {
+            return `<span class="kg-val">${Math.round(a / 2)}–${Math.round(b / 2)} kg</span>`;
+          }
+          if (!colHdr && a >= 70 && b <= 280) {
+            if (a >= 150 && b <= 195 && (b - a) <= 15) return `${a}–${b} cm`;
+            return `<span class="kg-val">${Math.round(a / 2)}–${Math.round(b / 2)} kg</span>`;
+          }
+        }
+        return `${a}–${b}`;
+      }
+      return c;
+    }
 
     function renderSizeTableHtml(it) {
+      const sources = [it.title || "", it.title_vi || ""].filter(Boolean);
+      const rowRegex = /(?:^|[\s\n])(XS|S|M|L|XL|XXL|XXXL|2XL|3XL|4XL|2X|3X|4X)\s+((?:\d{2,3}(?:\.\d)?(?:\s*[-–—‐‑~～]\s*\d{2,3}(?:\.\d)?)?(?:斤(?:以下|以上)?|kg|cm)?\s*){2,7})/gi;
 
-      const raw = (it.title || "") + "\n" + (it.title_vi || "");
+      let chosenRaw = "";
+      let rawRows = [];
+      let firstIdx = -1;
 
-      const rowRegex = /(?:^|[\s\n])(XS|S|M|L|XL|XXL|XXXL|2XL|3XL|4XL|2X|3X|4X)\s+((?:\d{2,3}(?:\.\d)?(?:\s*[-–~]\s*\d{2,3}(?:\.\d)?)?\s*){2,6})/gi;
-
-      const rows = [];
-
-      const seen = new Set();
-
-      let m;
-
-      while ((m = rowRegex.exec(raw)) !== null) {
-
-        const sz = m[1].toUpperCase();
-
-        if (seen.has(sz)) continue;
-
-        const cols = m[2].trim().split(/\s+/).filter(Boolean);
-
-        if (cols.length < 2) continue;
-
-        seen.add(sz);
-
-        const formattedCols = cols.map(c => {
-
-          const rm = c.match(/^(\d{2,3})\s*[-–~]\s*(\d{2,3})$/);
-
-          if (rm) {
-
-            const a = parseInt(rm[1], 10), b = parseInt(rm[2], 10);
-
-            if (a >= 70 && b <= 280 && b >= a) {
-
-              return `<span class="kg-val">${Math.round(a / 2)}–${Math.round(b / 2)} kg</span>`;
-
-            }
-
-          }
-
-          return c;
-
-        });
-
-        rows.push({ sz, cols: formattedCols });
-
+      for (const src of sources) {
+        rowRegex.lastIndex = 0;
+        const rows = [];
+        const seen = new Set();
+        let fIdx = -1;
+        let m;
+        while ((m = rowRegex.exec(src)) !== null) {
+          const sz = m[1].toUpperCase();
+          if (seen.has(sz)) continue;
+          const cols = m[2].trim().split(/\s+/).filter(Boolean);
+          if (cols.length < 2) continue;
+          if (fIdx === -1) fIdx = m.index;
+          seen.add(sz);
+          rows.push({ sz, cols });
+        }
+        if (rows.length >= 2) {
+          chosenRaw = src;
+          rawRows = rows;
+          firstIdx = fIdx;
+          break;
+        }
       }
 
-      if (rows.length < 2) return "";
+      if (rawRows.length < 2) return "";
 
-      const maxCols = Math.max(...rows.map(r => r.cols.length));
+      const maxCols = Math.max(...rawRows.map(r => r.cols.length));
+      const parsedHdrs = extractSizeHeaders(chosenRaw.slice(0, firstIdx));
+
+      const formattedRows = rawRows.map(r => ({
+        sz: r.sz,
+        cols: r.cols.map((c, ci) => formatSizeCell(c, parsedHdrs[ci] || ""))
+      }));
 
       const headers = ["Size", ...Array.from({ length: maxCols }, (_, i) => {
-
-        const hasKg = rows.some(r => (r.cols[i] || "").includes("kg"));
-
-        return hasKg ? "Cân nặng (kg)" : `Số đo ${i + 1}`;
-
+        if (parsedHdrs[i]) return parsedHdrs[i];
+        const hasKg = formattedRows.some(r => (r.cols[i] || "").includes("kg"));
+        if (hasKg) return "Nặng (kg)";
+        const hasCm = formattedRows.some(r => (r.cols[i] || "").includes("cm"));
+        if (hasCm) return "Cao (cm)";
+        return `Số đo ${i + 1}`;
       })];
 
       const ths = headers.map(h => `<th>${h}</th>`).join("");
-
-      const trs = rows.map(r => {
-
+      const trs = formattedRows.map(r => {
         const tds = Array.from({ length: maxCols }, (_, i) => {
-
           const v = r.cols[i] || "-";
-
           return `<td class="${v.includes("kg") ? "kg-col" : ""}">${v}</td>`;
-
         }).join("");
-
         return `<tr><td><strong>${r.sz}</strong></td>${tds}</tr>`;
-
       }).join("");
 
       return `<table class="size-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-
     }
 
 
