@@ -1,438 +1,878 @@
 <!DOCTYPE html>
+
 <html lang="vi">
+
 <head>
+
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Album Hàng Order Thực Tế · Dịch Vụ Order Trung Việt Q1, Q4, Q7, Q8</title>
+
   <meta name="description" content="Tổng hợp hình ảnh hàng order thực tế từ Taobao, Tmall, 1688, Xianyu, Poizon đã kiểm tra kỹ và giao tận tay khách hàng tại Quận 1, Quận 4, Quận 7, Quận 8 TP.HCM và toàn quốc." />
+
   <meta name="keywords" content="album hàng order thực tế, ảnh kiện hàng Taobao 1688 Poizon, Dịch Vụ Order Trung Việt Quận 1 Quận 4 Quận 7 Quận 8, review order Trung Việt TP.HCM" />
+
   <link rel="canonical" href="https://lanhoang0802-boop.github.io/order-trung-viet/album.html" />
+
   <meta property="og:site_name" content="Dịch Vụ Order Trung Việt" />
+
   <meta property="og:title" content="Album Hàng Order Thực Tế · Dịch Vụ Order Trung Việt Q1, Q4, Q7, Q8" />
+
   <meta property="og:description" content="Hình ảnh thực tế các kiện hàng giày dép, quần áo, túi xách order từ Taobao, Tmall, 1688, Xianyu, Poizon về Quận 1, 4, 7, 8 TP.HCM." />
+
   <meta property="og:image" content="https://lanhoang0802-boop.github.io/order-trung-viet/assets/images/parcel-unboxed.jpg" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
+
     :root {
+
       --bg: #ffffff;
+
       --surface: #f5f5f7;
+
       --text: #1d1d1f;
+
       --muted: #6e6e73;
+
       --border: rgba(0, 0, 0, 0.08);
+
       --orange: #e84c00;
+
       --orange-soft: rgba(232, 76, 0, 0.11);
+
     }
+
+
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html { max-width: 100%; overflow-x: clip; }
 
+
+
     body {
+
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
       background: var(--bg);
+
       color: var(--text);
+
       line-height: 1.5;
+
       -webkit-font-smoothing: antialiased;
+
       max-width: 100%;
+
       overflow-x: clip;
+
     }
+
+
 
     h1, h2 { text-wrap: balance; }
 
+
+
     .navbar {
+
       position: sticky;
+
       top: 0;
+
       z-index: 40;
+
       backdrop-filter: saturate(180%) blur(20px);
+
       background: rgba(255, 255, 255, 0.85);
+
       border-bottom: 1px solid var(--border);
+
     }
+
+
 
     .nav-inner {
+
       max-width: 1120px;
+
       margin: 0 auto;
+
       padding: 12px clamp(12px, 3.5vw, 20px);
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       flex-wrap: nowrap;
+
     }
+
+
 
     .brand {
+
       font-weight: 800;
+
       font-size: clamp(0.82rem, 3.6vw, 0.98rem);
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       text-decoration: none;
+
       color: var(--text);
+
       white-space: nowrap;
+
       flex-shrink: 0;
+
     }
+
+
 
     .brand-mark {
+
       width: 10px;
+
       height: 10px;
+
       border-radius: 50%;
+
       background: var(--orange);
+
       box-shadow: 0 0 12px rgba(232, 76, 0, 0.55);
+
     }
+
+
 
     .nav-links {
+
       display: flex;
+
       align-items: center;
+
       gap: 22px;
+
       font-size: 0.86rem;
+
       font-weight: 500;
+
     }
+
+
 
     .nav-links a {
+
       color: var(--muted);
+
       text-decoration: none;
+
     }
+
+
 
     .nav-links a.active,
+
     .nav-links a:hover {
+
       color: var(--text);
+
       font-weight: 700;
+
     }
+
+
 
     .nav-actions {
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       flex-shrink: 0;
+
     }
+
+
 
     .btn.mobile-back-btn,
-    .nav-menu-btn {
-      display: none;
-    }
 
     .nav-menu-btn {
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      font-size: 1rem;
-      cursor: pointer;
-      flex-shrink: 0;
+
+      display: none;
+
     }
+
+
+
+    .nav-menu-btn {
+
+      align-items: center;
+
+      justify-content: center;
+
+      width: 34px;
+
+      height: 34px;
+
+      border-radius: 999px;
+
+      border: 1px solid var(--border);
+
+      background: #ffffff;
+
+      color: var(--text);
+
+      font-size: 1rem;
+
+      cursor: pointer;
+
+      flex-shrink: 0;
+
+    }
+
+
 
     .mobile-drawer {
+
       display: none;
+
       flex-direction: column;
+
       gap: 4px;
+
       padding: 10px 16px 14px;
+
       border-top: 1px solid var(--border);
+
       background: rgba(255, 255, 255, 0.98);
+
     }
+
+
 
     .mobile-drawer.open { display: flex; }
 
+
+
     .mobile-drawer a {
+
       padding: 10px 12px;
+
       border-radius: 12px;
+
       color: var(--text);
+
       text-decoration: none;
+
       font-size: 0.92rem;
+
       font-weight: 600;
+
     }
+
+
 
     .mobile-drawer a.active,
+
     .mobile-drawer a:hover {
+
       background: var(--orange-soft);
+
       color: var(--orange);
+
     }
+
+
 
     .btn {
+
       display: inline-flex;
+
       align-items: center;
+
       justify-content: center;
+
       gap: 8px;
+
       padding: clamp(8px, 2vw, 10px) clamp(12px, 3.4vw, 20px);
+
       border-radius: 999px;
+
       font-weight: 600;
+
       font-size: clamp(0.75rem, 3vw, 0.88rem);
+
       white-space: nowrap;
+
       max-width: 100%;
+
       text-decoration: none;
+
       cursor: pointer;
+
       border: none;
+
       transition: transform 0.2s ease;
+
     }
+
+
 
     .btn:hover { transform: translateY(-1px); }
+
     .btn-dark { background: #121214; color: #fff; }
+
     .btn-orange { background: var(--orange); color: #fff; }
+
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
 
+
+
     .container {
+
       max-width: 1120px;
+
       margin: 0 auto;
+
       padding: 40px 20px 80px;
+
     }
+
+
 
     .header {
+
       text-align: center;
+
       margin-bottom: 36px;
+
     }
+
+
 
     .eyebrow {
+
       font-size: 0.78rem;
+
       font-weight: 700;
+
       letter-spacing: 0.08em;
+
       text-transform: uppercase;
+
       color: var(--orange);
+
       margin-bottom: 10px;
+
     }
+
+
 
     h1 {
+
       font-size: clamp(1.9rem, 4vw, 2.8rem);
+
       font-weight: 800;
+
       letter-spacing: -0.03em;
+
       margin-bottom: 12px;
+
     }
+
+
 
     .header p {
+
       color: var(--muted);
+
       max-width: 600px;
+
       margin: 0 auto 22px;
+
     }
+
+
 
     .album-grid {
+
       display: grid;
+
       grid-template-columns: repeat(3, 1fr);
+
       gap: 16px;
+
     }
+
+
 
     .photo-card {
+
       background: var(--surface);
+
       border: 1px solid var(--border);
+
       border-radius: 20px;
+
       overflow: hidden;
+
       cursor: zoom-in;
+
       aspect-ratio: 4 / 5;
+
       transition: transform 0.28s ease, box-shadow 0.28s ease;
+
     }
+
+
 
     .photo-card:hover {
+
       transform: translateY(-4px);
+
       box-shadow: 0 16px 32px rgba(0, 0, 0, 0.1);
+
     }
+
+
 
     .photo-card img {
+
       width: 100%;
+
       height: 100%;
+
       object-fit: cover;
+
       display: block;
+
     }
 
+
+
     /* Lightbox */
+
     .lightbox {
+
       position: fixed;
+
       inset: 0;
+
       z-index: 100;
+
       background: rgba(13, 13, 15, 0.94);
+
       display: none;
+
       align-items: center;
+
       justify-content: center;
+
       padding: 20px;
+
     }
+
+
 
     .lightbox.open { display: flex; }
 
+
+
     .lightbox img {
+
       max-width: 92vw;
+
       max-height: 86vh;
+
       border-radius: 16px;
+
       object-fit: contain;
+
     }
+
+
 
     .lightbox-close {
+
       position: absolute;
+
       top: 18px;
+
       right: 20px;
+
       background: rgba(255, 255, 255, 0.15);
+
       color: #fff;
+
       border: none;
+
       width: 42px;
+
       height: 42px;
+
       border-radius: 50%;
+
       font-size: 1.4rem;
+
       cursor: pointer;
+
     }
+
+
 
     @media (max-width: 820px) {
+
       .nav-links { display: none; }
+
       .btn.mobile-back-btn,
+
       .nav-menu-btn { display: inline-flex; }
+
       .nav-inner {
+
         flex-wrap: wrap;
+
         row-gap: 8px;
+
         padding: 10px 14px;
+
       }
+
       .nav-actions {
+
         width: 100%;
+
         justify-content: space-between;
+
       }
+
       .album-grid {
+
         grid-template-columns: repeat(2, 1fr);
+
         gap: 10px;
+
       }
+
       .photo-card {
+
         border-radius: 14px;
+
       }
+
     }
+
   
+
     /* Unified Header Hover & Highlight Effects */
+
     .navbar { position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: rgba(255, 255, 255, 0.88); border-bottom: 1px solid rgba(0,0,0,0.08); }
+
     .nav-inner { max-width: 1220px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 22px); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+
     .brand { font-weight: 800; font-size: clamp(0.82rem, 3.4vw, 0.96rem); display: flex; align-items: center; gap: 8px; text-decoration: none; color: #1d1d1f; white-space: nowrap; flex-shrink: 0; }
+
     .brand-mark, .dot { width: 10px; height: 10px; border-radius: 50%; background: #e84c00; flex-shrink: 0; }
+
     .nav-links { display: flex; align-items: center; gap: 2px; font-size: 0.81rem; font-weight: 600; }
+
     .nav-links a { position: relative; padding: 6px 9px; border-radius: 999px; color: #525258; text-decoration: none; transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; white-space: nowrap; }
+
     .nav-links a:hover { color: #e84c00; background: rgba(232, 76, 0, 0.1); transform: translateY(-1px); }
+
     .nav-links a.active { color: #e84c00; background: rgba(232, 76, 0, 0.12); font-weight: 700; }
+
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
     .nav-menu-btn { display: none; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.1); background: #fff; color: #1d1d1f; font-size: 1rem; cursor: pointer; }
+
     .mobile-drawer { display: none; flex-direction: column; gap: 4px; padding: 10px 16px 14px; border-top: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.98); }
+
     .mobile-drawer.open { display: flex; }
+
     .mobile-drawer a { padding: 10px 12px; border-radius: 12px; color: #1d1d1f; text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+
     .mobile-drawer a.active, .mobile-drawer a:hover { background: rgba(232, 76, 0, 0.11); color: #e84c00; }
+
     @media (max-width: 1100px) {
+
       .nav-links { display: none; }
+
       .nav-menu-btn { display: inline-flex; }
+
     }
+
     @media (max-width: 520px) {
+
       .brand { min-width: 0; flex: 1; font-size: 0.82rem; }
+
       .brand span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
       .nav-cta { padding: 7px 11px !important; font-size: 0.76rem !important; }
+
     }
+
+
 
   </style>
+
 </head>
+
 <body>
 
+
+
   <header class="navbar">
+
     <div class="nav-inner">
+
       <a href="index.html" class="brand">
+
         <span class="brand-mark"></span>
+
         <span>Dịch Vụ Order Trung Việt</span>
+
       </a>
+
       <nav class="nav-links" aria-label="Điều hướng chính">
+
         <a href="index.html">Trang chủ</a>
+
         <a href="catalog.html">Hướng dẫn chọn size</a>
+
         <a href="tim-nhanh.html">Tìm sản phẩm</a>
+        <a href="brand-sales.html">Brand Sales</a>
+
         <a href="tim-hang-chinh-hang.html">Search Taobao / Tmall</a>
+
         <a href="blog.html">Blog &amp; Cẩm nang</a>
+
         <a href="album.html" class="active">Album hàng thật</a>
+
       </nav>
+
       <div class="nav-actions">
+
         <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange nav-cta">⚡ Messenger</a>
+
         <button class="nav-menu-btn" aria-label="Mở menu điều hướng" onclick="document.getElementById('mobileDrawer').classList.toggle('open')">☰</button>
+
       </div>
+
     </div>
+
     <nav class="mobile-drawer" id="mobileDrawer">
+
       <a href="index.html">Trang chủ</a>
+
       <a href="catalog.html">Hướng dẫn chọn size</a>
+
       <a href="tim-nhanh.html">Tìm sản phẩm</a>
+        <a href="brand-sales.html">Brand Sales</a>
+
       <a href="tim-hang-chinh-hang.html">Search Taobao / Tmall</a>
+
       <a href="blog.html">Blog &amp; Cẩm nang</a>
+
       <a href="album.html" class="active">Album hàng thật</a>
+
     </nav>
+
   </header>
 
+
+
   <main class="container">
+
     <div class="header">
+
       <div class="eyebrow">ẢNH HÀNG VỀ THỰC TẾ</div>
+
       <h1>Album Ảnh Hàng Về Thực Tế · Taobao, 1688, Poizon Quận 7</h1>
+
       <p>
+
         Tổng hợp hình ảnh thật các đơn hàng giày dép, quần áo, phụ kiện đã được kiểm tra kỹ và giao tận tay khách tại TP.HCM.
+
       </p>
+
       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+
         <button class="btn btn-orange" onclick="renderRandomBatch()">🎲 Xem ngẫu nhiên đợt ảnh khác</button>
+
         <a href="https://photos.app.goo.gl/RHTohVFYaMuX36Q9A" target="_blank" rel="noopener" class="btn btn-dark">
+
           Mở trọn bộ Album trên Google Photos ↗
+
         </a>
+
       </div>
+
     </div>
 
+
+
     <div class="album-grid" id="albumGrid"></div>
+
   </main>
 
+
+
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+
     <button class="lightbox-close" aria-label="Đóng">&times;</button>
+
     <img id="lightboxImg" referrerpolicy="no-referrer" src="" alt="Xem ảnh lớn" />
+
   </div>
 
+
+
   <script src="assets/album-urls.js"></script>
+
   <script>
+
     if ('scrollRestoration' in history) {
+
       history.scrollRestoration = 'manual';
+
     }
+
     window.scrollTo(0, 0);
 
+
+
     const grid = document.getElementById('albumGrid');
+
     const lightbox = document.getElementById('lightbox');
+
     const lightboxImg = document.getElementById('lightboxImg');
 
+
+
     const allUrls = Array.isArray(window.ALBUM_URLS) && window.ALBUM_URLS.length
+
       ? window.ALBUM_URLS.map(u => u + '=w900')
+
       : Array.from({ length: 24 }, (_, i) => `assets/images/haul-${String(i + 1).padStart(2, '0')}.jpg`);
 
+
+
     function renderRandomBatch() {
+
       grid.innerHTML = '';
+
       // Fisher-Yates shuffle across ALL photos in the album, then show 24 random ones
+
       const pool = [...allUrls];
+
       for (let i = pool.length - 1; i > 0; i--) {
+
         const j = Math.floor(Math.random() * (i + 1));
+
         [pool[i], pool[j]] = [pool[j], pool[i]];
+
       }
+
       const batch = pool.slice(0, 24);
 
+
+
       batch.forEach((src, idx) => {
+
         const card = document.createElement('div');
+
         card.className = 'photo-card';
+
         const fallback = `assets/images/haul-${String((idx % 24) + 1).padStart(2, '0')}.jpg`;
+
         const img = document.createElement('img');
+
         img.src = src;
+
         img.referrerPolicy = 'no-referrer';
+
         img.alt = `Ảnh hàng order thực tế #${idx + 1}`;
+
         img.loading = 'lazy';
+
         img.onerror = () => {
+
           if (img.dataset.fallbackUsed) return;
+
           img.dataset.fallbackUsed = '1';
+
           img.src = fallback;
+
         };
+
         card.appendChild(img);
+
         card.onclick = () => {
+
           const currentSrc = img.dataset.fallbackUsed ? fallback : src.replace('=w900', '=w1600');
+
           lightboxImg.onerror = () => {
+
             lightboxImg.onerror = null;
+
             lightboxImg.src = img.currentSrc || fallback;
+
           };
+
           lightboxImg.src = currentSrc;
+
           lightbox.classList.add('open');
+
         };
+
         grid.appendChild(card);
+
       });
+
     }
+
+
 
     renderRandomBatch();
 
+
+
     function closeLightbox() {
+
       lightbox.classList.remove('open');
+
     }
+
     document.addEventListener('keydown', (e) => {
+
       if (e.key === 'Escape') closeLightbox();
+
     });
+
   </script>
+
 </body>
+
 </html>
+
