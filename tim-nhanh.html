@@ -2405,68 +2405,55 @@
 
 
 
-    function initOrderedImageQueue() {
+    const LOADED_IMG_URLS = new Set();
 
-      imgQueue = [];
-
-      activeImgLoads = 0;
-
-      if (imgVisibilityIO) imgVisibilityIO.disconnect();
-
-      const imgs = Array.from(document.querySelectorAll('#resultsContainer img[data-orig]'));
-
-      imgs.forEach((img, i) => { img.dataset.seq = String(i); });
-
-
-
+    function ensureImgObserver() {
+      if (imgVisibilityIO) return;
       imgVisibilityIO = new IntersectionObserver((entries) => {
-
         // Sort entering batch strictly top->bottom, left->right by DOM sequence
-
         const entering = entries
-
           .filter(e => e.isIntersecting)
-
           .map(e => e.target)
-
           .sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
-
         entering.forEach(img => {
-
           imgVisibilityIO.unobserve(img);
-
           enqueueImg(img);
-
         });
-
       }, { rootMargin: "320px 0px" });
-
-
-
-      imgs.forEach(img => imgVisibilityIO.observe(img));
-
     }
 
-
+    function initOrderedImageQueue(reset = true) {
+      if (reset) {
+        imgQueue = [];
+        activeImgLoads = 0;
+        imgSeqCounter = 0;
+        if (imgVisibilityIO) {
+          imgVisibilityIO.disconnect();
+          imgVisibilityIO = null;
+        }
+      }
+      ensureImgObserver();
+      const selector = reset
+        ? '#resultsContainer img[data-orig]:not([data-loaded="1"])'
+        : '#resultsContainer img[data-orig]:not([data-loaded="1"]):not([data-seq])';
+      const imgs = Array.from(document.querySelectorAll(selector));
+      imgs.forEach(img => {
+        img.dataset.seq = String(imgSeqCounter++);
+        imgVisibilityIO.observe(img);
+      });
+    }
 
     function onGridImgLoad(img) {
-
       if (!img.src || img.src.startsWith("data:")) return;
-
       img.dataset.loaded = "1";
-
+      const orig = img.getAttribute("data-orig");
+      if (orig) LOADED_IMG_URLS.add(orig);
       img.classList.remove("img-shimmer");
-
       img.removeAttribute("data-failed");
-
       removeImgRetryOverlay(img);
-
       if (img.parentElement) img.parentElement.classList.remove("img-shimmer");
-
       releaseImgSlot(img);
-
       updateRetryFab();
-
     }
 
 
@@ -2588,33 +2575,24 @@
 
 
     function gridImgTag(origSrc, altText) {
-
       const safeAlt = String(altText || "").replace(/"/g, "&quot;");
-
+      if (origSrc && LOADED_IMG_URLS.has(origSrc)) {
+        return `<img src="${origSrc}" data-orig="${origSrc}" data-loaded="1" referrerpolicy="no-referrer" decoding="async" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
+      }
       return `<img class="img-shimmer" src="${BLANK_IMG}" data-orig="${origSrc}" referrerpolicy="no-referrer" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" alt="${safeAlt}"/>`;
-
     }
 
-
-
     function buildMiniThumbs(it, idx) {
-
       const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
-
       if (imgs.length <= 1) return "";
-
       const maxThumbs = imgs.length > 5 ? 4 : imgs.length;
-
       const shown = imgs.slice(0, maxThumbs).map((src, ti) =>
-
-        `<img class="img-shimmer" src="${BLANK_IMG}" data-orig="${src}" referrerpolicy="no-referrer" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
-
+        (src && LOADED_IMG_URLS.has(src))
+          ? `<img src="${src}" data-orig="${src}" data-loaded="1" referrerpolicy="no-referrer" decoding="async" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
+          : `<img class="img-shimmer" src="${BLANK_IMG}" data-orig="${src}" referrerpolicy="no-referrer" decoding="async" onload="onGridImgLoad(this)" onerror="onGridImgError(this)" onclick="openGallery(${idx}, ${ti})" alt="Ảnh phụ"/>`
       ).join("");
-
       const more = imgs.length > 5 ? `<div class="mini-more" onclick="openGallery(${idx})">+${imgs.length - 4}</div>` : "";
-
       return `<div class="mini-thumbs">${shown}${more}</div>`;
-
     }
 
 
@@ -3201,245 +3179,221 @@
 
 
 
-    function renderItems() {
-
-      const container = document.getElementById("resultsContainer");
-
-      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : currentLayout === 3 ? "grid-compact" : currentLayout === 5 ? "grid-expand" : "grid-adaptive";
-
-      applyAdaptiveGridStyle();
-
-
-
-      const slice = filteredItems.slice(0, visibleCount);
-
-      document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả`;
-
-
-
-      if (!DATA_LOADED) {
-
-        container.innerHTML = `<p style="color:var(--muted);">⏳ Đang tải dữ liệu kho hàng, vui lòng đợi vài giây...</p>`;
-
-        document.getElementById("scrollSentinel").textContent = "";
-
-        return;
-
-      }
-
-      if (!slice.length) {
-
-        const qVal = document.getElementById("qInput").value.trim().replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-        container.innerHTML = `
-
-          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;">
-
-            <p style="font-weight:700;margin-bottom:6px;">Không tìm thấy mẫu "${qVal}" trong dữ liệu mới nhất.</p>
-
-            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
-
-              Kho tìm nhanh chỉ lưu các bài đăng gần đây (~2.700+ mẫu mới nhất). Mẫu bạn tìm có thể nằm ở các bài cũ hơn trên Szwego.
-
-            </p>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-
-              <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Leon tìm giúp trên Szwego</a>
-
-              <a href="catalog.html" class="btn btn-ghost">📂 Xem toàn bộ 7 kho Szwego</a>
-
-            </div>
-
-          </div>`;
-
-        document.getElementById("scrollSentinel").textContent = "";
-
-        return;
-
-      }
-
-
-
-      const selOrder = Array.from(selectedProducts.keys());
-
-      if (currentLayout === 5) {
-        const effCols = getEffectiveExpandCols();
-        lastExpandEffCols = effCols;
-        const packed = packExpandItems(slice, effCols);
-        const cells = [];
-
-        packed.forEach((entry, gIdx) => {
-          const { it, origIdx, imgs } = entry;
-          const allImgs = imgs.length ? imgs : (it.image ? [it.image] : []);
-          const total = allImgs.length;
-          const pal = gIdx % 6;
-          const est = calcEstVnd(it.price_rmb);
-          const estCompact = calcCompactVnd(it.price_rmb);
-          const viTitle = translateCnTitle(it);
-          const code = it.search_code || (it.id || "").slice(-8);
-          const selIdx = selOrder.indexOf(it.id);
-          const isSel = selIdx !== -1;
-
-          allImgs.forEach((src, pIdx) => {
-            const idx = cells.length;
-            cells.push({
-              it, origIdx, src, pIdx, total, pal, est, estCompact, viTitle, code, isSel, selIdx,
-              gIdx, col: idx % effCols, row: Math.floor(idx / effCols)
-            });
-          });
-        });
-
-        // Pass 2: detect 2D neighbors & mixed-edge rows for seamless continuous polygon borders
-        const totalCells = cells.length;
-        const rowOuterTop = {};
-        const rowOuterBot = {};
-        const edgeMeta = cells.map((c, i) => {
-          const sameT = i >= effCols && cells[i - effCols].gIdx === c.gIdx;
-          const sameB = i + effCols < totalCells && cells[i + effCols].gIdx === c.gIdx;
-          const sameL = c.col > 0 && cells[i - 1].gIdx === c.gIdx;
-          const sameR = c.col < effCols - 1 && i + 1 < totalCells && cells[i + 1].gIdx === c.gIdx;
-          const sameTL = sameT && sameL && (i - effCols - 1 >= 0) && cells[i - effCols - 1].gIdx === c.gIdx;
-          const sameBR = sameB && sameR && (i + effCols + 1 < totalCells) && cells[i + effCols + 1].gIdx === c.gIdx;
-          if (!sameT) rowOuterTop[c.row] = true;
-          if (!sameB) rowOuterBot[c.row] = true;
-          return { sameT, sameB, sameL, sameR, sameTL, sameBR };
-        });
-
-        const htmlParts = cells.map((c, i) => {
-          const { sameT, sameB, sameL, sameR, sameTL, sameBR } = edgeMeta[i];
-          const disconnectedOut = c.total <= effCols && c.pIdx < c.total - 1 && c.col === effCols - 1;
-          const disconnectedIn = c.total <= effCols && c.pIdx > 0 && c.col === 0;
-          const selCls = c.isSel ? "is-selected" : "";
-          const selBadge = `<span class="sel-check-badge">${c.isSel ? `✓ ${c.selIdx + 1}` : "✓"}</span>`;
-          const priceLabel = c.estCompact ? `~${c.estCompact}` : "Hỏi giá";
-          const priceCls = c.estCompact ? "exp-price" : "exp-price no-price";
-
-          const cls = [
-            "expand-tile",
-            sameT ? "same-t" : "",
-            sameB ? "same-b" : "",
-            sameL ? "same-l" : "",
-            sameR ? "same-r" : "",
-            (sameT && rowOuterTop[c.row]) ? "row-mix-t" : "",
-            (sameB && rowOuterBot[c.row]) ? "row-mix-b" : "",
-            (!sameT && !sameL) ? "r-tl" : "",
-            (!sameT && !sameR) ? "r-tr" : "",
-            (!sameB && !sameR) ? "r-br" : "",
-            (!sameB && !sameL) ? "r-bl" : "",
-            (sameT && sameL && !sameTL) ? "cut-tl" : "",
-            (sameB && sameR && !sameBR) ? "cut-br" : "",
-            disconnectedOut ? "wrap-disc-out" : "",
-            disconnectedIn ? "wrap-disc-in" : "",
-            selCls
-          ].filter(Boolean).join(" ");
-
-          const headBadges = c.pIdx === 0
-            ? `<div class="exp-top"><span class="${priceCls}">${priceLabel}</span>${c.total > 1 ? `<span class="exp-count">1/${c.total}</span>` : ""}</div>`
-            : `<span class="exp-num">${c.pIdx + 1}/${c.total}</span>`;
-          const footBar = c.pIdx === 0
-            ? `<div class="exp-foot"><a href="${c.it.link}" target="_blank" rel="noopener" class="exp-code" onclick="event.stopPropagation()" title="Mở bài gốc: ${c.code}">${c.code}</a><button type="button" class="exp-save" onclick="event.stopPropagation();openSaveDialog(${c.origIdx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button></div>`
-            : "";
-          const wrapArrow = (disconnectedOut ? `<span class="exp-wrap-arrow out" aria-hidden="true">▸</span>` : "")
-            + (disconnectedIn ? `<span class="exp-wrap-arrow in" aria-hidden="true">◂</span>` : "");
-          const firstSel = c.pIdx === 0 ? selBadge : "";
-
-          return `<div class="${cls}" data-gpal="${c.pal}" data-prod-idx="${c.origIdx}" data-prod-id="${c.it.id}" title="${c.code} · ${c.est ? '~' + c.est : 'Hỏi giá'} · ${c.viTitle} (${c.pIdx + 1}/${c.total})" onclick="handleCardImgClick(event, ${c.origIdx}, ${c.pIdx})">${firstSel}<div class="expand-pic">${gridImgTag(c.src, c.viTitle + ' #' + (c.pIdx + 1))}${headBadges}${footBar}${wrapArrow}</div></div>`;
-        });
-
-        container.innerHTML = htmlParts.join("");
-      } else {
-        container.innerHTML = slice.map((it, idx) => {
-
-          const est = calcEstVnd(it.price_rmb);
-
-          const estCompact = calcCompactVnd(it.price_rmb);
-
-          const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
-
-          const compactPriceBadge = estCompact ? `<span class="price-overlay">~${estCompact}</span>` : "";
-
-          const viTitle = translateCnTitle(it);
-
-          const miniThumbs = buildMiniThumbs(it, idx);
-
-          const btns = buildButtons(it, idx);
-
-          const code = it.search_code || (it.id || "").slice(-8);
-
-          const imgCount = (it.images && it.images.length) ? it.images.length : (it.image ? 1 : 0);
-
-          const multiBadge = imgCount > 1 ? `<span class="multi-badge">📷 ${imgCount}</span>` : "";
-
-          const selIdx = selOrder.indexOf(it.id);
-
-          const isSel = selIdx !== -1;
-
-          const selCls = isSel ? " is-selected" : "";
-
-          const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
-
-
-
-          if (currentLayout === 1) {
-
-            const szTbl = renderSizeTableHtml(it);
-
-            const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
-
-            return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
-
-          }
-
-          if (currentLayout === 3) {
-
-            return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
-
-          }
-
-          if (currentLayout === 4) {
-
-            return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code">${code}</div><div class="card-actions">${btns}</div></div></article>`;
-
-          }
-
-          return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div class="lb2-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
-
-        }).join("");
-      }
-
-      initOrderedImageQueue();
-
-      updateRetryFab();
-
-
-
-      const sentinel = document.getElementById("scrollSentinel");
-
-      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? Math.max(16, getEffectiveExpandCols() * 3) : STEP_SIZE;
-
-      if (visibleCount < filteredItems.length) {
-
-        sentinel.innerHTML = `Cuộn xuống để tải thêm... <button class="btn btn-ghost" style="margin-left:8px;padding:6px 14px;font-size:0.8rem;" onclick="loadMore()">Tải thêm (+${step})</button>`;
-
-      } else {
-
-        sentinel.textContent = `Đã hiển thị tất cả ${filteredItems.length} kết quả.`;
-
-      }
-
+    let _renderedIds = [];
+    let _renderedLayout = null;
+    let _expandState = { effCols: 0, totalCells: 0, nextGIdx: 0 };
+
+    function buildStandardCardsHtml(itemsSlice, startIdx, selOrder) {
+      return itemsSlice.map((it, offset) => {
+        const idx = startIdx + offset;
+        const est = calcEstVnd(it.price_rmb);
+        const estCompact = calcCompactVnd(it.price_rmb);
+        const priceBadge = est ? `<span class="price-overlay">~${est}</span>` : "";
+        const compactPriceBadge = estCompact ? `<span class="price-overlay">~${estCompact}</span>` : "";
+        const viTitle = translateCnTitle(it);
+        const miniThumbs = buildMiniThumbs(it, idx);
+        const btns = buildButtons(it, idx);
+        const code = it.search_code || (it.id || "").slice(-8);
+        const imgCount = (it.images && it.images.length) ? it.images.length : (it.image ? 1 : 0);
+        const multiBadge = imgCount > 1 ? `<span class="multi-badge">📷 ${imgCount}</span>` : "";
+        const selIdx = selOrder.indexOf(it.id);
+        const isSel = selIdx !== -1;
+        const selCls = isSel ? " is-selected" : "";
+        const selBadge = `<span class="sel-check-badge">${isSel ? `✓ ${selIdx + 1}` : "✓"}</span>`;
+
+        if (currentLayout === 1) {
+          const szTbl = renderSizeTableHtml(it);
+          const szHtml = szTbl ? `<div class="size-box">${szTbl}</div>` : "";
+          return `<article class="card-1${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${priceBadge}${multiBadge}</div><div class="body">${miniThumbs}<div class="title-wrap" onclick="this.classList.toggle('expanded')"><div class="title">${viTitle}</div>${szHtml}<span class="expand-hint"></span></div><div class="card-actions">${btns}</div></div></article>`;
+        }
+        if (currentLayout === 3) {
+          return `<article class="card-compact${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="compact-body">${miniThumbs}<div class="compact-title" title="${viTitle}" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+        }
+        if (currentLayout === 4) {
+          return `<article class="card-adaptive${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}" title="${code} · ${est ? '~' + est : 'Hỏi giá'} · ${viTitle}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}${multiBadge}</div><div class="ad-body"><div class="ad-title" onclick="handleCardImgClick(event, ${idx})">${viTitle}</div><div class="ad-code">${code}</div><div class="card-actions">${btns}</div></div></article>`;
+        }
+        return `<article class="card-2${selCls}" data-prod-idx="${idx}" data-prod-id="${it.id}">${selBadge}<div class="img-wrap" onclick="handleCardImgClick(event, ${idx})">${gridImgTag(it.image, viTitle)}${compactPriceBadge}</div><div class="overlay"><div class="lb2-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;" onclick="this.style.whiteSpace=this.style.whiteSpace==='normal'?'nowrap':'normal'">${viTitle}</div><div class="card-actions">${btns}</div></div></article>`;
+      }).join("");
     }
 
-    function packExpandItems(slice, effCols) {
+    function buildExpandChunkHtml(itemsSlice, startIdx, effCols, baseCellIdx, baseGIdx, selOrder) {
+      const packed = packExpandItems(itemsSlice, effCols, baseCellIdx % effCols, startIdx);
+      const cells = [];
+      packed.forEach((entry, localG) => {
+        const gIdx = baseGIdx + localG;
+        const { it, origIdx, imgs } = entry;
+        const allImgs = imgs.length ? imgs : (it.image ? [it.image] : []);
+        const total = allImgs.length;
+        const pal = gIdx % 6;
+        const est = calcEstVnd(it.price_rmb);
+        const estCompact = calcCompactVnd(it.price_rmb);
+        const viTitle = translateCnTitle(it);
+        const code = it.search_code || (it.id || "").slice(-8);
+        const selIdx = selOrder.indexOf(it.id);
+        const isSel = selIdx !== -1;
+
+        allImgs.forEach((src, pIdx) => {
+          const absIdx = baseCellIdx + cells.length;
+          cells.push({
+            it, origIdx, src, pIdx, total, pal, est, estCompact, viTitle, code, isSel, selIdx,
+            gIdx, col: absIdx % effCols, row: Math.floor(absIdx / effCols)
+          });
+        });
+      });
+
+      const totalCells = cells.length;
+      const rowOuterTop = {};
+      const rowOuterBot = {};
+      const edgeMeta = cells.map((c, i) => {
+        const sameT = i >= effCols && cells[i - effCols].gIdx === c.gIdx;
+        const sameB = i + effCols < totalCells && cells[i + effCols].gIdx === c.gIdx;
+        const sameL = c.col > 0 && i > 0 && cells[i - 1].gIdx === c.gIdx;
+        const sameR = c.col < effCols - 1 && i + 1 < totalCells && cells[i + 1].gIdx === c.gIdx;
+        const sameTL = sameT && sameL && (i - effCols - 1 >= 0) && cells[i - effCols - 1].gIdx === c.gIdx;
+        const sameBR = sameB && sameR && (i + effCols + 1 < totalCells) && cells[i + effCols + 1].gIdx === c.gIdx;
+        if (!sameT) rowOuterTop[c.row] = true;
+        if (!sameB) rowOuterBot[c.row] = true;
+        return { sameT, sameB, sameL, sameR, sameTL, sameBR };
+      });
+
+      const htmlParts = cells.map((c, i) => {
+        const { sameT, sameB, sameL, sameR, sameTL, sameBR } = edgeMeta[i];
+        const disconnectedOut = c.total <= effCols && c.pIdx < c.total - 1 && c.col === effCols - 1;
+        const disconnectedIn = c.total <= effCols && c.pIdx > 0 && c.col === 0;
+        const selCls = c.isSel ? "is-selected" : "";
+        const selBadge = `<span class="sel-check-badge">${c.isSel ? `✓ ${c.selIdx + 1}` : "✓"}</span>`;
+        const priceLabel = c.estCompact ? `~${c.estCompact}` : "Hỏi giá";
+        const priceCls = c.estCompact ? "exp-price" : "exp-price no-price";
+
+        const cls = [
+          "expand-tile",
+          sameT ? "same-t" : "",
+          sameB ? "same-b" : "",
+          sameL ? "same-l" : "",
+          sameR ? "same-r" : "",
+          (sameT && rowOuterTop[c.row]) ? "row-mix-t" : "",
+          (sameB && rowOuterBot[c.row]) ? "row-mix-b" : "",
+          (!sameT && !sameL) ? "r-tl" : "",
+          (!sameT && !sameR) ? "r-tr" : "",
+          (!sameB && !sameR) ? "r-br" : "",
+          (!sameB && !sameL) ? "r-bl" : "",
+          (sameT && sameL && !sameTL) ? "cut-tl" : "",
+          (sameB && sameR && !sameBR) ? "cut-br" : "",
+          disconnectedOut ? "wrap-disc-out" : "",
+          disconnectedIn ? "wrap-disc-in" : "",
+          selCls
+        ].filter(Boolean).join(" ");
+
+        const headBadges = c.pIdx === 0
+          ? `<div class="exp-top"><span class="${priceCls}">${priceLabel}</span>${c.total > 1 ? `<span class="exp-count">1/${c.total}</span>` : ""}</div>`
+          : `<span class="exp-num">${c.pIdx + 1}/${c.total}</span>`;
+        const footBar = c.pIdx === 0
+          ? `<div class="exp-foot"><a href="${c.it.link}" target="_blank" rel="noopener" class="exp-code" onclick="event.stopPropagation()" title="Mở bài gốc: ${c.code}">${c.code}</a><button type="button" class="exp-save" onclick="event.stopPropagation();openSaveDialog(${c.origIdx})" title="Lưu sản phẩm vào Túi hàng" aria-label="Lưu sản phẩm">🛍️</button></div>`
+          : "";
+        const wrapArrow = (disconnectedOut ? `<span class="exp-wrap-arrow out" aria-hidden="true">▸</span>` : "")
+          + (disconnectedIn ? `<span class="exp-wrap-arrow in" aria-hidden="true">◂</span>` : "");
+        const firstSel = c.pIdx === 0 ? selBadge : "";
+
+        return `<div class="${cls}" data-gpal="${c.pal}" data-prod-idx="${c.origIdx}" data-prod-id="${c.it.id}" title="${c.code} · ${c.est ? '~' + c.est : 'Hỏi giá'} · ${c.viTitle} (${c.pIdx + 1}/${c.total})" onclick="handleCardImgClick(event, ${c.origIdx}, ${c.pIdx})">${firstSel}<div class="expand-pic">${gridImgTag(c.src, c.viTitle + ' #' + (c.pIdx + 1))}${headBadges}${footBar}${wrapArrow}</div></div>`;
+      });
+
+      return { html: htmlParts.join(""), addedCells: cells.length, addedGroups: packed.length };
+    }
+
+    function renderItems() {
+      const container = document.getElementById("resultsContainer");
+      container.className = currentLayout === 1 ? "grid-cards" : currentLayout === 2 ? "grid-lookbook" : currentLayout === 3 ? "grid-compact" : currentLayout === 5 ? "grid-expand" : "grid-adaptive";
+      applyAdaptiveGridStyle();
+
+      const slice = filteredItems.slice(0, visibleCount);
+      document.getElementById("countInfo").textContent = `Đang hiện ${slice.length} / ${filteredItems.length} kết quả`;
+
+      if (!DATA_LOADED) {
+        _renderedIds = [];
+        _renderedLayout = null;
+        container.innerHTML = `<p style="color:var(--muted);">⏳ Đang tải dữ liệu kho hàng, vui lòng đợi vài giây...</p>`;
+        document.getElementById("scrollSentinel").textContent = "";
+        return;
+      }
+      if (!slice.length) {
+        _renderedIds = [];
+        _renderedLayout = null;
+        const qVal = document.getElementById("qInput").value.trim().replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        container.innerHTML = `
+          <div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;">
+            <p style="font-weight:700;margin-bottom:6px;">Không tìm thấy mẫu "${qVal}" trong dữ liệu mới nhất.</p>
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
+              Kho tìm nhanh chỉ lưu các bài đăng gần đây (~2.700+ mẫu mới nhất). Mẫu bạn tìm có thể nằm ở các bài cũ hơn trên Szwego.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange">⚡ Nhắn Leon tìm giúp trên Szwego</a>
+              <a href="catalog.html" class="btn btn-ghost">📂 Xem toàn bộ 7 kho Szwego</a>
+            </div>
+          </div>`;
+        document.getElementById("scrollSentinel").textContent = "";
+        return;
+      }
+
+      const selOrder = Array.from(selectedProducts.keys());
+      const effCols = currentLayout === 5 ? getEffectiveExpandCols() : 0;
+      const canKeepPrefix =
+        _renderedLayout === currentLayout &&
+        _renderedIds.length > 0 &&
+        _renderedIds.length <= slice.length &&
+        (currentLayout !== 5 || _expandState.effCols === effCols) &&
+        _renderedIds.every((id, i) => slice[i] && slice[i].id === id);
+
+      if (canKeepPrefix) {
+        if (slice.length > _renderedIds.length) {
+          const prevLen = _renderedIds.length;
+          const extra = slice.slice(prevLen);
+          if (currentLayout === 5) {
+            const chunk = buildExpandChunkHtml(extra, prevLen, effCols, _expandState.totalCells, _expandState.nextGIdx, selOrder);
+            container.insertAdjacentHTML("beforeend", chunk.html);
+            _expandState.totalCells += chunk.addedCells;
+            _expandState.nextGIdx += chunk.addedGroups;
+          } else {
+            container.insertAdjacentHTML("beforeend", buildStandardCardsHtml(extra, prevLen, selOrder));
+          }
+          for (let i = prevLen; i < slice.length; i++) _renderedIds.push(slice[i].id);
+          initOrderedImageQueue(false);
+          updateRetryFab();
+        }
+      } else {
+        if (currentLayout === 5) {
+          lastExpandEffCols = effCols;
+          const chunk = buildExpandChunkHtml(slice, 0, effCols, 0, 0, selOrder);
+          container.innerHTML = chunk.html;
+          _expandState = { effCols, totalCells: chunk.addedCells, nextGIdx: chunk.addedGroups };
+        } else {
+          container.innerHTML = buildStandardCardsHtml(slice, 0, selOrder);
+          _expandState = { effCols: 0, totalCells: 0, nextGIdx: 0 };
+        }
+        _renderedIds = slice.map(it => it.id);
+        _renderedLayout = currentLayout;
+        initOrderedImageQueue(true);
+        updateRetryFab();
+      }
+
+      const sentinel = document.getElementById("scrollSentinel");
+      const step = currentLayout === 4 ? Math.max(STEP_SIZE, adaptiveCols * 5) : currentLayout === 5 ? Math.max(16, getEffectiveExpandCols() * 3) : STEP_SIZE;
+      if (visibleCount < filteredItems.length) {
+        sentinel.innerHTML = `Cuộn xuống để tải thêm... <button class="btn btn-ghost" style="margin-left:8px;padding:6px 14px;font-size:0.8rem;" onclick="loadMore()">Tải thêm (+${step})</button>`;
+      } else {
+        sentinel.textContent = `Đã hiển thị tất cả ${filteredItems.length} kết quả.`;
+      }
+    }
+
+    function packExpandItems(slice, effCols, startColPos = 0, indexOffset = 0) {
       const cols = Math.max(2, effCols || 4);
-      const pool = slice.map((it, origIdx) => {
+      const pool = slice.map((it, i) => {
         const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
-        return { it, origIdx, imgs, n: imgs.length || 1 };
+        return { it, origIdx: indexOffset + i, imgs, n: imgs.length || 1 };
       });
       const used = new Uint8Array(pool.length);
       const ordered = [];
       let cursor = 0;
-      let colPos = 0;
+      let colPos = startColPos % cols;
 
       while (ordered.length < pool.length) {
         while (cursor < pool.length && used[cursor]) cursor++;

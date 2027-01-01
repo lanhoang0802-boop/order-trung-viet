@@ -1,11 +1,11 @@
 // Smart Service Worker for Order Trung Viet
 // 1. Same-origin HTML/JS/CSS: Network-First with ETag revalidation (cache: "no-cache")
 //    -> Always serves newest deploy on first open (no Ctrl+F5), fast 304 when unchanged, offline fallback!
-// 2. Product images (Szwego/Alicdn/wsrv): Cache-First (max 500 entries) for instant scrolling
+// 2. Product images (Szwego/Alicdn/wsrv): Cache-First (max 1500 entries) for instant scrolling
 // 3. Large data JSONs & version.json: Bypassed so version-check.js controls caching cleanly via ?v=<ver>
 const IMG_CACHE = "otv-img-cache-v1";
 const PAGE_CACHE = "otv-page-cache-v2";
-const MAX_IMG_ENTRIES = 500;
+const MAX_IMG_ENTRIES = 1500;
 const CACHE_HOSTS = ["xcimg.szwego.com", "img.alicdn.com", "wsrv.nl"];
 
 self.addEventListener("install", () => self.skipWaiting());
