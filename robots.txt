@@ -5,6 +5,6 @@ Disallow: /order-trung-viet/assets/sync-report.json
 Disallow: /order-trung-viet/assets/SYNC_REPORT.md
 Disallow: /order-trung-viet/tim-nhanh.html
 Disallow: /order-trung-viet/brand-sales.html
-Disallow: /order-trung-viet/assets/dewu-offers.json
+Disallow: /order-trung-viet/assets/brand-offers.json
 
 Sitemap: https://lanhoang0802-boop.github.io/order-trung-viet/sitemap.xml
