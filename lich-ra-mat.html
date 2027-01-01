@@ -619,7 +619,7 @@
                 </div>
                 <div class="cal-actions">
                   <button type="button" class="btn btn-save" onclick="openSaveModal(${it._renderIdx})">Lưu sp</button>
-                  <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange" onclick="copyForMessenger(${it._renderIdx})">${isFuture ? "Đặt trước" : "Liên hệ"}</a>
+                  <a href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" class="btn btn-orange" onclick="contactProduct(${it._renderIdx}, this)">${isFuture ? "Đặt trước" : "Liên hệ"}</a>
                 </div>
               </div>
             </article>`;
@@ -646,13 +646,53 @@
       if (fabEl) fabEl.classList.toggle("show", items.length > 0);
     }
 
-    function copyForMessenger(idx) {
+    function copyTextReliable(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {}
+    }
+
+    function showContactToast(msg) {
+      let el = document.getElementById("contactToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "contactToast";
+        el.style.cssText = "position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:9999;background:#1d1d1f;color:#fff;padding:10px 15px;border-radius:14px;font-size:0.78rem;font-weight:600;max-width:calc(100vw - 28px);text-align:center;box-shadow:0 10px 28px rgba(0,0,0,0.28);pointer-events:none;transition:opacity 0.25s;";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = "0"; }, 3500);
+    }
+
+    function contactProduct(idx, linkEl) {
       const it = renderedList[idx];
       if (!it) return;
       const vnd = calcEstVnd(it);
       const code = it.sku || it.spu_id || it.id;
-      const msg = `Chào Leon, mình muốn hỏi đặt mẫu mới [${code}] (ngày ${it._date}): ${it._titleClean} (${vnd ? `dự tính ~${formatVnd(vnd)}` : "hỏi giá đặt trước"})\nLink tham khảo: ${it.product_url || window.location.href}`;
-      navigator.clipboard?.writeText(msg).catch(() => {});
+      const webLink = `https://lanhoang0802-boop.github.io/order-trung-viet/lich-ra-mat.html?spu=${encodeURIComponent(it.spu_id || it.id)}`;
+      const srcLink = it.product_url || "";
+      const msg = [
+        `Chào Leon, mình muốn hỏi đặt mẫu mới này:`,
+        `[${code}] ${it._titleClean}`,
+        `Giá dự tính: ${vnd ? `~${formatVnd(vnd)}` : "Hỏi giá đặt trước"} (ngày ${it._date})`,
+        `Link web: ${webLink}`,
+        srcLink ? `Link nguồn: ${srcLink}` : ""
+      ].filter(Boolean).join("\n");
+      copyTextReliable(msg);
+      if (linkEl) linkEl.href = `https://m.me/leon.pham.775208?text=${encodeURIComponent(msg)}`;
+      showContactToast("📋 Đã copy sẵn link & tin nhắn! Nếu ô chat trống, bạn chỉ cần Dán (Paste) → Gửi");
     }
 
     let pendingSaveIdx = null;
@@ -778,7 +818,13 @@
           items = d.items || [];
         }
         ALL_ITEMS = items.filter(it => it && (it.title || it.title_vi) && it.image);
+        const spuParam = new URLSearchParams(window.location.search).get("spu");
+        if (spuParam) {
+          ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "") === spuParam || String(it.id || "") === `spu_${spuParam}` || String(it.sku || "") === spuParam);
+          activeMonth = "";
+        }
         buildFilters();
+        if (spuParam) activeMonth = "";
         render();
       })
       .catch(() => {

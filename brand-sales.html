@@ -693,7 +693,7 @@
                 ${it._salesClean ? `<div class="sales">${it._salesClean}</div>` : ""}
                 <div class="card-actions">
                   <button type="button" class="btn btn-save" onclick="openSaveDialog(${it._renderIdx})" title="Lưu sản phẩm vào Túi hàng"><span class="btn-lbl-full">Lưu sp</span><span class="btn-lbl-ico">🛍️</span></button>
-                  <a class="btn btn-orange" href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" title="Liên hệ đặt hàng qua Messenger"><span class="btn-lbl-full">Liên hệ</span><span class="btn-lbl-ico">⚡</span></a>
+                  <a class="btn btn-orange" href="https://m.me/leon.pham.775208" target="_blank" rel="noopener" onclick="contactProduct(${it._renderIdx}, this)" title="Liên hệ đặt hàng qua Messenger"><span class="btn-lbl-full">Liên hệ</span><span class="btn-lbl-ico">⚡</span></a>
                 </div>
               </div>
             </article>
@@ -702,6 +702,55 @@
 
         return `<section class="section-block"><div class="section-head"><h2>${secName}</h2></div><div class="grid" data-cols="${currentCols}" style="--bs-cols:${currentCols};">${cardsHtml}</div></section>`;
       }).join("");
+    }
+
+    function copyTextReliable(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {}
+    }
+
+    function showContactToast(msg) {
+      let el = document.getElementById("contactToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "contactToast";
+        el.style.cssText = "position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:9999;background:#1d1d1f;color:#fff;padding:10px 15px;border-radius:14px;font-size:0.78rem;font-weight:600;max-width:calc(100vw - 28px);text-align:center;box-shadow:0 10px 28px rgba(0,0,0,0.28);pointer-events:none;transition:opacity 0.25s;";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = "0"; }, 3500);
+    }
+
+    function contactProduct(idx, linkEl) {
+      const it = renderedList[idx];
+      if (!it) return;
+      const spu = it.spu_id || (it.id || "").replace(/^spu_/, "");
+      const vnd = calcEstVnd(it.price_rmb);
+      const webLink = `https://lanhoang0802-boop.github.io/order-trung-viet/brand-sales.html?spu=${encodeURIComponent(spu)}`;
+      const srcLink = it.product_url || (spu ? `https://m.domigawu.cn/router/product/ProductDetail?spuId=${spu}` : "");
+      const msg = [
+        `Chào Leon, mình muốn hỏi đặt mẫu này:`,
+        `[SPU: ${spu}] ${it._titleClean}`,
+        `Giá dự tính: ~${formatVnd(vnd)}${it.discount_pct ? ` (giảm -${it.discount_pct}%)` : ""}`,
+        `Link web: ${webLink}`,
+        srcLink ? `Link nguồn: ${srcLink}` : ""
+      ].filter(Boolean).join("\n");
+      copyTextReliable(msg);
+      if (linkEl) linkEl.href = `https://m.me/leon.pham.775208?text=${encodeURIComponent(msg)}`;
+      showContactToast("📋 Đã copy sẵn link & tin nhắn! Nếu ô chat trống, bạn chỉ cần Dán (Paste) → Gửi");
     }
 
     // Shared Túi hàng (localStorage: leon_saved_bag)
@@ -830,7 +879,7 @@
         ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0 && (it.discount_pct || 0) > 0);
         const spuParam = new URLSearchParams(window.location.search).get("spu");
         if (spuParam) {
-          ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "").includes(spuParam));
+          ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "") === spuParam || String(it.id || "") === `spu_${spuParam}`);
         }
         buildFilters();
         render();
