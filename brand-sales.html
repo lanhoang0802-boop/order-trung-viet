@@ -293,6 +293,7 @@
     </div>
   </dialog>
 
+  <script src="assets/version-check.js"></script>
   <script>
     const RMB_RATE = 5500;
     const SHIP_FEE = 100000;
@@ -637,7 +638,10 @@
     if (colSel) colSel.addEventListener("change", () => applyCols(colSel.value));
     setBag(getBag());
 
-    fetch("assets/brand-offers.json", { cache: "no-cache" })
+    (window.OTV_DATA_FETCH_ARGS
+      ? window.OTV_DATA_FETCH_ARGS("assets/brand-offers.json", "brands", false)
+      : Promise.resolve({ url: "assets/brand-offers.json", opts: { cache: "no-cache" } }))
+      .then(cfg => fetch(cfg.url, cfg.opts))
       .then(r => { if (!r.ok) throw new Error("Not found"); return r.json(); })
       .then(d => {
         let items = [];

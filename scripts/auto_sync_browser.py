@@ -521,7 +521,7 @@ def push_to_github():
         with urllib.request.urlopen(req, timeout=25) as r:
             return json.loads(r.read().decode("utf-8"))
 
-    for rel_path in ("assets/catalog-index.json", "assets/sync-report.json", "assets/SYNC_REPORT.md"):
+    for rel_path in ("assets/catalog-index.json", "assets/sync-report.json", "assets/SYNC_REPORT.md", "assets/version.json"):
         abs_path = os.path.join(REPO_DIR, rel_path)
         if not os.path.exists(abs_path):
             continue
@@ -891,6 +891,17 @@ def main():
             json.dump(split_obj, sf, ensure_ascii=False, separators=(",", ":"))
         sp_mb = os.path.getsize(split_path) / (1024 * 1024)
         print(f"Saved {split_name}: {len(split_list)} items ({sp_mb:.2f} MB)", flush=True)
+
+    # Bump catalog version in assets/version.json so browsers immediately fetch new data without Ctrl+F5
+    version_path = os.path.join(REPO_DIR, "assets", "version.json")
+    try:
+        ver_data = json.load(open(version_path, "r", encoding="utf-8")) if os.path.exists(version_path) else {}
+    except Exception:
+        ver_data = {}
+    ver_data["catalog"] = run_at_vn
+    with open(version_path, "w", encoding="utf-8") as vf:
+        json.dump(ver_data, vf, ensure_ascii=False, indent=2)
+        vf.write("\n")
 
     run_report = {
         "run_at_vn": run_at_vn,

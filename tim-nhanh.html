@@ -1176,6 +1176,7 @@
 
 
 
+  <script src="assets/version-check.js"></script>
   <script>
 
     const CATEGORY_SYNONYMS = {
@@ -4674,13 +4675,18 @@
     let archivePromise = null;
     function loadArchiveCatalog(cacheBust = false) {
       if (archivePromise) return archivePromise;
-      const qs = cacheBust ? `?t=${Date.now()}` : "";
-      const opts = cacheBust ? { cache: "no-store" } : undefined;
       const badge = document.getElementById("lastFetchBadge");
       const baseBadge = badge ? badge.textContent : "";
       if (badge) badge.textContent = `${baseBadge} · Đang nạp thêm kho 60 ngày...`;
-      archivePromise = fetch("assets/catalog-archive.json" + qs, opts)
-        .then(r => (r.ok ? r.json() : fetch("assets/catalog-index.json" + qs, opts).then(r2 => (r2.ok ? r2.json() : null))))
+      const cfgProm = window.OTV_DATA_FETCH_ARGS
+        ? window.OTV_DATA_FETCH_ARGS("assets/catalog-archive.json", "catalog", cacheBust)
+        : Promise.resolve({ url: cacheBust ? `assets/catalog-archive.json?t=${Date.now()}` : "assets/catalog-archive.json", opts: cacheBust ? { cache: "no-store" } : undefined });
+      archivePromise = cfgProm
+        .then(cfg => {
+          const fallbackUrl = cfg.url.replace("catalog-archive.json", "catalog-index.json");
+          return fetch(cfg.url, cfg.opts)
+            .then(r => (r.ok ? r.json() : fetch(fallbackUrl, cfg.opts).then(r2 => (r2.ok ? r2.json() : null))));
+        })
         .then(d => {
           if (!d) {
             if (badge && baseBadge) badge.textContent = baseBadge;
@@ -4769,20 +4775,31 @@
     }
     function loadCatalogData(cacheBust = false) {
       archivePromise = null;
-      const slotInfo = needsFreshSyncFetch("otv_last_sync_slot");
-      const doFresh = cacheBust || slotInfo.fresh;
-      const q = doFresh ? `?v=${slotInfo.slot}${cacheBust ? "_" + Date.now() : ""}` : "";
-      const opts = doFresh ? { cache: "no-store" } : undefined;
-      return fetchJsonWithProgress("assets/catalog-7d.json" + q, opts, updateLoadProgress)
-        .then(d => d || fetchJsonWithProgress("assets/catalog-index.json" + q, opts, updateLoadProgress))
+      const cfgProm = window.OTV_DATA_FETCH_ARGS
+        ? window.OTV_DATA_FETCH_ARGS("assets/catalog-7d.json", "catalog", cacheBust)
+        : Promise.resolve((() => {
+            const slotInfo = needsFreshSyncFetch("otv_last_sync_slot");
+            const doFresh = cacheBust || slotInfo.fresh;
+            return {
+              url: "assets/catalog-7d.json" + (doFresh ? `?v=${slotInfo.slot}${cacheBust ? "_" + Date.now() : ""}` : ""),
+              opts: doFresh ? { cache: "no-store" } : undefined,
+              ver: ""
+            };
+          })());
+      return cfgProm
+        .then(cfg => {
+          const fallbackUrl = cfg.url.replace("catalog-7d.json", "catalog-index.json");
+          return fetchJsonWithProgress(cfg.url, cfg.opts, updateLoadProgress)
+            .then(d => d || fetchJsonWithProgress(fallbackUrl, cfg.opts, updateLoadProgress));
+        })
         .then(d => {
           if (!d) throw new Error("No catalog data");
           REAL_ITEMS = decodeAndPrepare(d);
           DATA_LOADED = true;
-          try { localStorage.setItem("otv_last_sync_slot", slotInfo.slot); } catch {}
+          try { localStorage.setItem("otv_last_sync_slot", getSyncSlotKey()); } catch {}
           document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
           runSearch(true);
-          setTimeout(() => loadArchiveCatalog(doFresh), 400);
+          setTimeout(() => loadArchiveCatalog(cacheBust), 400);
           return d;
         })
         .catch(err => {

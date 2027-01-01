@@ -372,6 +372,15 @@ def build_and_save(captured, max_items=600):
     os.makedirs(ASSETS_DIR, exist_ok=True)
     with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    version_path = os.path.join(ASSETS_DIR, "version.json")
+    try:
+        ver_data = json.load(open(version_path, "r", encoding="utf-8")) if os.path.exists(version_path) else {}
+    except Exception:
+        ver_data = {}
+    ver_data["brands"] = payload["updated_at"]
+    with open(version_path, "w", encoding="utf-8") as vf:
+        json.dump(ver_data, vf, ensure_ascii=False, indent=2)
+        vf.write("\n")
     print(f"Saved {len(out_list)} fresh discounted offers -> {OUTPUT_JSON}")
     return payload
 
