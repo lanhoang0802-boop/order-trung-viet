@@ -4674,11 +4674,18 @@
     let archivePromise = null;
     function loadArchiveCatalog(cacheBust = false) {
       if (archivePromise) return archivePromise;
-      const archUrl = cacheBust ? `assets/catalog-archive.json?t=${Date.now()}` : "assets/catalog-archive.json";
-      archivePromise = fetch(archUrl, cacheBust ? { cache: "no-store" } : undefined)
-        .then(r => (r.ok ? r.json() : null))
+      const qs = cacheBust ? `?t=${Date.now()}` : "";
+      const opts = cacheBust ? { cache: "no-store" } : undefined;
+      const badge = document.getElementById("lastFetchBadge");
+      const baseBadge = badge ? badge.textContent : "";
+      if (badge) badge.textContent = `${baseBadge} · Đang nạp thêm kho 60 ngày...`;
+      archivePromise = fetch("assets/catalog-archive.json" + qs, opts)
+        .then(r => (r.ok ? r.json() : fetch("assets/catalog-index.json" + qs, opts).then(r2 => (r2.ok ? r2.json() : null))))
         .then(d => {
-          if (!d) return;
+          if (!d) {
+            if (badge && baseBadge) badge.textContent = baseBadge;
+            return;
+          }
           const more = decodeAndPrepare(d);
           const seen = new Set(REAL_ITEMS.map(x => x.id));
           let added = 0;
@@ -4689,9 +4696,12 @@
               added++;
             }
           });
+          if (badge) badge.textContent = `${d.generated_at || baseBadge || "Hôm nay"} (${REAL_ITEMS.length} SP)`;
           if (added > 0) runSearch(false);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (badge && baseBadge) badge.textContent = baseBadge;
+        });
       return archivePromise;
     }
 
