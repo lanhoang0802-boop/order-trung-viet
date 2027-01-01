@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Sync & Replace Brand Offers (up to 800 fresh discounted offers, 2x/day).
+Sync & Replace Brand Offers (all deals & Hàng mới, up to 2000 items, 2x/day).
 - Crawls m.domigawu.cn / fast.dewu.com campaign pages & category tabs via Playwright.
-- Keeps ONLY discounted items (discount_pct >= 1, original_price > price).
-- Deduplicates by spuId, caps at 800 offers, translates titles to Vietnamese,
+- Keeps discounted items AND non-discounted items (grouped under "Hàng mới").
+- Deduplicates by spuId, caps at 2000 offers, translates titles to Vietnamese,
   applies #001-#058 brand masking + NFKC, and writes Base64-encoded assets/brand-offers.json.
 """
 
@@ -28,43 +28,43 @@ CAMPAIGNS = [
         "id": "6880b2770578300fab48da7f",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6880b2770578300fab48da7f?isAllowVideoAutoPlay=1&navControl=1&useOriginCacheControl=1&isAllowOfflineRes=0&_server=remix&source=dingyue",
         "tabs": ["精选", "羽绒服", "夹克", "跑步鞋", "卫衣", "冲锋衣", "潮鞋", "潮服"],
-        "scrolls": 3,
+        "scrolls": 6,
     },
     {
         "id": "657284feeb66a201316d5188",
         "url": "https://fast.dewu.com/nezha-plus/detail/657284feeb66a201316d5188?isAllowVideoAutoPlay=1&navControl=1&isAllowOfflineRes=0&_server=remix&nezhaChannel=home_jgw",
         "tabs": ["精选", "运动鞋", "潮鞋", "板鞋", "潮服", "女装", "羽绒服", "冲锋衣", "户外", "饰品", "更多推荐"],
-        "scrolls": 3,
+        "scrolls": 6,
     },
     {
         "id": "6a3bbd7e8dd52700f81cce14",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6a3bbd7e8dd52700f81cce14?isAllowVideoAutoPlay=1&isAllowOfflineRes=0&_server=remix",
-        "tabs": [],
+        "tabs": ["精选", "箱包饰品", "时尚潮鞋", "潮流服饰", "美妆护肤"],
         "scrolls": 5,
     },
     {
         "id": "6a1566d6b01ff504cbbe6887",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6a1566d6b01ff504cbbe6887?isAllowVideoAutoPlay=1&isAllowOfflineRes=0&_server=remix",
         "tabs": [],
-        "scrolls": 3,
+        "scrolls": 8,
     },
     {
         "id": "6596a1404939fc04c23171e1",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6596a1404939fc04c23171e1?isAllowVideoAutoPlay=1&isAllowOfflineRes=0&_server=remix",
-        "tabs": [],
-        "scrolls": 3,
+        "tabs": ["精选", "服装", "配件"],
+        "scrolls": 5,
     },
     {
         "id": "6a156bac9d62c204cdb3d7a5",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6a156bac9d62c204cdb3d7a5?isAllowVideoAutoPlay=1&isAllowOfflineRes=0&_server=remix",
-        "tabs": [],
-        "scrolls": 3,
+        "tabs": ["精选", "夹克", "跑步鞋", "卫衣", "潮服"],
+        "scrolls": 4,
     },
     {
         "id": "6a030beb1794e500f28fa6c6",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6a030beb1794e500f28fa6c6?isAllowVideoAutoPlay=1&isAllowOfflineRes=0&_server=remix",
         "tabs": [],
-        "scrolls": 3,
+        "scrolls": 6,
     },
 ]
 
@@ -284,6 +284,19 @@ def crawl_all_campaigns():
                 print(f"  Error loading {camp['id']}: {e}")
                 continue
 
+            def scroll_until_stale(max_scrolls):
+                stale = 0
+                for _ in range(max_scrolls):
+                    before = len(captured)
+                    page.mouse.wheel(0, 1800)
+                    page.wait_for_timeout(850)
+                    if len(captured) == before:
+                        stale += 1
+                        if stale >= 2:
+                            break
+                    else:
+                        stale = 0
+
             tabs = camp.get("tabs") or []
             if tabs:
                 for tab in tabs:
@@ -307,27 +320,24 @@ def crawl_all_campaigns():
                             loc = page.get_by_text(tab, exact=True)
                             if loc.count() > 0:
                                 loc.first.click(timeout=5000)
-                        page.wait_for_timeout(1300)
+                        page.wait_for_timeout(1200)
                     except Exception:
                         pass
-                    for _ in range(camp.get("scrolls", 3)):
-                        page.mouse.wheel(0, 1800)
-                        page.wait_for_timeout(900)
+                    scroll_until_stale(camp.get("scrolls", 6))
                     print(f"  Tab '{tab}': captured={len(captured)} unique SPUs", flush=True)
             else:
-                for _ in range(camp.get("scrolls", 3)):
-                    page.mouse.wheel(0, 1800)
-                    page.wait_for_timeout(900)
-                print(f"  Done {camp['id']}: captured={len(captured)} unique SPUs")
+                scroll_until_stale(camp.get("scrolls", 6))
+                print(f"  Done {camp['id']}: captured={len(captured)} unique SPUs", flush=True)
 
         browser.close()
 
     return captured
 
 
-def build_and_save(captured, max_items=800):
+def build_and_save(captured, max_items=2000):
     now_str = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M")
     discounted_raw = {}
+    new_arrival_raw = {}
 
     for spu, obj in captured.items():
         title = (obj.get("title") or "").strip()
@@ -341,19 +351,35 @@ def build_and_save(captured, max_items=800):
             or 0
         )
         sp = obj.get("salePrice") or obj.get("authPrice") or 0
-        if dp <= 0 or sp <= dp:
+        if dp <= 0:
             continue
         curr_rmb = round(dp / 100, 2)
-        orig_rmb = round(sp / 100, 2)
-        disc_pct = round((1 - curr_rmb / orig_rmb) * 100)
-        if disc_pct < 1:
-            continue
-        discounted_raw[spu] = (obj, curr_rmb, orig_rmb, disc_pct)
+        if sp > dp:
+            orig_rmb = round(sp / 100, 2)
+            disc_pct = round((1 - curr_rmb / orig_rmb) * 100)
+        else:
+            orig_rmb = 0
+            disc_pct = 0
 
-    print(f"Filtered discounted offers: {len(discounted_raw)} / {len(captured)} total SPUs")
+        if disc_pct >= 1:
+            discounted_raw[spu] = (obj, curr_rmb, orig_rmb, disc_pct)
+        else:
+            new_arrival_raw[spu] = (obj, curr_rmb, 0, 0)
 
-    # Sort by highest discount first, cap at max_items
-    ranked = sorted(discounted_raw.items(), key=lambda kv: kv[1][3], reverse=True)[:max_items]
+    print(
+        f"Collected offers: {len(discounted_raw)} discounted + {len(new_arrival_raw)} non-discounted (Hàng mới) / {len(captured)} total SPUs",
+        flush=True,
+    )
+
+    # Keep top discounted offers + Hàng mới items up to max_items (reserve up to 200 slots for Hàng mới when abundant)
+    disc_sorted = sorted(discounted_raw.items(), key=lambda kv: kv[1][3], reverse=True)
+    new_list = list(new_arrival_raw.items())
+    min_new_reserve = min(len(new_list), 200)
+    disc_take = disc_sorted[: max(0, max_items - min_new_reserve)]
+    rem_slots = max_items - len(disc_take)
+    new_take = new_list[:rem_slots]
+    ranked = disc_take + new_take
+    print(f"Selected {len(disc_take)} discounted + {len(new_take)} Hàng mới = {len(ranked)} total", flush=True)
 
     cache = load_vi_cache()
     translate_batch_vi([v[0].get("title", "") for _, v in ranked], cache)
@@ -378,7 +404,7 @@ def build_and_save(captured, max_items=800):
             "original_price_rmb": orig_rmb,
             "discount_pct": disc_pct,
             "sales_text": " · ".join(tags[:2]),
-            "offer_tag": obj.get("_tag") or "Brand Sale",
+            "offer_tag": obj.get("_tag") or ("Hàng mới" if disc_pct == 0 else "Brand Sale"),
             "image": obj.get("logoUrl") or "",
             "source_url": obj.get("_source_url") or "",
             "product_url": f"https://m.domigawu.cn/router/product/ProductDetail?spuId={spu}",
@@ -413,4 +439,4 @@ def build_and_save(captured, max_items=800):
 
 if __name__ == "__main__":
     raw = crawl_all_campaigns()
-    build_and_save(raw, max_items=800)
+    build_and_save(raw, max_items=2000)

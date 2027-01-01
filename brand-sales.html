@@ -79,6 +79,7 @@
     .thumb-wrap { position: relative; aspect-ratio: 1 / 1; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 6px; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: contain; }
     .tag-disc { position: absolute; top: 7px; right: 7px; background: var(--orange); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 3px 7px; border-radius: 999px; box-shadow: 0 2px 6px rgba(232, 76, 0, 0.28); }
+    .tag-disc.is-new { background: #0f766e; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28); }
     .card-body { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
     .brand-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .brand-chip { display: inline-flex; align-items: center; gap: 3px; font-family: inherit; font-size: 0.7rem; font-weight: 700; color: var(--orange); background: var(--orange-soft); border: 1px solid rgba(232, 76, 0, 0.22); border-radius: 999px; padding: 2px 8px; letter-spacing: 0.01em; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -240,7 +241,7 @@
         <button type="button" id="activeBrandPill" class="active-brand-pill" onclick="toggleBrandFilter('')" title="Bấm để bỏ lọc thương hiệu"></button>
       </div>
       <div class="search-controls">
-        <input id="q" class="search-input" type="search" placeholder="Tìm sản phẩm hoặc mã thương hiệu (#001, giày, áo...)..." />
+        <input id="q" class="search-input" type="search" placeholder="Tìm sản phẩm hoặc mã hãng (#001, túi, giày, áo khoác...)..." />
         <div class="filter-grid">
           <select id="brandSel" class="ctrl-select" aria-label="Lọc mã thương hiệu"><option value="">🏷️ Thương hiệu</option></select>
           <select id="discSel" class="ctrl-select" aria-label="Mức giảm giá">
@@ -337,12 +338,70 @@
       "6880b2770578300fab48da7f": "Săn Sale Thương Hiệu",
       "6a3bbd7e8dd52700f81cce14": "Ưu Đãi Giá Sốc Hôm Nay",
       "6a1566d6b01ff504cbbe6887": "Bộ Sưu Tập Thời Trang & Giày",
+      "657284feeb66a201316d5188": "Deal Trợ Giá Hot",
       "6596a1404939fc04c23171e1": "Top Sản Phẩm Bán Chạy",
       "6a156bac9d62c204cdb3d7a5": "Deal Thời Trang Nổi Bật",
       "6a030beb1794e500f28fa6c6": "Khuyến Mãi Theo Mùa"
     };
     const CJK_RE = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+/g;
     function stripChinese(str) { return (str || "").replace(CJK_RE, " ").replace(/\s+/g, " ").trim(); }
+    function stripAccents(str) {
+      return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d")
+        .toLowerCase();
+    }
+    const SEARCH_SYNONYMS = {
+      "tui xach": ["tui xach", "tui deo", "tui tote", "tui kẹp nach", "tui trong", "tui xô", "tote", "bag", "handbag", "crossbody", "shoulder bag", "hobo", "satchel", "clutch", "斜挎包", "手提包", "单肩包", "托特包", "腋下包", "水桶包", "通勤包", "女包", "男包", "胸包", "腰包", "饺子包", "波士顿包", "马鞍包", "帆布包"],
+      "tui": ["tui xach", "tui deo", "tui tote", "tui dung", "tui bao tu", "tui trong", "tote", "bag", "handbag", "crossbody", "hobo", "clutch", "sling", "balo", "ba lo", "wallet", "backpack", "斜挎包", "手提包", "单肩包", "托特包", "双肩包", "背包", "胸包", "腰包", "腋下包", "水桶包", "女包", "男包", "钱包", "卡包", "帆布包", "饺子包", "波士顿包", "马鞍包", "书包"],
+      "balo": ["balo", "ba lo", "backpack", "双肩包", "背包", "书包"],
+      "ba lo": ["balo", "ba lo", "backpack", "双肩包", "背包", "书包"],
+      "vi": ["vi tien", "vi da", "vi cam tay", "vi ngan", "vi dai", "vi dung the", "bop", "wallet", "cardholder", "purse", "钱包", "卡包", "零钱包", "短夹", "长夹"],
+      "bop": ["vi tien", "vi da", "vi cam tay", "bop", "wallet", "cardholder", "钱包", "卡包", "零钱包"],
+      "giay chay": ["chay bo", "running", "runner", "marathon", "跑步鞋", "慢跑鞋", "竞速"],
+      "giay": ["giay", "sneaker", "shoe", "shoes", "runner", "boot", "boots", "loafer", "dunk", "air force", "鞋", "板鞋", "跑步鞋", "老爹鞋", "运动鞋", "潮鞋", "帆布鞋", "休闲鞋", "靴"],
+      "dep": ["dep", "sandal", "slide", "clog", "mule", "拖鞋", "凉鞋", "洞洞鞋"],
+      "sandal": ["sandal", "dep", "slide", "凉鞋", "拖鞋"],
+      "boot": ["boot", "boots", "bot", "ung", "靴", "马丁靴", "雪地靴", "短靴"],
+      "ao khoac": ["ao khoac", "khoac", "jacket", "coat", "parka", "bomber", "windbreaker", "trench", "夹克", "外套", "冲锋衣", "风衣", "棉服", "羽绒服", "大衣"],
+      "khoac": ["khoac", "jacket", "coat", "parka", "bomber", "windbreaker", "夹克", "外套", "冲锋衣", "风衣", "棉服", "羽绒服", "大衣"],
+      "ao phao": ["ao phao", "phao", "long vu", "down", "puffer", "羽绒服", "面包服", "棉服", "鹅绒", "鸭绒"],
+      "phao": ["ao phao", "phao", "long vu", "down", "puffer", "羽绒服", "面包服", "棉服", "鹅绒", "鸭绒"],
+      "long vu": ["long vu", "ao phao", "down", "puffer", "羽绒服", "鹅绒", "鸭绒"],
+      "ao gio": ["ao gio", "chong gio", "chong nuoc", "shell", "hardshell", "gore-tex", "冲锋衣", "皮肤衣", "防风衣", "风衣"],
+      "chong nuoc": ["chong nuoc", "waterproof", "gore-tex", "冲锋衣", "防水"],
+      "ao thun": ["ao thun", "ao phong", "t-shirt", "tee", "短袖", "t恤", "打底衫"],
+      "thun": ["ao thun", "ao phong", "t-shirt", "tee", "短袖", "t恤"],
+      "hoodie": ["hoodie", "ao ni", "sweatshirt", "卫衣", "连帽卫衣"],
+      "ao ni": ["ao ni", "hoodie", "sweatshirt", "fleece", "卫衣", "抓绒", "摇粒绒"],
+      "ni": ["ao ni", "quan ni", "hoodie", "sweatshirt", "fleece", "卫衣", "抓绒", "摇粒绒"],
+      "ao len": ["ao len", "det kim", "knit", "cardigan", "sweater", "毛衣", "针织衫", "开衫"],
+      "len": ["ao len", "det kim", "knit", "cardigan", "sweater", "毛衣", "针织", "开衫"],
+      "so mi": ["so mi", "shirt", "衬衫", "衬衣"],
+      "quan jean": ["jean", "jeans", "denim", "quan bo", "牛仔裤"],
+      "quan": ["quan", "pant", "pants", "jean", "jeans", "trouser", "jogger", "cargo", "short", "shorts", "legging", "裤", "牛仔裤", "卫裤", "工装裤", "休闲裤", "运动裤", "短裤"],
+      "vay": ["vay", "dam", "chan vay", "dress", "skirt", "连衣裙", "半身裙", "裙"],
+      "dam": ["dam", "vay", "dress", "连衣裙", "裙"],
+      "mu": ["mu luoi trai", "mu len", "mu bucket", "mu bong chay", "non", "baseball cap", "snapback", "hat", "beanie", "bucket hat", "棒球帽", "鸭舌帽", "渔夫帽", "针织帽", "冷帽", "遮阳帽", "贝雷帽", "毛线帽", "帽子"],
+      "non": ["non", "mu luoi trai", "mu len", "mu bucket", "baseball cap", "hat", "beanie", "棒球帽", "鸭舌帽", "渔夫帽", "针织帽", "冷帽", "遮阳帽", "帽子"],
+      "kinh": ["kinh mat", "kinh ram", "mat kinh", "sunglasses", "eyewear", "glasses", "墨镜", "太阳镜", "眼镜"],
+      "dong ho": ["dong ho", "watch", "手表", "腕表"],
+      "trang suc": ["trang suc", "nhan bac", "nhan vang", "nhan doi", "nhan dinh da", "vong tay", "vong co", "day chuyen", "bong tai", "khuyen tai", "lac tay", "ring", "necklace", "bracelet", "earring", "戒指", "对戒", "项链", "手链", "手镯", "耳环", "耳钉", "吊坠", "胸针"],
+      "nhan": ["nhan bac", "nhan vang", "nhan doi", "nhan dinh da", "ring", "戒指", "对戒"],
+      "day chuyen": ["day chuyen", "vong co", "necklace", "pendant", "项链", "吊坠"],
+      "vong": ["vong tay", "vong co", "lac tay", "bracelet", "bangle", "necklace", "手链", "手镯", "项链"],
+      "bong tai": ["bong tai", "khuyen tai", "earring", "耳环", "耳钉"],
+      "tat": ["tat", "vo", "sock", "socks", "袜", "中筒袜", "短袜"],
+      "vo": ["vo", "tat", "sock", "socks", "袜"],
+      "phu kien": ["phu kien", "non", "kinh mat", "that lung", "khan", "tat", "gang tay", "vong tay", "day chuyen", "配饰", "腰带", "围巾", "手套", "项链", "手链", "戒指", "耳环", "帽子"],
+      "my pham": ["my pham", "son moi", "nuoc hoa", "kem duong", "duong da", "makeup", "perfume", "lipstick", "口红", "香水", "面霜", "精华", "粉底", "眼影", "防晒"],
+      "nuoc hoa": ["nuoc hoa", "perfume", "parfum", "eau de", "香水"],
+      "nu": ["nu", "women", "woman", "lady", "女", "女款", "女装", "女士"],
+      "nam": ["nam", "men", "man", "男", "男款", "男装", "男士"],
+      "tre em": ["tre em", "kids", "kid", "junior", "child", "儿童", "童装", "童鞋"]
+    };
+    const SYNONYM_PHRASES = Object.keys(SEARCH_SYNONYMS).filter(k => k.includes(" ")).sort((a, b) => b.length - a.length);
     function cleanSalesText(raw) {
       if (!raw) return "";
       const m1 = raw.match(/(\d+(?:\.\d+)?)\s*万\+?\s*人付款/);
@@ -356,6 +415,7 @@
       return /[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF]/.test(cleaned) ? cleaned : "";
     }
     function getSectionName(it) {
+      if (!((it.discount_pct || 0) > 0)) return "Hàng mới";
       const src = it.source_url || "";
       for (const [id, name] of Object.entries(SECTION_BY_ID)) {
         if (src.includes(id)) return name;
@@ -439,6 +499,9 @@
         it._brandScore = codes.reduce((mx, c) => Math.max(mx, BIG_CODE_SCORES[c] || 20), 0);
         it._titleClean = stripChinese(it.title_vi || it.title || "") || it._brandLabel;
         it._salesClean = cleanSalesText(it.sales_text || "");
+        it._searchHay = stripAccents(
+          `${it._titleClean} ${it.title || ""} ${codes.map(c => `#${c} ${c}`).join(" ")} ${it._section}`
+        ).replace(/tui qua tang|hop qua tang/g, " ");
         codes.forEach(c => { codeCounts[c] = (codeCounts[c] || 0) + 1; });
       });
 
@@ -459,14 +522,42 @@
         sortedCodes.map(([c, cnt]) => `<option value="${c}">Thương hiệu #${c} (${cnt})</option>`).join("");
     }
 
+    function makeMatcher(term) {
+      const t = stripAccents(term).trim();
+      if (!t) return () => false;
+      if (/^[a-z0-9][a-z0-9\s-]*$/.test(t) && t.length <= 16) {
+        const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(?:^|[^a-z0-9])${esc}(?=$|[^a-z0-9])`);
+        return hay => re.test(hay);
+      }
+      return hay => hay.includes(t);
+    }
+
     function expandSearchTerms(rawQ) {
-      const q = rawQ.trim().toLowerCase();
+      let q = stripAccents(rawQ).replace(/\s+/g, " ").trim();
       if (!q) return [];
-      const tokens = q.split(/\s+/).filter(Boolean);
-      return tokens.map(tok => {
-        const mapped = BRAND_TO_CODE[tok];
-        return mapped ? [mapped, `#${mapped}`] : [tok];
-      });
+      const groups = [];
+      for (const phrase of SYNONYM_PHRASES) {
+        const re = new RegExp(`(?:^|\\s)${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "g");
+        if (re.test(q)) {
+          groups.push(SEARCH_SYNONYMS[phrase].map(makeMatcher));
+          q = q.replace(re, " ").replace(/\s+/g, " ").trim();
+        }
+      }
+      const tokens = q.split(" ").filter(Boolean);
+      for (const tok of tokens) {
+        const cleanTok = tok.replace(/^#/, "");
+        const mapped = BRAND_TO_CODE[tok] || BRAND_TO_CODE[cleanTok];
+        if (mapped) {
+          groups.push([mapped, `#${mapped}`].map(makeMatcher));
+        } else if (SEARCH_SYNONYMS[tok]) {
+          groups.push(SEARCH_SYNONYMS[tok].map(makeMatcher));
+        } else {
+          // For direct non-synonym user input, allow substring match so partial words (e.g. "air", "dunk", "002") match naturally
+          groups.push([hay => hay.includes(tok)]);
+        }
+      }
+      return groups;
     }
 
     function render() {
@@ -481,8 +572,8 @@
         if (brandCode && !(it.brand_codes || []).includes(brandCode)) return false;
         if (minDisc > 0 && (it.discount_pct || 0) < minDisc) return false;
         if (groups.length) {
-          const hay = (it._titleClean + " " + (it.brand_codes || []).map(c => `#${c} ${c}`).join(" ") + " " + it._section).toLowerCase();
-          if (!groups.every(g => g.some(t => hay.includes(t)))) return false;
+          const hay = it._searchHay || "";
+          if (!groups.every(g => g.some(fn => fn(hay)))) return false;
         }
         return true;
       });
@@ -519,7 +610,7 @@
           return `
             <article class="card">
               <div class="thumb-wrap">
-                ${it.discount_pct ? `<span class="tag-disc">-${it.discount_pct}%</span>` : ""}
+                ${(it.discount_pct || 0) > 0 ? `<span class="tag-disc">-${it.discount_pct}%</span>` : `<span class="tag-disc is-new">Mới</span>`}
                 <img src="${it.image}" referrerpolicy="no-referrer" alt="${it._titleClean.replace(/"/g, "&quot;")}" loading="lazy" />
               </div>
               <div class="card-body">
@@ -666,7 +757,7 @@
         } else {
           items = d.items || [];
         }
-        ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0 && (it.discount_pct || 0) > 0);
+        ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0);
         const spuParam = new URLSearchParams(window.location.search).get("spu");
         if (spuParam) {
           ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "").includes(spuParam));

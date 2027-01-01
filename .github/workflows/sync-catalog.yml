@@ -25,7 +25,7 @@ jobs:
           playwright install chromium
       - name: Run incremental Szwego sync
         run: python -u scripts/auto_sync_browser.py --no-push
-      - name: Sync & replace Brand Offers (up to 800 discounted deals)
+      - name: Sync & replace Brand Offers & Hàng mới (up to 2000 items)
         run: python -u scripts/sync_brand_offers.py
       - name: Commit and push updated catalog & sync report
         run: |
