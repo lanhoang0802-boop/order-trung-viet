@@ -457,11 +457,7 @@
     [brandSel, discSel, sortSel].forEach(el => el.addEventListener("change", render));
     setBag(getBag());
 
-    const vnNow = new Date(Date.now() + 7 * 3600 * 1000);
-    const slotKey = `${vnNow.toISOString().slice(0, 10)}-${vnNow.getUTCHours() * 60 + vnNow.getUTCMinutes() >= 725 ? "pm" : "am"}`;
-    const isFresh = (() => { try { return localStorage.getItem("otv_brand_sales_slot") !== slotKey; } catch { return true; } })();
-
-    fetch("assets/brand-offers.json" + (isFresh ? `?v=${slotKey}` : ""), isFresh ? { cache: "no-store" } : undefined)
+    fetch("assets/brand-offers.json", { cache: "no-cache" })
       .then(r => { if (!r.ok) throw new Error("Not found"); return r.json(); })
       .then(d => {
         let items = [];
@@ -478,7 +474,6 @@
         if (spuParam) {
           ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "").includes(spuParam));
         }
-        try { localStorage.setItem("otv_brand_sales_slot", slotKey); } catch {}
         document.getElementById("updatedAt").textContent = `${d.updated_at || "Hôm nay"} (${ALL_ITEMS.length} SP)`;
         buildFilters();
         render();
