@@ -213,6 +213,7 @@
           <div class="nav-drop-menu" role="menu">
             <a href="tim-nhanh.html" role="menuitem">Hàng nội địa</a>
             <a href="brand-sales.html" class="active" role="menuitem">Chính hãng sale</a>
+            <a href="lich-ra-mat.html" role="menuitem">Lịch ra mắt · Hàng mới</a>
             <a href="catalog.html" role="menuitem">Hướng dẫn chọn size</a>
           </div>
         </div>
@@ -232,6 +233,7 @@
         <div class="mob-sub-list">
           <a href="tim-nhanh.html">Hàng nội địa</a>
           <a href="brand-sales.html" class="active">Chính hãng sale</a>
+          <a href="lich-ra-mat.html">Lịch ra mắt · Hàng mới</a>
           <a href="catalog.html">Hướng dẫn chọn size</a>
         </div>
       </div>
@@ -271,7 +273,6 @@
           </select>
         </div>
       </div>
-      <nav class="mode-bar" id="catBar" aria-label="Phân loại Sale và Hàng mới"></nav>
       <div class="type-bar" id="typeBar" aria-label="Loại sản phẩm"></div>
     </div>
 
@@ -551,32 +552,15 @@
         codes.forEach(c => { codeCounts[c] = (codeCounts[c] || 0) + 1; });
       });
 
-      const modeTabs = [
-        { key: "", label: "Tất cả", cls: "" },
-        { key: "🔥 Đang Sale", label: "🔥 Đang Sale", cls: "" },
-        { key: "✨ Hàng mới", label: "✨ Hàng mới", cls: "is-new-tab" }
-      ];
-      const catBar = document.getElementById("catBar");
-      catBar.innerHTML = modeTabs.map(m =>
-        `<button type="button" class="mode-pill ${m.cls} ${m.key === activeSection ? "active" : ""}" data-sec="${m.key}">${m.label}</button>`
-      ).join("");
-      catBar.querySelectorAll(".mode-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeSection = btn.dataset.sec;
-          catBar.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.sec === activeSection));
-          render();
-        });
-      });
-
       const typeBar = document.getElementById("typeBar");
       if (typeBar) {
-        const visibleTypes = TYPE_DEFS.filter(t => (typeCounts[t.key] || 0) > 0);
+        const visibleTypes = [{ key: "", label: "Tất cả" }, ...TYPE_DEFS.filter(t => (typeCounts[t.key] || 0) > 0)];
         typeBar.innerHTML = visibleTypes.map(t =>
           `<button type="button" class="type-pill ${t.key === activeType ? "active" : ""}" data-type="${t.key}">${t.label}</button>`
         ).join("");
         typeBar.querySelectorAll(".type-pill").forEach(btn => {
           btn.addEventListener("click", () => {
-            activeType = (activeType === btn.dataset.type) ? "" : btn.dataset.type;
+            activeType = btn.dataset.type;
             typeBar.querySelectorAll(".type-pill").forEach(b => b.classList.toggle("active", b.dataset.type === activeType));
             render();
           });
@@ -843,7 +827,7 @@
         } else {
           items = d.items || [];
         }
-        ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0);
+        ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0 && (it.discount_pct || 0) > 0);
         const spuParam = new URLSearchParams(window.location.search).get("spu");
         if (spuParam) {
           ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "").includes(spuParam));

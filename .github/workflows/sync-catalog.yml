@@ -31,5 +31,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/catalog-index.json assets/catalog-7d.json assets/catalog-archive.json assets/sync-report.json assets/SYNC_REPORT.md assets/brand-offers.json assets/version.json
-          git diff --cached --quiet || (git commit -m "Scheduled Szwego & Brand Offers sync" && git push)
+          git add assets/catalog-index.json assets/catalog-7d.json assets/catalog-archive.json assets/sync-report.json assets/SYNC_REPORT.md assets/brand-offers.json assets/new-releases.json assets/version.json
+          git diff --cached --quiet || (git commit -m "Scheduled Szwego, Brand Offers & New Releases sync" && git push)

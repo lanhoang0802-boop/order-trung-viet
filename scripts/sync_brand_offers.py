@@ -8,6 +8,7 @@ Sync & Replace Brand Offers (all deals & Hàng mới, up to 2000 items, 2x/day).
 """
 
 import base64
+import html as html_lib
 import json
 import os
 import re
@@ -20,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(REPO_DIR, "assets")
 OUTPUT_JSON = os.path.join(ASSETS_DIR, "brand-offers.json")
+RELEASES_JSON = os.path.join(ASSETS_DIR, "new-releases.json")
 CACHE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_vi_cache.json")
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -35,6 +37,12 @@ CAMPAIGNS = [
         "url": "https://fast.dewu.com/nezha-plus/detail/657284feeb66a201316d5188?isAllowVideoAutoPlay=1&navControl=1&isAllowOfflineRes=0&_server=remix&nezhaChannel=home_jgw",
         "tabs": ["精选", "运动鞋", "潮鞋", "板鞋", "潮服", "女装", "羽绒服", "冲锋衣", "户外", "饰品", "更多推荐"],
         "scrolls": 6,
+    },
+    {
+        "id": "6ab39578ca408f6cf19fce0c",
+        "url": "https://cdn-fast.dewu.com/nezha-plus/detail/6ab39578ca408f6cf19fce0c?isAllowVideoAutoPlay=1&navControl=1&nezhaChannel=6b0d718057a87b01334b9a16",
+        "tabs": ["精选", "包类", "外套", "上衣", "休闲鞋", "运动鞋", "彩妆", "香水", "护肤", "数码", "配饰", "得物专供"],
+        "scrolls": 5,
     },
     {
         "id": "6a3bbd7e8dd52700f81cce14",
@@ -334,8 +342,155 @@ def crawl_all_campaigns():
     return captured
 
 
+MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+
+
+def crawl_public_release_calendars():
+    """Fetch upcoming & recent global sneaker release calendar from SneakerFiles + KicksOnFire (public 200 OK)."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    }
+    now_vn = datetime.now(VN_TZ)
+    releases = []
+    seen_keys = set()
+
+    # 1. SneakerFiles (exact dates, retail USD, style codes, colorways, high-res images)
+    try:
+        req = urllib.request.Request("https://www.sneakerfiles.com/release-dates/", headers=headers)
+        sf_html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+        for art in re.findall(r"<article\b[^>]*kt-blocks-post-grid-item[^>]*>.*?</article>", sf_html, re.S):
+            tm = re.search(r'<h3[^>]*entry-title[^>]*>.*?<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', art, re.S)
+            if not tm:
+                continue
+            link_url = html_lib.unescape(tm.group(1)).strip()
+            title = html_lib.unescape(re.sub(r"<[^>]+>", "", tm.group(2))).strip()
+            dm = re.search(r"Release Date:\s*([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})", art)
+            if not dm:
+                continue
+            mon = MONTH_MAP.get(dm.group(1).lower())
+            if not mon:
+                continue
+            rdate = f"{int(dm.group(3)):04d}-{mon:02d}-{int(dm.group(2)):02d}"
+            cm = re.search(r"Color:\s*([^<]+)", art)
+            color = html_lib.unescape(cm.group(1)).strip() if cm else ""
+            sm = re.search(r"Style Code:\s*([A-Za-z0-9\-/]+)", art)
+            sku = sm.group(1).strip() if sm else ""
+            pm = re.search(r"Price:\s*\$(\d+(?:\.\d+)?)", art)
+            usd = int(round(float(pm.group(1)))) if pm else 0
+            im = re.search(r'src="(https://www\.sneakerfiles\.com/wp-content/uploads/[^"]+)"', art)
+            img = im.group(1) if im else ""
+            if not img:
+                im2 = re.search(r'data-lazy-src="(https://www\.sneakerfiles\.com/wp-content/uploads/[^"]+)"', art)
+                img = im2.group(1) if im2 else ""
+            dedup_key = sku.lower() if sku else re.sub(r"[^a-z0-9]+", "", title.lower())
+            if not title or not img or dedup_key in seen_keys:
+                continue
+            seen_keys.add(dedup_key)
+            releases.append({
+                "id": f"sf_{dedup_key[:32]}",
+                "spu_id": sku or dedup_key[:20],
+                "sku": sku,
+                "brand_name": "",
+                "title": title,
+                "subtitle": color,
+                "price_rmb": 0,
+                "retail_usd": usd,
+                "release_date": rdate,
+                "category_hint": "giay",
+                "source": "calendar",
+                "image": img,
+                "product_url": link_url,
+            })
+        print(f"SneakerFiles calendar: {len(releases)} releases", flush=True)
+    except Exception as e:
+        print(f"SneakerFiles fetch error: {e}", flush=True)
+
+    # 2. KicksOnFire Upcoming (clean studio PNGs + exact month/day badges)
+    kof_added = 0
+    try:
+        req = urllib.request.Request("https://www.kicksonfire.com/app/upcoming", headers=headers)
+        kof_html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+        pat = re.compile(
+            r'<a href="([^"]+)" class="release-item"[^>]*>.*?'
+            r'kof-release-date-badge__month">([^<]+)</span>\s*'
+            r'<span class="kof-release-date-badge__day">(\d+)</span>.*?'
+            r'<img[^>]+src="([^"]+)"[^>]*>.*?'
+            r'release-item-title">([^<]+)</span>',
+            re.S,
+        )
+        for m in pat.finditer(kof_html):
+            href, mon_s, day_s, img, title = m.groups()
+            title = html_lib.unescape(title).strip()
+            mon = MONTH_MAP.get(mon_s.strip().lower())
+            if not mon or not title or not img:
+                continue
+            day = int(day_s)
+            year = now_vn.year
+            # Handle Dec/Jan wraparound
+            if now_vn.month >= 11 and mon <= 2:
+                year += 1
+            elif now_vn.month <= 2 and mon >= 11:
+                year -= 1
+            rdate = f"{year:04d}-{mon:02d}-{day:02d}"
+            dedup_key = re.sub(r"[^a-z0-9]+", "", title.lower())
+            if dedup_key in seen_keys:
+                continue
+            seen_keys.add(dedup_key)
+            full_url = ("https://www.kicksonfire.com" + href) if href.startswith("/") else href
+            releases.append({
+                "id": f"kof_{dedup_key[:32]}",
+                "spu_id": dedup_key[:20],
+                "sku": "",
+                "brand_name": "",
+                "title": title,
+                "subtitle": "Sắp mở bán chính hãng",
+                "price_rmb": 0,
+                "retail_usd": 0,
+                "release_date": rdate,
+                "category_hint": "giay",
+                "source": "calendar",
+                "image": img,
+                "product_url": full_url,
+            })
+            kof_added += 1
+        print(f"KicksOnFire calendar: +{kof_added} releases", flush=True)
+    except Exception as e:
+        print(f"KicksOnFire fetch error: {e}", flush=True)
+
+    return releases
+
+
+def load_existing_dewu_dates():
+    """Preserve original discovery dates for Dewu Hàng mới items across daily runs (45-day rolling calendar)."""
+    date_map = {}
+    if not os.path.exists(RELEASES_JSON):
+        return date_map
+    try:
+        d = json.load(open(RELEASES_JSON, "r", encoding="utf-8"))
+        items = (
+            json.loads(base64.b64decode(d["items_b64"]).decode("utf-8"))
+            if d.get("items_b64")
+            else (d.get("items") or [])
+        )
+        for it in items:
+            if it.get("source") == "dewu" and it.get("spu_id") and it.get("release_date"):
+                date_map[str(it["spu_id"])] = it["release_date"]
+    except Exception:
+        pass
+    return date_map
+
+
 def build_and_save(captured, max_items=2000):
-    now_str = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M")
+    now_vn = datetime.now(VN_TZ)
+    now_str = now_vn.strftime("%Y-%m-%d %H:%M")
+    today_ymd = now_vn.strftime("%Y-%m-%d")
+    updated_label = now_vn.strftime("%d/%m/%Y %H:%M")
+
     discounted_raw = {}
     new_arrival_raw = {}
 
@@ -367,25 +522,27 @@ def build_and_save(captured, max_items=2000):
             new_arrival_raw[spu] = (obj, curr_rmb, 0, 0)
 
     print(
-        f"Collected offers: {len(discounted_raw)} discounted + {len(new_arrival_raw)} non-discounted (Hàng mới) / {len(captured)} total SPUs",
+        f"Collected Dewu: {len(discounted_raw)} discounted + {len(new_arrival_raw)} Hàng mới / {len(captured)} total SPUs",
         flush=True,
     )
 
-    # Keep top discounted offers + Hàng mới items up to max_items (reserve up to 200 slots for Hàng mới when abundant)
-    disc_sorted = sorted(discounted_raw.items(), key=lambda kv: kv[1][3], reverse=True)
-    new_list = list(new_arrival_raw.items())
-    min_new_reserve = min(len(new_list), 200)
-    disc_take = disc_sorted[: max(0, max_items - min_new_reserve)]
-    rem_slots = max_items - len(disc_take)
-    new_take = new_list[:rem_slots]
-    ranked = disc_take + new_take
-    print(f"Selected {len(disc_take)} discounted + {len(new_take)} Hàng mới = {len(ranked)} total", flush=True)
+    # 1. Sale-only list (brand-offers.json)
+    disc_ranked = sorted(discounted_raw.items(), key=lambda kv: kv[1][3], reverse=True)[:max_items]
+    # 2. Dewu Hàng mới list (for new-releases.json)
+    dewu_new_items = list(new_arrival_raw.items())[:max_items]
+    # 3. Public global release calendar (SneakerFiles + KicksOnFire)
+    cal_items = crawl_public_release_calendars()
 
     cache = load_vi_cache()
-    translate_batch_vi([v[0].get("title", "") for _, v in ranked], cache)
+    all_titles_to_translate = (
+        [v[0].get("title", "") for _, v in disc_ranked]
+        + [v[0].get("title", "") for _, v in dewu_new_items]
+    )
+    translate_batch_vi(all_titles_to_translate, cache)
 
-    out_list = []
-    for spu, (obj, curr_rmb, orig_rmb, disc_pct) in ranked:
+    # Build brand-offers.json (DISCOUNTED ONLY)
+    sale_list = []
+    for spu, (obj, curr_rmb, orig_rmb, disc_pct) in disc_ranked:
         if isinstance(curr_rmb, float) and curr_rmb.is_integer():
             curr_rmb = int(curr_rmb)
         if isinstance(orig_rmb, float) and orig_rmb.is_integer():
@@ -394,7 +551,7 @@ def build_and_save(captured, max_items=2000):
         tags = [t.get("tagName", "") for t in (obj.get("tags") or []) if t.get("tagName")]
         if obj.get("soldCountText"):
             tags.append(obj["soldCountText"])
-        out_list.append({
+        sale_list.append({
             "id": f"spu_{spu}",
             "spu_id": spu,
             "brand_name": obj.get("brandName") or "",
@@ -404,37 +561,129 @@ def build_and_save(captured, max_items=2000):
             "original_price_rmb": orig_rmb,
             "discount_pct": disc_pct,
             "sales_text": " · ".join(tags[:2]),
-            "offer_tag": obj.get("_tag") or ("Hàng mới" if disc_pct == 0 else "Brand Sale"),
+            "offer_tag": obj.get("_tag") or "Brand Sale",
             "image": obj.get("logoUrl") or "",
             "source_url": obj.get("_source_url") or "",
             "product_url": f"https://m.domigawu.cn/router/product/ProductDetail?spuId={spu}",
             "scraped_at": now_str,
         })
+    sale_list = mask_brands(sale_list)
 
-    out_list = mask_brands(out_list)
+    # Build new-releases.json (Dewu Hàng mới + Public Calendar, keeping rolling 45-day dates)
+    prev_dates = load_existing_dewu_dates()
+    release_list = []
+    for spu, (obj, curr_rmb, _orig, _disc) in dewu_new_items:
+        if isinstance(curr_rmb, float) and curr_rmb.is_integer():
+            curr_rmb = int(curr_rmb)
+        title = (obj.get("title") or "").strip()
+        tags = [t.get("tagName", "") for t in (obj.get("tags") or []) if t.get("tagName")]
+        if obj.get("soldCountText"):
+            tags.append(obj["soldCountText"])
+        auth_rmb = round((obj.get("authPrice") or 0) / 100, 2)
+        if isinstance(auth_rmb, float) and auth_rmb.is_integer():
+            auth_rmb = int(auth_rmb)
+        release_list.append({
+            "id": f"spu_{spu}",
+            "spu_id": spu,
+            "sku": "",
+            "brand_name": obj.get("brandName") or "",
+            "title": title,
+            "title_vi": cache.get(title, title),
+            "subtitle": " · ".join(tags[:2]),
+            "price_rmb": curr_rmb,
+            "retail_rmb": auth_rmb if auth_rmb > 0 else 0,
+            "retail_usd": 0,
+            "release_date": prev_dates.get(spu, today_ymd),
+            "offer_tag": obj.get("_tag") or "Hàng mới",
+            "source": "dewu",
+            "image": obj.get("logoUrl") or "",
+            "product_url": f"https://m.domigawu.cn/router/product/ProductDetail?spuId={spu}",
+            "scraped_at": now_str,
+        })
 
-    payload = {
+    for c_it in cal_items:
+        release_list.append({
+            "id": c_it["id"],
+            "spu_id": c_it["spu_id"],
+            "sku": c_it.get("sku", ""),
+            "brand_name": c_it.get("brand_name", ""),
+            "title": c_it["title"],
+            "title_vi": c_it["title"],
+            "subtitle": c_it.get("subtitle", ""),
+            "price_rmb": 0,
+            "retail_rmb": 0,
+            "retail_usd": c_it.get("retail_usd", 0),
+            "release_date": c_it["release_date"],
+            "offer_tag": "Lịch mở bán",
+            "source": "calendar",
+            "image": c_it["image"],
+            "product_url": c_it["product_url"],
+            "scraped_at": now_str,
+        })
+
+    # Also carry forward previous days' Dewu Hàng mới (up to 45 days old) that aren't in today's batch
+    cur_ids = {x["id"] for x in release_list}
+    if os.path.exists(RELEASES_JSON):
+        try:
+            old_d = json.load(open(RELEASES_JSON, "r", encoding="utf-8"))
+            old_items = (
+                json.loads(base64.b64decode(old_d["items_b64"]).decode("utf-8"))
+                if old_d.get("items_b64")
+                else (old_d.get("items") or [])
+            )
+            cutoff = (now_vn - timedelta(days=45)).strftime("%Y-%m-%d")
+            carried = 0
+            for oit in old_items:
+                if oit.get("source") == "dewu" and oit.get("id") not in cur_ids and (oit.get("release_date") or "") >= cutoff:
+                    release_list.append(oit)
+                    cur_ids.add(oit["id"])
+                    carried += 1
+            if carried:
+                print(f"Carried forward {carried} prior-day Dewu Hàng mới items (<=45d)", flush=True)
+        except Exception:
+            pass
+
+    release_list = mask_brands(release_list)
+    # Sort releases: upcoming & recent dates nicely ordered (today/newest first, or calendar dates)
+    release_list.sort(key=lambda x: (x.get("release_date") or "", 1 if x.get("source") == "dewu" else 0), reverse=True)
+
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    sale_payload = {
         "source": "brand_offers_h5",
-        "updated_at": datetime.now(VN_TZ).strftime("%d/%m/%Y %H:%M"),
-        "count": len(out_list),
+        "updated_at": updated_label,
+        "count": len(sale_list),
         "items_b64": base64.b64encode(
-            json.dumps(out_list, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            json.dumps(sale_list, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         ).decode("ascii"),
     }
-    os.makedirs(ASSETS_DIR, exist_ok=True)
     with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(sale_payload, f, ensure_ascii=False, separators=(",", ":"))
+
+    rel_payload = {
+        "source": "dewu_and_public_calendar",
+        "updated_at": updated_label,
+        "count": len(release_list),
+        "items_b64": base64.b64encode(
+            json.dumps(release_list, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii"),
+    }
+    with open(RELEASES_JSON, "w", encoding="utf-8") as f:
+        json.dump(rel_payload, f, ensure_ascii=False, separators=(",", ":"))
+
     version_path = os.path.join(ASSETS_DIR, "version.json")
     try:
         ver_data = json.load(open(version_path, "r", encoding="utf-8")) if os.path.exists(version_path) else {}
     except Exception:
         ver_data = {}
-    ver_data["brands"] = payload["updated_at"]
+    ver_data["brands"] = updated_label
+    ver_data["releases"] = updated_label
     with open(version_path, "w", encoding="utf-8") as vf:
         json.dump(ver_data, vf, ensure_ascii=False, indent=2)
         vf.write("\n")
-    print(f"Saved {len(out_list)} fresh discounted offers -> {OUTPUT_JSON}")
-    return payload
+
+    print(f"Saved {len(sale_list)} discounted deals -> {OUTPUT_JSON}", flush=True)
+    print(f"Saved {len(release_list)} new releases (Dewu + Calendar) -> {RELEASES_JSON}", flush=True)
+    return sale_payload
 
 
 if __name__ == "__main__":
