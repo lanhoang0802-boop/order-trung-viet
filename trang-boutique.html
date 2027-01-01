@@ -828,7 +828,7 @@
       try { localStorage.setItem("boutique_search_history", JSON.stringify(hist)); } catch {}
       document.cookie = `boutique_search_history=${encodeURIComponent(JSON.stringify(hist))}; max-age=${30*86400}; path=/; SameSite=Lax`;
       if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
     }
     setBag(getBag());
     renderHistory();
@@ -838,7 +838,7 @@
       try { localStorage.removeItem("boutique_search_history"); } catch {}
       document.cookie = "boutique_search_history=; max-age=0; path=/";
       if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
     }
     setBag(getBag());
     renderHistory();
@@ -2548,7 +2548,7 @@
     });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
     }
     setBag(getBag());
     renderHistory();
@@ -2731,29 +2731,38 @@
           const archUrl = cfg.url.replace("catalog-7d.json", "catalog-archive.json");
           return fetchJsonWithProgress(cfg.url, cfg.opts, updateLoadProgress)
             .then(d => d || fetchJsonWithProgress(fallbackUrl, cfg.opts, updateLoadProgress))
-            .then(d => ({ d, archUrl, opts: cfg.opts }));
+            .then(d => ({ d, archUrl, fallbackUrl, opts: cfg.opts }));
         })
-        .then(({ d, archUrl, opts }) => {
+        .then(({ d, archUrl, fallbackUrl, opts }) => {
           if (!d) throw new Error("No catalog data");
           REAL_ITEMS = decodeAndPrepare(d);
           DATA_LOADED = true;
           try { localStorage.setItem("boutique_last_sync_slot", getSyncSlotKey()); } catch {}
-          document.getElementById("lastFetchBadge").textContent = d.generated_at || "Hôm nay";
+          const badge = document.getElementById("lastFetchBadge");
+          const baseBadge = d.generated_at || "Hôm nay";
+          if (badge) badge.textContent = baseBadge;
           runSearch(true);
           setTimeout(() => {
+            if (badge) badge.textContent = `${baseBadge} · Đang nạp thêm kho 60 ngày...`;
             fetch(archUrl, opts)
-              .then(r => (r.ok ? r.json() : null))
+              .then(r => (r.ok ? r.json() : fetch(fallbackUrl, opts).then(r2 => (r2.ok ? r2.json() : null))))
               .then(ad => {
-                if (!ad) return;
+                if (!ad) {
+                  if (badge) badge.textContent = baseBadge;
+                  return;
+                }
                 const more = decodeAndPrepare(ad);
                 const seen = new Set(REAL_ITEMS.map(x => x.id));
                 let added = 0;
                 more.forEach(it => {
                   if (!seen.has(it.id)) { seen.add(it.id); REAL_ITEMS.push(it); added++; }
                 });
+                if (badge) badge.textContent = `${ad.generated_at || baseBadge} (${REAL_ITEMS.length} SP)`;
                 if (added > 0) runSearch(false);
               })
-              .catch(() => {});
+              .catch(() => {
+                if (badge) badge.textContent = baseBadge;
+              });
           }, 400);
         })
         .catch(err => {
