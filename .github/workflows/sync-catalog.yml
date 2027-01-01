@@ -19,9 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Playwright & Chromium
+      - name: Install Playwright, Chromium & QR Scanner
         run: |
-          pip install playwright deep-translator
+          pip install playwright deep-translator pillow zxing-cpp
           playwright install chromium
       - name: Run incremental Szwego sync
         run: python -u scripts/auto_sync_browser.py --no-push

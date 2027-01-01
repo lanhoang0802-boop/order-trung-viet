@@ -57,6 +57,108 @@ SPAM_PATTERNS = (
     "wgstores.com", "wecatalog.cn", "yupoo.com", "szwego.com",
 )
 
+QR_SKIP_TITLE_RE = re.compile(r"(?:尺码对照表|尺码表|尺码数据|生产工序|大货实拍|尺寸表)", re.I)
+QR_CONTACT_RE = re.compile(
+    r"(?:wechat|weixin|u\.wechat|qq\.com|qm\.qq|wa\.me|whatsapp|t\.me|telegram|"
+    r"szwego|wecatalog|wgstores|yupoo|alipay|line\.me|zalo|qr\.)",
+    re.I,
+)
+
+
+def _qr_area_ratio(pos, w: int, h: int) -> float:
+    pts = [
+        (pos.top_left.x, pos.top_left.y),
+        (pos.top_right.x, pos.top_right.y),
+        (pos.bottom_right.x, pos.bottom_right.y),
+        (pos.bottom_left.x, pos.bottom_left.y),
+    ]
+    area = 0.5 * abs(
+        sum(pts[i][0] * pts[(i + 1) % 4][1] - pts[(i + 1) % 4][0] * pts[i][1] for i in range(4))
+    )
+    return area / float(max(1, w * h))
+
+
+def _is_qr_image_url(url: str):
+    """Download an image and return (decoded_text, area_ratio) if it contains a real contact/prominent QR."""
+    if not url:
+        return None
+    try:
+        import io
+        from PIL import Image
+        import zxingcpp
+    except ImportError:
+        return None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        raw = urllib.request.urlopen(req, timeout=6).read()
+        im = Image.open(io.BytesIO(raw))
+        im.thumbnail((800, 800))
+        w, h = im.size
+        hits = zxingcpp.read_barcodes(im, formats=zxingcpp.BarcodeFormat.QRCode)
+        for r in hits:
+            txt = (r.text or "").strip()
+            if not txt:
+                continue
+            ratio = _qr_area_ratio(r.position, w, h)
+            # Only block if QR payload is a contact/WeChat/social/album link OR QR occupies >=6% of image
+            if QR_CONTACT_RE.search(txt) or ratio >= 0.06:
+                return (txt[:100], round(ratio, 3))
+    except Exception:
+        return None
+    return None
+
+
+def filter_qr_image_items(items: list):
+    """Visually scan suspicious new posts (<=2 images OR no-price <=4 images) and drop any QR code posts."""
+    if not items:
+        return items, []
+    try:
+        import PIL.Image  # noqa: F401
+        import zxingcpp   # noqa: F401
+    except ImportError:
+        print("[QR-Scan] pillow/zxing-cpp not installed; skipping visual QR scan.", flush=True)
+        return items, []
+
+    candidates = []
+    for it in items:
+        imgs = it.get("images") or ([it.get("image")] if it.get("image") else [])
+        title = (it.get("title") or "").strip()
+        if not imgs or QR_SKIP_TITLE_RE.search(title):
+            continue
+        if len(imgs) <= 2 or (not it.get("price_rmb") and len(imgs) <= 4):
+            candidates.append(it)
+
+    if not candidates:
+        return items, []
+
+    t0 = time.time()
+    dropped_ids = {}
+
+    def check_item(it):
+        imgs = it.get("images") or ([it.get("image")] if it.get("image") else [])
+        for u in imgs[:2]:
+            hit = _is_qr_image_url(u)
+            if hit:
+                return (it["id"], it.get("search_code"), it.get("shop_name"), hit[0], hit[1])
+        return None
+
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for res in ex.map(check_item, candidates):
+            if res:
+                dropped_ids[res[0]] = res
+
+    if dropped_ids:
+        for _, code, sname, qr_txt, ratio in dropped_ids.values():
+            print(f"  [QR-BLOCK] {sname} | code={code} | area={ratio*100:.1f}% | payload={qr_txt}", flush=True)
+
+    kept = [it for it in items if it["id"] not in dropped_ids]
+    dropped = [it for it in items if it["id"] in dropped_ids]
+    print(
+        f"[QR-Scan] Scanned {len(candidates)} candidate posts in {time.time() - t0:.1f}s -> blocked {len(dropped)} QR posts.",
+        flush=True,
+    )
+    return kept, dropped
+
 
 def load_index():
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
@@ -751,6 +853,10 @@ def main():
         if r["unsynced_remaining"] > 0 or r["scan_truncated"]
     ]
 
+    qr_dropped = []
+    if not args.count_only and all_new:
+        all_new, qr_dropped = filter_qr_image_items(all_new)
+
     merged = {it["id"]: it for it in existing_items}
     old_vi_map = {it["id"]: it.get("title_vi", "") for it in existing_items if it.get("title_vi")}
     for it in all_refreshed + all_new:
@@ -770,7 +876,7 @@ def main():
         f"### Báo cáo Auto-Sync Szwego — {run_at_vn} (VN)",
         "",
         f"- **Cơ chế:** Sync nối tiếp không gãy (từ watermark mới nhất tính lên) · **Tổng Pool dùng chung:** `{total_pool:,}` SP/lần (tự share giữa 6 shop)",
-        f"- **Cần sync:** `{fmt_count(total_detected, any_truncated and total_detected > 0)}` | **Đã sync lần này:** `{fmt_count(total_synced, plus_sign=True)}` (thêm mới ròng `{net_added:+d}`) | **Còn chưa sync:** `{fmt_count(total_unsynced, any_truncated and total_unsynced > 0)}`",
+        f"- **Cần sync:** `{fmt_count(total_detected, any_truncated and total_detected > 0)}` | **Đã sync lần này:** `{fmt_count(total_synced, plus_sign=True)}` (thêm mới ròng `{net_added:+d}`{f', tự động chặn `{len(qr_dropped)}` ảnh QR' if qr_dropped else ''}) | **Còn chưa sync:** `{fmt_count(total_unsynced, any_truncated and total_unsynced > 0)}`",
         f"- **Tổng sản phẩm trong kho (60 ngày):** `{len(sorted_items):,}` / `{MAX_TOTAL:,}` SP",
         f"- **Shop còn tồn đọng:** {', '.join(f'**{s}**' for s in shops_over_cap) if shops_over_cap else 'Không có — tất cả 6 shop đã Up to date 100%'}",
         "",
