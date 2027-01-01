@@ -61,11 +61,16 @@
     .btn-save:hover { background: #fff7ed; color: var(--orange); }
     .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
 
-    .cat-bar { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-    .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-pill { flex-shrink: 0; white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.1); background: #fff; color: var(--text); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
-    .cat-pill:hover { border-color: var(--orange); color: var(--orange); }
-    .cat-pill.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .mode-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: rgba(0, 0, 0, 0.045); padding: 4px; border-radius: 14px; }
+    .mode-pill { width: 100%; padding: 7px 6px; border-radius: 10px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; transition: all 0.16s ease; }
+    .mode-pill:hover { color: var(--text); }
+    .mode-pill.active { background: var(--orange); color: #fff; box-shadow: 0 2px 8px rgba(232, 76, 0, 0.25); }
+    .mode-pill.is-new-tab.active { background: #0f766e; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25); }
+
+    .type-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .type-pill { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.1); background: #fff; color: var(--text); font-family: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
+    .type-pill:hover { border-color: var(--orange); color: var(--orange); }
+    .type-pill.active { background: var(--orange-soft); color: var(--orange); border-color: rgba(232, 76, 0, 0.4); }
 
     .sections-wrap { display: flex; flex-direction: column; gap: 22px; }
     .section-block { display: flex; flex-direction: column; gap: 10px; }
@@ -128,7 +133,9 @@
       .search-panel { padding: 10px; border-radius: 16px; margin-bottom: 12px; gap: 8px; }
       .panel-head h1 { font-size: 1.12rem; }
       .search-input { padding: 8px 13px; font-size: 0.86rem; }
-      .cat-pill { padding: 5px 11px; font-size: 0.74rem; }
+      .mode-pill { padding: 7px 4px; font-size: 0.76rem; }
+      .type-bar { gap: 4px; }
+      .type-pill { padding: 4px 7px; font-size: 0.69rem; }
       .sections-wrap { gap: 16px; }
       .section-head h2 { font-size: 0.98rem; }
       .grid { gap: 8px; }
@@ -264,7 +271,8 @@
           </select>
         </div>
       </div>
-      <nav class="cat-bar" id="catBar" aria-label="Chuyên mục khuyến mãi"></nav>
+      <nav class="mode-bar" id="catBar" aria-label="Phân loại Sale và Hàng mới"></nav>
+      <div class="type-bar" id="typeBar" aria-label="Loại sản phẩm"></div>
     </div>
 
     <div class="sections-wrap" id="sectionsWrap"></div>
@@ -361,8 +369,8 @@
       "bop": ["vi tien", "vi da", "vi cam tay", "bop", "wallet", "cardholder", "钱包", "卡包", "零钱包"],
       "giay chay": ["chay bo", "running", "runner", "marathon", "跑步鞋", "慢跑鞋", "竞速"],
       "giay": ["giay", "sneaker", "shoe", "shoes", "runner", "boot", "boots", "loafer", "dunk", "air force", "鞋", "板鞋", "跑步鞋", "老爹鞋", "运动鞋", "潮鞋", "帆布鞋", "休闲鞋", "靴"],
-      "dep": ["dep", "sandal", "slide", "clog", "mule", "拖鞋", "凉鞋", "洞洞鞋"],
-      "sandal": ["sandal", "dep", "slide", "凉鞋", "拖鞋"],
+      "dep": ["dep le", "dep quai", "dep kep", "dep suc", "dep bong", "sandal", "slide", "clog", "mule", "拖鞋", "凉鞋", "洞洞鞋"],
+      "sandal": ["sandal", "dep quai", "slide", "凉鞋", "拖鞋"],
       "boot": ["boot", "boots", "bot", "ung", "靴", "马丁靴", "雪地靴", "短靴"],
       "ao khoac": ["ao khoac", "khoac", "jacket", "coat", "parka", "bomber", "windbreaker", "trench", "夹克", "外套", "冲锋衣", "风衣", "棉服", "羽绒服", "大衣"],
       "khoac": ["khoac", "jacket", "coat", "parka", "bomber", "windbreaker", "夹克", "外套", "冲锋衣", "风衣", "棉服", "羽绒服", "大衣"],
@@ -399,7 +407,12 @@
       "nuoc hoa": ["nuoc hoa", "perfume", "parfum", "eau de", "香水"],
       "nu": ["nu", "women", "woman", "lady", "女", "女款", "女装", "女士"],
       "nam": ["nam", "men", "man", "男", "男款", "男装", "男士"],
-      "tre em": ["tre em", "kids", "kid", "junior", "child", "儿童", "童装", "童鞋"]
+      "tre em": ["tre em", "kids", "kid", "junior", "child", "儿童", "童装", "童鞋"],
+      "dien thoai": ["dien thoai", "iphone", "smartphone", "magsafe", "op lung", "sac du phong", "pin du phong", "tai nghe", "手机", "手机壳", "充电宝", "耳机", "数据线", "移动电源"],
+      "op lung": ["op lung", "op dien thoai", "phone case", "magsafe", "手机壳", "保护壳"],
+      "sac du phong": ["sac du phong", "pin du phong", "power bank", "magsafe", "充电宝", "移动电源"],
+      "pin du phong": ["pin du phong", "sac du phong", "power bank", "magsafe", "充电宝", "移动电源"],
+      "tai nghe": ["tai nghe", "earphone", "earbud", "headphone", "airpods", "bluetooth", "耳机"]
     };
     const SYNONYM_PHRASES = Object.keys(SEARCH_SYNONYMS).filter(k => k.includes(" ")).sort((a, b) => b.length - a.length);
     function cleanSalesText(raw) {
@@ -414,13 +427,44 @@
       const cleaned = stripChinese(raw);
       return /[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF]/.test(cleaned) ? cleaned : "";
     }
-    function getSectionName(it) {
-      if (!((it.discount_pct || 0) > 0)) return "Hàng mới";
-      const src = it.source_url || "";
-      for (const [id, name] of Object.entries(SECTION_BY_ID)) {
-        if (src.includes(id)) return name;
+    const TYPE_DEFS = [
+      { key: "giay", label: "👟 Giày" },
+      { key: "aoquan", label: "👕 Áo quần" },
+      { key: "tui", label: "👜 Túi & Ví" },
+      { key: "phukien", label: "💍 Phụ kiện" },
+      { key: "lamdep", label: "💄 Làm đẹp" }
+    ];
+    function classifyType(it) {
+      const raw = (it.title || "").toLowerCase();
+      const vi = stripAccents(it.title_vi || "").replace(/tui qua tang|hop qua tang/g, " ");
+      // 1. Giày dép (tránh khớp từ 'đẹp' -> 'dep')
+      if (/(鞋|靴|拖鞋|凉鞋|洞洞鞋|球鞋)/.test(raw) || /\b(giay|dep le|dep quai|dep kep|dep suc|sandal|sneaker|boots?|loafer|runner|dunk|air force)\b/.test(vi)) {
+        return "giay";
       }
-      return "Ưu Đãi Nổi Bật";
+      // 2. Kính / Đồng hồ / Trang sức ưu tiên trước mỹ phẩm (tránh kính chống nắng '防晒' bị vào mỹ phẩm)
+      if (/(墨镜|太阳镜|眼镜|手表|腕表|项链|手链|手镯|戒指|对戒|耳环|耳钉|吊坠|胸针)/.test(raw) || /\b(kinh mat|kinh ram|dong ho|day chuyen|vong tay|bong tai|trang suc|watch|necklace|bracelet|earring|sunglasses)\b/.test(vi)) {
+        return "phukien";
+      }
+      // 3. Làm đẹp / Nước hoa ưu tiên trước túi (tránh hộp quà nước hoa)
+      if (/(美妆|口红|香水|面霜|精华|粉底|眼影|护肤|洁面|乳液|唇釉|唇膏|面膜|洗发|沐浴|身体乳)/.test(raw) || /\b(my pham|nuoc hoa|son moi|kem duong|sua rua mat|perfume|parfum|lipstick|serum|lotion)\b/.test(vi)) {
+        return "lamdep";
+      }
+      // 4. Túi & Ví
+      if (/(斜挎包|手提包|单肩包|托特包|双肩包|背包|胸包|腰包|腋下包|水桶包|钱包|卡包|女包|男包|帆布包|饺子包|波士顿包|马鞍包|书包|链条包|手拿包)/.test(raw) || /\b(tui xach|tui deo|tui tote|balo|ba lo|wallet|handbag|crossbody|backpack|tote|clutch)\b/.test(vi)) {
+        return "tui";
+      }
+      // 5. Quần áo (ưu tiên trước mũ/nón để áo khoác có mũ '连帽' không rơi sang phụ kiện)
+      if (/(羽绒服|冲锋衣|夹克|外套|卫衣|毛衣|针织|棉服|面包服|风衣|大衣|衬衫|短袖|t恤|裤|裙|内衣|文胸|打底|开衫|马甲|背心|球衣|运动服|套装)/.test(raw) || /\b(ao khoac|ao phao|ao thun|ao ni|ao len|so mi|hoodie|sweater|jacket|coat|quan|vay|dam)\b/.test(vi)) {
+        return "aoquan";
+      }
+      // 6. Phụ kiện còn lại (mũ, thắt lưng, khăn, tất, găng tay...)
+      if (/(棒球帽|鸭舌帽|渔夫帽|针织帽|冷帽|遮阳帽|贝雷帽|毛线帽|帽子|腰带|围巾|手套|袜|饰品|配饰)/.test(raw) || /\b(non|mu luoi trai|that lung|khan choang|gang tay|sock|socks)\b/.test(vi)) {
+        return "phukien";
+      }
+      return "khac";
+    }
+    function getSectionName(it) {
+      return (it.discount_pct || 0) > 0 ? "🔥 Đang Sale" : "✨ Hàng mới";
     }
     function formatVnd(n) { return Math.round(n).toLocaleString("vi-VN") + "đ"; }
     function formatCompactVnd(vnd) {
@@ -433,6 +477,7 @@
     let ALL_ITEMS = [];
     let renderedList = [];
     let activeSection = "";
+    let activeType = "";
     const wrap = document.getElementById("sectionsWrap");
     const qInput = document.getElementById("q");
     const brandSel = document.getElementById("brandSel");
@@ -489,63 +534,98 @@
     }
 
     function buildFilters() {
-      const sections = new Set([""]);
       const codeCounts = {};
+      const typeCounts = {};
       ALL_ITEMS.forEach(it => {
         it._section = getSectionName(it);
-        sections.add(it._section);
+        it._type = classifyType(it);
+        typeCounts[it._type] = (typeCounts[it._type] || 0) + 1;
         const codes = it.brand_codes || [];
         it._brandLabel = codes.length ? `#${codes[0]}` : "Khác";
         it._brandScore = codes.reduce((mx, c) => Math.max(mx, BIG_CODE_SCORES[c] || 20), 0);
         it._titleClean = stripChinese(it.title_vi || it.title || "") || it._brandLabel;
         it._salesClean = cleanSalesText(it.sales_text || "");
-        it._searchHay = stripAccents(
-          `${it._titleClean} ${it.title || ""} ${codes.map(c => `#${c} ${c}`).join(" ")} ${it._section}`
-        ).replace(/tui qua tang|hop qua tang/g, " ");
+        const rawCombined = `${it._titleClean} ${it.title || ""} ${codes.map(c => `#${c} ${c}`).join(" ")} ${it._section}`;
+        it._searchHayRaw = rawCombined.toLowerCase().replace(/túi quà tặng|hộp quà tặng/g, " ");
+        it._searchHay = stripAccents(rawCombined).replace(/tui qua tang|hop qua tang/g, " ");
         codes.forEach(c => { codeCounts[c] = (codeCounts[c] || 0) + 1; });
       });
 
+      const modeTabs = [
+        { key: "", label: "Tất cả", cls: "" },
+        { key: "🔥 Đang Sale", label: "🔥 Đang Sale", cls: "" },
+        { key: "✨ Hàng mới", label: "✨ Hàng mới", cls: "is-new-tab" }
+      ];
       const catBar = document.getElementById("catBar");
-      catBar.innerHTML = Array.from(sections).map(s =>
-        `<button class="cat-pill ${s === activeSection ? "active" : ""}" data-sec="${s.replace(/"/g, "&quot;")}">${s || "Tất cả"}</button>`
+      catBar.innerHTML = modeTabs.map(m =>
+        `<button type="button" class="mode-pill ${m.cls} ${m.key === activeSection ? "active" : ""}" data-sec="${m.key}">${m.label}</button>`
       ).join("");
-      catBar.querySelectorAll(".cat-pill").forEach(btn => {
+      catBar.querySelectorAll(".mode-pill").forEach(btn => {
         btn.addEventListener("click", () => {
           activeSection = btn.dataset.sec;
-          catBar.querySelectorAll(".cat-pill").forEach(b => b.classList.toggle("active", b.dataset.sec === activeSection));
+          catBar.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.sec === activeSection));
           render();
         });
       });
+
+      const typeBar = document.getElementById("typeBar");
+      if (typeBar) {
+        const visibleTypes = TYPE_DEFS.filter(t => (typeCounts[t.key] || 0) > 0);
+        typeBar.innerHTML = visibleTypes.map(t =>
+          `<button type="button" class="type-pill ${t.key === activeType ? "active" : ""}" data-type="${t.key}">${t.label}</button>`
+        ).join("");
+        typeBar.querySelectorAll(".type-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeType = (activeType === btn.dataset.type) ? "" : btn.dataset.type;
+            typeBar.querySelectorAll(".type-pill").forEach(b => b.classList.toggle("active", b.dataset.type === activeType));
+            render();
+          });
+        });
+      }
 
       const sortedCodes = Object.entries(codeCounts).sort((a, b) => b[1] - a[1]);
       brandSel.innerHTML = `<option value="">🏷️ Thương hiệu (${sortedCodes.length})</option>` +
         sortedCodes.map(([c, cnt]) => `<option value="${c}">Thương hiệu #${c} (${cnt})</option>`).join("");
     }
 
+    const HAS_VI_ACCENT = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
     function makeMatcher(term) {
       const t = stripAccents(term).trim();
       if (!t) return () => false;
-      if (/^[a-z0-9][a-z0-9\s-]*$/.test(t) && t.length <= 16) {
+      if (/^[a-z0-9][a-z0-9\s-]*$/.test(t) && t.length <= 20) {
         const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const re = new RegExp(`(?:^|[^a-z0-9])${esc}(?=$|[^a-z0-9])`);
-        return hay => re.test(hay);
+        return (hay) => re.test(hay);
       }
-      return hay => hay.includes(t);
+      return (hay) => hay.includes(t);
+    }
+
+    function makeRawTokenMatcher(rawTok, normTok) {
+      if (HAS_VI_ACCENT.test(rawTok)) {
+        const t = rawTok.toLowerCase();
+        return (_hay, hayRaw) => hayRaw.includes(t);
+      }
+      return (hay) => hay.includes(normTok);
     }
 
     function expandSearchTerms(rawQ) {
+      const rawTokensOrig = (rawQ || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
       let q = stripAccents(rawQ).replace(/\s+/g, " ").trim();
       if (!q) return [];
       const groups = [];
+      const consumedNorm = new Set();
       for (const phrase of SYNONYM_PHRASES) {
         const re = new RegExp(`(?:^|\\s)${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "g");
         if (re.test(q)) {
           groups.push(SEARCH_SYNONYMS[phrase].map(makeMatcher));
+          phrase.split(" ").forEach(w => consumedNorm.add(w));
           q = q.replace(re, " ").replace(/\s+/g, " ").trim();
         }
       }
-      const tokens = q.split(" ").filter(Boolean);
-      for (const tok of tokens) {
+      for (const rawTok of rawTokensOrig) {
+        const tok = stripAccents(rawTok).trim();
+        if (!tok || consumedNorm.has(tok)) continue;
         const cleanTok = tok.replace(/^#/, "");
         const mapped = BRAND_TO_CODE[tok] || BRAND_TO_CODE[cleanTok];
         if (mapped) {
@@ -553,8 +633,7 @@
         } else if (SEARCH_SYNONYMS[tok]) {
           groups.push(SEARCH_SYNONYMS[tok].map(makeMatcher));
         } else {
-          // For direct non-synonym user input, allow substring match so partial words (e.g. "air", "dunk", "002") match naturally
-          groups.push([hay => hay.includes(tok)]);
+          groups.push([makeRawTokenMatcher(rawTok, tok)]);
         }
       }
       return groups;
@@ -569,11 +648,13 @@
 
       let list = ALL_ITEMS.filter(it => {
         if (activeSection && it._section !== activeSection) return false;
+        if (activeType && it._type !== activeType) return false;
         if (brandCode && !(it.brand_codes || []).includes(brandCode)) return false;
         if (minDisc > 0 && (it.discount_pct || 0) < minDisc) return false;
         if (groups.length) {
           const hay = it._searchHay || "";
-          if (!groups.every(g => g.some(fn => fn(hay)))) return false;
+          const hayRaw = it._searchHayRaw || hay;
+          if (!groups.every(g => g.some(fn => fn(hay, hayRaw)))) return false;
         }
         return true;
       });
@@ -590,6 +671,11 @@
       }
 
       const grouped = new Map();
+      // Ensure Đang Sale appears before Hàng mới when viewing Tất cả
+      if (!activeSection) {
+        if (list.some(it => it._section === "🔥 Đang Sale")) grouped.set("🔥 Đang Sale", []);
+        if (list.some(it => it._section === "✨ Hàng mới")) grouped.set("✨ Hàng mới", []);
+      }
       list.forEach((it, idx) => {
         it._renderIdx = idx;
         if (!grouped.has(it._section)) grouped.set(it._section, []);

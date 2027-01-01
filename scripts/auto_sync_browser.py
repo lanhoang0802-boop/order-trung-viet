@@ -45,7 +45,12 @@ MAX_DAILY_HISTORY = 30
 SPAM_PATTERNS = (
     "add friends", "qr code", "wechat", "whatsapp", "telegram", "viber",
     "cross-border wholesale", "our main markets include", "wholesale business",
-    "二维码", "扫码", "加微信", "加微", "加v", "微信号", "相册共享",
+    "clothing wholesale", "we can cooperate", "do wholesale", "hope to cooperate",
+    "buôn bán sỉ", "bán buôn quần áo", "chuyên buôn bán sỉ", "cơ hội hợp tác", "hợp tác với bạn",
+    "二维码", "扫码", "扫一扫", "长按识别", "加微信", "加微", "加v", "微信号", "相册共享",
+    "微商相册", "一键转发", "杂货号", "必加哦", "招代理", "诚招代理", "免费招代理",
+    "重要通知", "通知:", "通知：", "公告:", "公告：", "售后截止", "停售后",
+    "拒绝虚高报价", "批量订单", "包装款式齐全", "更多品牌包装可咨询",
     "wgstores.com", "wecatalog.cn", "yupoo.com", "szwego.com",
 )
 
