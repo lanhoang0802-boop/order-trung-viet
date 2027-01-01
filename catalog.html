@@ -1361,6 +1361,7 @@
   </style>
 
   <script src="assets/version-check.js" defer></script>
+  <link rel="stylesheet" href="assets/nav-dropdown.css" />
 </head>
 
 <body>
@@ -1380,20 +1381,18 @@
       </a>
 
       <nav class="nav-links" aria-label="Điều hướng chính">
-
         <a href="index.html">Trang chủ</a>
-
-        <a href="catalog.html" class="active">Hướng dẫn chọn size</a>
-
-        <a href="tim-nhanh.html">Tìm sản phẩm</a>
-        <a href="brand-sales.html">Brand Sales</a>
-
+        <div class="nav-dropdown">
+          <button type="button" class="nav-drop-btn active" aria-expanded="false" aria-haspopup="true" onclick="const d=this.parentElement;const o=d.classList.toggle('open');this.setAttribute('aria-expanded',o)">Tìm sản phẩm <span class="nav-caret">▾</span></button>
+          <div class="nav-drop-menu" role="menu">
+            <a href="tim-nhanh.html" role="menuitem">Hàng nội địa</a>
+            <a href="brand-sales.html" role="menuitem">Chính hãng sale</a>
+            <a href="catalog.html" class="active" role="menuitem">Hướng dẫn chọn size</a>
+          </div>
+        </div>
         <a href="tim-hang-chinh-hang.html">Search Taobao / Tmall</a>
-
         <a href="blog.html">Blog &amp; Cẩm nang</a>
-
         <a href="album.html">Album hàng thật</a>
-
       </nav>
 
       <div class="nav-actions">
@@ -1407,20 +1406,18 @@
     </div>
 
     <nav class="mobile-drawer" id="mobileDrawer">
-
       <a href="index.html">Trang chủ</a>
-
-      <a href="catalog.html" class="active">Hướng dẫn chọn size</a>
-
-      <a href="tim-nhanh.html">Tìm sản phẩm</a>
-        <a href="brand-sales.html">Brand Sales</a>
-
+      <div class="mob-sub-group open">
+        <button type="button" class="mob-sub-btn active" aria-expanded="true" onclick="const g=this.parentElement;const o=g.classList.toggle('open');this.setAttribute('aria-expanded',o)"><span>Tìm sản phẩm</span><span class="mob-sub-caret">▾</span></button>
+        <div class="mob-sub-list">
+          <a href="tim-nhanh.html">Hàng nội địa</a>
+          <a href="brand-sales.html">Chính hãng sale</a>
+          <a href="catalog.html" class="active">Hướng dẫn chọn size</a>
+        </div>
+      </div>
       <a href="tim-hang-chinh-hang.html">Search Taobao / Tmall</a>
-
       <a href="blog.html">Blog &amp; Cẩm nang</a>
-
       <a href="album.html">Album hàng thật</a>
-
     </nav>
 
   </header>

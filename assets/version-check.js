@@ -211,4 +211,25 @@
       checkForUpdate(true);
     }
   });
+
+  // Close open desktop nav dropdowns on outside click or Escape key
+  document.addEventListener("click", function (ev) {
+    var openDrops = document.querySelectorAll(".nav-dropdown.open");
+    if (!openDrops.length) return;
+    for (var i = 0; i < openDrops.length; i++) {
+      if (!openDrops[i].contains(ev.target)) {
+        openDrops[i].classList.remove("open");
+        var btn = openDrops[i].querySelector(".nav-drop-btn");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+    }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    document.querySelectorAll(".nav-dropdown.open").forEach(function (el) {
+      el.classList.remove("open");
+      var btn = el.querySelector(".nav-drop-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  });
 })();
