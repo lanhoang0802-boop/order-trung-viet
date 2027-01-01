@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Sync & Replace Brand Offers (500-600 fresh discounted offers, 2x/day).
-- Crawls m.domigawu.cn campaign pages & category tabs via Playwright.
+Sync & Replace Brand Offers (up to 800 fresh discounted offers, 2x/day).
+- Crawls m.domigawu.cn / fast.dewu.com campaign pages & category tabs via Playwright.
 - Keeps ONLY discounted items (discount_pct >= 1, original_price > price).
-- Deduplicates by spuId, caps at 600 offers, translates titles to Vietnamese,
+- Deduplicates by spuId, caps at 800 offers, translates titles to Vietnamese,
   applies #001-#058 brand masking + NFKC, and writes Base64-encoded assets/brand-offers.json.
 """
 
@@ -28,6 +28,12 @@ CAMPAIGNS = [
         "id": "6880b2770578300fab48da7f",
         "url": "https://m.domigawu.cn/nezha-plus/R79L764Y372/6880b2770578300fab48da7f?isAllowVideoAutoPlay=1&navControl=1&useOriginCacheControl=1&isAllowOfflineRes=0&_server=remix&source=dingyue",
         "tabs": ["精选", "羽绒服", "夹克", "跑步鞋", "卫衣", "冲锋衣", "潮鞋", "潮服"],
+        "scrolls": 3,
+    },
+    {
+        "id": "657284feeb66a201316d5188",
+        "url": "https://fast.dewu.com/nezha-plus/detail/657284feeb66a201316d5188?isAllowVideoAutoPlay=1&navControl=1&isAllowOfflineRes=0&_server=remix&nezhaChannel=home_jgw",
+        "tabs": ["精选", "运动鞋", "潮鞋", "板鞋", "潮服", "女装", "羽绒服", "冲锋衣", "户外", "饰品", "更多推荐"],
         "scrolls": 3,
     },
     {
@@ -143,48 +149,53 @@ def save_vi_cache(cache):
 
 
 def translate_batch_vi(texts, cache):
+    from concurrent.futures import ThreadPoolExecutor
+
     missing = [t.strip() for t in texts if t and t.strip() and t.strip() not in cache]
     missing = list(dict.fromkeys(missing))
     if not missing:
         return
 
-    print(f"Translating {len(missing)} new titles to Vietnamese...")
-    batch_size = 15
-    for i in range(0, len(missing), batch_size):
-        chunk = missing[i : i + batch_size]
-        joined = "\n|||SEP|||\n".join(chunk)
+    print(f"Translating {len(missing)} new titles to Vietnamese...", flush=True)
+
+    def translate_one(orig):
+        u2 = (
+            "https://translate.googleapis.com/translate_a/single"
+            "?client=gtx&sl=auto&tl=vi&dt=t&q=" + urllib.parse.quote(orig)
+        )
+        try:
+            req2 = urllib.request.Request(u2, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req2, timeout=8) as r2:
+                d2 = json.loads(r2.read().decode("utf-8"))
+            return orig, "".join(s[0] for s in d2[0] if s and s[0]).strip() or orig
+        except Exception:
+            return orig, orig
+
+    def translate_chunk(chunk):
+        clean_chunk = [c.replace("\n", " ").strip() for c in chunk]
+        joined = "\n".join(clean_chunk)
         url = (
             "https://translate.googleapis.com/translate_a/single"
             "?client=gtx&sl=auto&tl=vi&dt=t&q=" + urllib.parse.quote(joined)
         )
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            with urllib.request.urlopen(req, timeout=12) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             translated = "".join(seg[0] for seg in data[0] if seg and seg[0])
-            parts = re.split(r"\s*\|\|\|\s*SEP\s*\|\|\|\s*", translated)
+            parts = [p.strip() for p in translated.split("\n") if p.strip()]
             if len(parts) == len(chunk):
-                for orig, vi in zip(chunk, parts):
-                    cache[orig] = vi.strip()
-            else:
-                for orig in chunk:
-                    u2 = (
-                        "https://translate.googleapis.com/translate_a/single"
-                        "?client=gtx&sl=auto&tl=vi&dt=t&q=" + urllib.parse.quote(orig)
-                    )
-                    try:
-                        req2 = urllib.request.Request(u2, headers={"User-Agent": "Mozilla/5.0"})
-                        with urllib.request.urlopen(req2, timeout=10) as r2:
-                            d2 = json.loads(r2.read().decode("utf-8"))
-                        cache[orig] = "".join(s[0] for s in d2[0] if s and s[0]).strip()
-                    except Exception:
-                        cache[orig] = orig
-                    time.sleep(0.15)
-        except Exception as e:
-            print(f"  Translate chunk error: {e}")
-            for orig in chunk:
-                cache.setdefault(orig, orig)
-        time.sleep(0.5)
+                return list(zip(chunk, parts))
+        except Exception:
+            pass
+        return [translate_one(orig) for orig in chunk]
+
+    batch_size = 20
+    chunks = [missing[i : i + batch_size] for i in range(0, len(missing), batch_size)]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for pairs in ex.map(translate_chunk, chunks):
+            for orig, vi in pairs:
+                cache[orig] = vi
     save_vi_cache(cache)
 
 
@@ -278,16 +289,31 @@ def crawl_all_campaigns():
                 for tab in tabs:
                     state["tag"] = tab
                     try:
-                        loc = page.get_by_text(tab, exact=True)
-                        if loc.count() > 0:
-                            loc.first.click()
-                            page.wait_for_timeout(1300)
+                        page.evaluate("() => window.scrollTo(0, 0)")
+                        page.wait_for_timeout(250)
+                        js_clicked = page.evaluate(
+                            """(tabName) => {
+                                const els = [...document.querySelectorAll('div, span, li, p, a, button')];
+                                const el = els.find(e => e.children.length === 0 && (e.innerText || '').trim() === tabName);
+                                if (!el) return false;
+                                el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
+                                el.click();
+                                if (el.parentElement) el.parentElement.click();
+                                return true;
+                            }""",
+                            tab,
+                        )
+                        if not js_clicked:
+                            loc = page.get_by_text(tab, exact=True)
+                            if loc.count() > 0:
+                                loc.first.click(timeout=5000)
+                        page.wait_for_timeout(1300)
                     except Exception:
                         pass
                     for _ in range(camp.get("scrolls", 3)):
                         page.mouse.wheel(0, 1800)
                         page.wait_for_timeout(900)
-                    print(f"  Tab '{tab}': captured={len(captured)} unique SPUs")
+                    print(f"  Tab '{tab}': captured={len(captured)} unique SPUs", flush=True)
             else:
                 for _ in range(camp.get("scrolls", 3)):
                     page.mouse.wheel(0, 1800)
@@ -299,7 +325,7 @@ def crawl_all_campaigns():
     return captured
 
 
-def build_and_save(captured, max_items=600):
+def build_and_save(captured, max_items=800):
     now_str = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M")
     discounted_raw = {}
 
@@ -387,4 +413,4 @@ def build_and_save(captured, max_items=600):
 
 if __name__ == "__main__":
     raw = crawl_all_campaigns()
-    build_and_save(raw, max_items=600)
+    build_and_save(raw, max_items=800)
