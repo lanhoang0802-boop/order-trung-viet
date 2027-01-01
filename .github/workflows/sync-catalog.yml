@@ -25,9 +25,11 @@ jobs:
           playwright install chromium
       - name: Run incremental Szwego sync
         run: python -u scripts/auto_sync_browser.py --no-push
+      - name: Sync & replace Brand Offers (500-600 discounted deals)
+        run: python -u scripts/sync_brand_offers.py
       - name: Commit and push updated catalog & sync report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/catalog-index.json assets/catalog-7d.json assets/catalog-archive.json assets/sync-report.json assets/SYNC_REPORT.md
-          git diff --cached --quiet || (git commit -m "Scheduled Szwego catalog sync & report" && git push)
+          git add assets/catalog-index.json assets/catalog-7d.json assets/catalog-archive.json assets/sync-report.json assets/SYNC_REPORT.md assets/brand-offers.json
+          git diff --cached --quiet || (git commit -m "Scheduled Szwego & Brand Offers sync" && git push)

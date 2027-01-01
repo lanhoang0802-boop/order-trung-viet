@@ -382,12 +382,15 @@
       const it = renderedList[pendingSaveIdx];
       if (!it) return;
       const bag = getBag();
+      const spu = it.spu_id || (it.id || "").replace(/^spu_/, "");
       bag.unshift({
         id: it.id,
-        code: (it.id || "").slice(-8),
+        spu_id: spu,
+        code: spu || (it.id || "").slice(-8),
         title_vi: it._titleClean.slice(0, 110),
         image: it.image,
         link: it.source_url || window.location.href,
+        product_url: it.product_url || (spu ? `https://m.domigawu.cn/router/product/ProductDetail?spuId=${spu}` : ""),
         price_rmb: it.price_rmb || null,
         shoe: document.getElementById("spShoe").value.trim(),
         clothes: document.getElementById("spClothes").value.trim(),
@@ -409,7 +412,10 @@
     }
     function formatItemLine(b, i) {
       const est = calcEstVnd(b.price_rmb);
-      return `${i + 1}. [${b.code}] ${b.title_vi}\n   Giá dự tính: ${est ? `~${formatVnd(est)}` : "Chưa có giá"}\n   Thông số: ${formatSpecs(b)}`;
+      const spu = b.spu_id || b.code;
+      const appLink = b.product_url || (b.spu_id ? `https://m.domigawu.cn/router/product/ProductDetail?spuId=${b.spu_id}` : "");
+      const webLink = `https://lanhoang0802-boop.github.io/order-trung-viet/brand-sales.html?spu=${encodeURIComponent(spu)}`;
+      return `${i + 1}. [SPU: ${spu}] ${b.title_vi}\n   Giá dự tính: ${est ? `~${formatVnd(est)}` : "Chưa có giá"}\n   Thông số: ${formatSpecs(b)}${appLink ? `\n   Link mở app: ${appLink}` : ""}\n   Link web: ${webLink}`;
     }
     function openBag() {
       const bag = getBag();
@@ -467,7 +473,11 @@
         } else {
           items = d.items || [];
         }
-        ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0);
+        ALL_ITEMS = items.filter(it => (it.price_rmb || 0) > 0 && (it.discount_pct || 0) > 0);
+        const spuParam = new URLSearchParams(window.location.search).get("spu");
+        if (spuParam) {
+          ALL_ITEMS = ALL_ITEMS.filter(it => String(it.spu_id || "") === spuParam || String(it.id || "").includes(spuParam));
+        }
         try { localStorage.setItem("otv_brand_sales_slot", slotKey); } catch {}
         document.getElementById("updatedAt").textContent = `${d.updated_at || "Hôm nay"} (${ALL_ITEMS.length} SP)`;
         buildFilters();
