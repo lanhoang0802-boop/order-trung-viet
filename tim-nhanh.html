@@ -3576,13 +3576,31 @@
       const cap = cols * rows;
       if (total <= 0) return [];
       const plan = [];
-      const fullCount = Math.floor(total / cap);
-      for (let i = 0; i < fullCount; i++) {
-        plan.push({ cols, rows, count: cap });
+      let remaining = total;
+
+      // Grid 1: reserve 2x2 (4 cells) for a large crisp QR card (or 1x1 if grid is 2x2 so products still fit)
+      const qrSpan = (cols >= 3 && rows >= 3) ? 2 : 1;
+      const qrCells = qrSpan * qrSpan;
+      const firstCap = Math.max(1, cap - qrCells);
+      const firstCount = Math.min(remaining, firstCap);
+      // If total is tiny and doesn't fill full rows, keep at least (qrSpan x qrSpan) + products cleanly
+      let g1Cols = cols;
+      let g1Rows = rows;
+      if (remaining < firstCap) {
+        const neededCells = firstCount + qrCells;
+        g1Rows = Math.max(qrSpan, Math.ceil(neededCells / g1Cols));
       }
-      const rem = total % cap;
-      if (rem > 0) {
-        plan.push(pickBestRemainderGrid(rem, cols, rows));
+      plan.push({ cols: g1Cols, rows: g1Rows, count: firstCount, qrSpan });
+      remaining -= firstCount;
+
+      // Remaining grids (Grid 2+): NO QR code — 100% product cells
+      while (remaining >= cap) {
+        plan.push({ cols, rows, count: cap, qrSpan: 0 });
+        remaining -= cap;
+      }
+      if (remaining > 0) {
+        const remGrid = pickBestRemainderGrid(remaining, cols, rows);
+        plan.push({ cols: remGrid.cols, rows: remGrid.rows, count: remGrid.count, qrSpan: 0 });
       }
       return plan;
     }
@@ -3591,7 +3609,7 @@
       if (!plan.length) return "";
       const groups = [];
       plan.forEach(g => {
-        const key = `${g.cols}×${g.rows}`;
+        const key = `${g.cols}×${g.rows}${g.qrSpan ? ` (+QR ${g.qrSpan}×${g.qrSpan})` : ""}`;
         const prev = groups[groups.length - 1];
         if (prev && prev.key === key) prev.n++;
         else groups.push({ key, n: 1 });
@@ -5642,6 +5660,50 @@
 
         let freshReport = null;
         for (let tries = 0; tries < 4; tries++) {
+          try {
+            const candidate = await fetchFreshSyncReport(true);
+            freshReport = candidate;
+            const newUtc = (candidate && candidate.latest && candidate.latest.run_at_utc) || "";
+            if (!prevReportUtc || (newUtc && newUtc !== prevReportUtc)) break;
+          } catch {}
+          await sleep(2000);
+        }
+
+        setAdminStepState("report", "done");
+        setAdminProgress(100, "✅ Đồng bộ hoàn tất! Xem báo cáo chi tiết bên dưới.", "done");
+
+        if (freshReport) {
+          renderAdminReport(freshReport);
+          const lt = freshReport.latest || {};
+          appendAdminLog(
+            `✅ XONG! Phát hiện ${lt.total_detected || 0}${lt.any_truncated ? "+" : ""} SP mới · Đã sync +${lt.total_synced || 0} · Bỏ qua ${lt.total_missed || 0} · Tổng kho: ${lt.total_stored || 0} SP.`,
+            "ok"
+          );
+        } else {
+          appendAdminLog("Sync thành công nhưng chưa đọc được assets/sync-report.json. Bấm 📊 Báo cáo gần nhất để thử lại.", "warn");
+        }
+
+        if (reloadBtn) reloadBtn.style.display = "inline-flex";
+      } catch (err) {
+        setAdminProgress(100, "Có lỗi trong quá trình đồng bộ", "err");
+        appendAdminLog(`❌ Lỗi: ${err.message || err}`, "err");
+        if (String(err.message || "").includes("Token")) {
+          toggleAdminTokenBox(true);
+        }
+      } finally {
+        adminSyncRunning = false;
+        stopAdminTimer();
+        if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "▶ Chạy Sync lại"; }
+      }
+    }
+
+  </script>
+
+</body>
+
+</html>
+
+++) {
           try {
             const candidate = await fetchFreshSyncReport(true);
             freshReport = candidate;
