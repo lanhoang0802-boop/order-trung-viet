@@ -458,11 +458,22 @@
       { key: "aoquan", label: "👕 Áo quần" },
       { key: "tui", label: "👜 Túi & Ví" },
       { key: "phukien", label: "💍 Phụ kiện" },
-      { key: "lamdep", label: "💄 Làm đẹp" }
+      { key: "lamdep", label: "💄 Làm đẹp" },
+      { key: "congnghe", label: "📱 Đồ công nghệ" },
+      { key: "khac", label: "📦 Khác" }
     ];
     function classifyType(it) {
       const raw = (it.title || "").toLowerCase();
+      const viRaw = (it.title_vi || "").toLowerCase();
       const vi = stripAccents(it.title_vi || "").replace(/tui qua tang|hop qua tang/g, " ");
+      // 0. Đồ công nghệ (ưu tiên trước phụ kiện/áo quần để tránh '快充套装' -> áo quần hoặc '智能手表' -> phụ kiện)
+      if (
+        /(充电宝|移动电源|充电器|充电头|充电线|数据线|快充|无线充|磁吸充|耳机|蓝牙|音箱|音响|手机|手机壳|保护壳|钢化膜|平板|笔记本电脑|电脑支架|键盘|鼠标|电竞|游戏机|智能手表|智能手环|相机|微单|拍立得|云台|稳定器|路由器|硬盘|u盘|内存条|显示器|投影仪|电动牙刷|吹风机|卷发棒|直发梳|剃须刀|脱毛仪|美容仪|数码)/.test(raw) ||
+        viRaw.includes("điện thoại") ||
+        /\b(pin du phong|sac du phong|power\s*bank|cu sac|bo sac|day sac|cap sac|sac nhanh|sac khong day|charger|charging|iphone|ipad|macbook|airpods|apple watch|smartwatch|dong ho thong minh|op lung|tai nghe|earbuds?|headphones?|bluetooth|loa bluetooth|speaker|ban phim|keyboard|chuot may tinh|gaming mouse|playstation|ps5|nintendo switch|xbox|laptop|may tinh|camera|may anh|ban chai dien|may say toc|may uon toc|usb-c|type-c|magsafe)\b/.test(vi)
+      ) {
+        return "congnghe";
+      }
       // 1. Giày dép (tránh khớp từ 'đẹp' -> 'dep')
       if (/(鞋|靴|拖鞋|凉鞋|洞洞鞋|球鞋)/.test(raw) || /\b(giay|dep le|dep quai|dep kep|dep suc|sandal|sneaker|boots?|loafer|runner|dunk|air force)\b/.test(vi)) {
         return "giay";
