@@ -581,38 +581,27 @@ def write_reports(run_report: dict, summary_md: str, daily_history: dict, shop_n
 def translate_items_vi(items_to_translate: list):
     if not items_to_translate:
         return
-    print(f"Translating {len(items_to_translate)} items to Vietnamese...", flush=True)
+    from translator_vi import needs_translation, translate_strings_vi
 
-    def gtx_translate(text: str) -> str:
-        url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=vi&dt=t"
-        body = urllib.parse.urlencode({"q": text}).encode("utf-8")
-        req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            res = json.loads(r.read().decode("utf-8"))
-        return "".join(seg[0] for seg in res[0] if seg[0])
-
-    batches = [items_to_translate[i:i + 15] for i in range(0, len(items_to_translate), 15)]
-
-    def run_batch(chunk):
-        joined = "\n###\n".join(it["title"][:260].replace("\n", " ") for it in chunk)
-        for attempt in range(2):
-            try:
-                out = gtx_translate(joined)
-                parts = [x.strip() for x in out.split("###")]
-                if len(parts) == len(chunk):
-                    for it, vi in zip(chunk, parts):
-                        it["title_vi"] = vi
-                    time.sleep(0.12)
-                    return len(chunk)
-            except Exception:
-                time.sleep(0.5 * (attempt + 1))
-        return 0
-
+    pending = [it for it in items_to_translate if needs_translation(it.get("title", ""), it.get("title_vi", ""))]
+    if not pending:
+        return
+    vi_map = translate_strings_vi(
+        [it["title"] for it in pending],
+        max_chars_per_item=260,
+        max_batch_items=12,
+        max_batch_chars=1700,
+        sl="zh-CN",
+        pause_sec=0.2,
+        log_prefix="[Szwego-Translate]",
+    )
     done = 0
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        for count in ex.map(run_batch, batches):
-            done += count
-    print(f"Translated {done}/{len(items_to_translate)} items.", flush=True)
+    for it in pending:
+        vi = vi_map.get((it.get("title") or "").strip())
+        if vi:
+            it["title_vi"] = vi
+            done += 1
+    print(f"Translated {done}/{len(pending)} items.", flush=True)
 
 
 def push_to_github():
@@ -893,8 +882,9 @@ def main():
         print("Count-only mode enabled: skipped writing catalog-index.json and reports.")
         return
 
-    # Translate any newly added items missing Vietnamese title
-    to_translate = [it for it in sorted_items if it.get("title") and not it.get("title_vi")]
+    # Translate any newly added or previously untranslated items
+    from translator_vi import needs_translation
+    to_translate = [it for it in sorted_items if needs_translation(it.get("title", ""), it.get("title_vi", ""))]
     translate_items_vi(to_translate)
 
     # Universal Rule: Mask ONLY core brand trademarks (#001-#048)

@@ -139,13 +139,41 @@ BRAND_CODES = {
 
 
 def load_vi_cache():
+    cache = {}
     if os.path.exists(CACHE_JSON):
         try:
             with open(CACHE_JSON, "r", encoding="utf-8") as f:
-                return json.load(f)
+                raw = json.load(f)
+            from translator_vi import needs_translation
+            cache = {k: v for k, v in raw.items() if v and not needs_translation(k, v)}
         except Exception:
             pass
-    return {}
+    return cache
+
+
+def load_existing_vi_by_spu():
+    """Reuse already-translated Vietnamese titles from existing JSON files so Actions only translates new SPUs."""
+    from translator_vi import needs_translation
+    by_spu = {}
+    for path in (OUT_JSON, RELEASES_JSON):
+        if not os.path.exists(path):
+            continue
+        try:
+            d = json.load(open(path, "r", encoding="utf-8"))
+            items = (
+                json.loads(base64.b64decode(d["items_b64"]).decode("utf-8"))
+                if d.get("items_b64")
+                else (d.get("items") or [])
+            )
+            for it in items:
+                spu = str(it.get("spu_id") or "")
+                t = (it.get("title") or "").strip()
+                tv = (it.get("title_vi") or "").strip()
+                if spu and tv and not needs_translation(t, tv):
+                    by_spu[spu] = tv
+        except Exception:
+            pass
+    return by_spu
 
 
 def save_vi_cache(cache):
@@ -157,53 +185,28 @@ def save_vi_cache(cache):
 
 
 def translate_batch_vi(texts, cache):
-    from concurrent.futures import ThreadPoolExecutor
+    from translator_vi import needs_translation, translate_strings_vi
 
-    missing = [t.strip() for t in texts if t and t.strip() and t.strip() not in cache]
+    missing = [
+        t.strip() for t in texts
+        if t and t.strip() and needs_translation(t.strip(), cache.get(t.strip(), ""))
+    ]
     missing = list(dict.fromkeys(missing))
     if not missing:
         return
 
-    print(f"Translating {len(missing)} new titles to Vietnamese...", flush=True)
-
-    def translate_one(orig):
-        u2 = (
-            "https://translate.googleapis.com/translate_a/single"
-            "?client=gtx&sl=auto&tl=vi&dt=t&q=" + urllib.parse.quote(orig)
-        )
-        try:
-            req2 = urllib.request.Request(u2, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req2, timeout=8) as r2:
-                d2 = json.loads(r2.read().decode("utf-8"))
-            return orig, "".join(s[0] for s in d2[0] if s and s[0]).strip() or orig
-        except Exception:
-            return orig, orig
-
-    def translate_chunk(chunk):
-        clean_chunk = [c.replace("\n", " ").strip() for c in chunk]
-        joined = "\n".join(clean_chunk)
-        url = (
-            "https://translate.googleapis.com/translate_a/single"
-            "?client=gtx&sl=auto&tl=vi&dt=t&q=" + urllib.parse.quote(joined)
-        )
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            translated = "".join(seg[0] for seg in data[0] if seg and seg[0])
-            parts = [p.strip() for p in translated.split("\n") if p.strip()]
-            if len(parts) == len(chunk):
-                return list(zip(chunk, parts))
-        except Exception:
-            pass
-        return [translate_one(orig) for orig in chunk]
-
-    batch_size = 20
-    chunks = [missing[i : i + batch_size] for i in range(0, len(missing), batch_size)]
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        for pairs in ex.map(translate_chunk, chunks):
-            for orig, vi in pairs:
-                cache[orig] = vi
+    vi_map = translate_strings_vi(
+        missing,
+        max_chars_per_item=300,
+        max_batch_items=12,
+        max_batch_chars=1700,
+        sl="zh-CN",
+        pause_sec=0.2,
+        log_prefix="[Dewu-Translate]",
+    )
+    for orig, vi in vi_map.items():
+        if vi and not needs_translation(orig, vi):
+            cache[orig] = vi
     save_vi_cache(cache)
 
 
@@ -534,10 +537,12 @@ def build_and_save(captured, max_items=2000):
     cal_items = crawl_public_release_calendars()
 
     cache = load_vi_cache()
+    prev_vi_by_spu = load_existing_vi_by_spu()
     all_titles_to_translate = (
-        [v[0].get("title", "") for _, v in disc_ranked]
-        + [v[0].get("title", "") for _, v in dewu_new_items]
+        [v[0].get("title", "") for spu, v in disc_ranked if str(spu) not in prev_vi_by_spu]
+        + [v[0].get("title", "") for spu, v in dewu_new_items if str(spu) not in prev_vi_by_spu]
     )
+    print(f"Reused {len(prev_vi_by_spu)} existing Vietnamese titles by SPU; {len(all_titles_to_translate)} new titles to check.", flush=True)
     translate_batch_vi(all_titles_to_translate, cache)
 
     # Build brand-offers.json (DISCOUNTED ONLY)
@@ -556,7 +561,7 @@ def build_and_save(captured, max_items=2000):
             "spu_id": spu,
             "brand_name": obj.get("brandName") or "",
             "title": title,
-            "title_vi": cache.get(title, title),
+            "title_vi": prev_vi_by_spu.get(str(spu)) or cache.get(title, title),
             "price_rmb": curr_rmb,
             "original_price_rmb": orig_rmb,
             "discount_pct": disc_pct,
@@ -588,7 +593,7 @@ def build_and_save(captured, max_items=2000):
             "sku": "",
             "brand_name": obj.get("brandName") or "",
             "title": title,
-            "title_vi": cache.get(title, title),
+            "title_vi": prev_vi_by_spu.get(str(spu)) or cache.get(title, title),
             "subtitle": " · ".join(tags[:2]),
             "price_rmb": curr_rmb,
             "retail_rmb": auth_rmb if auth_rmb > 0 else 0,
