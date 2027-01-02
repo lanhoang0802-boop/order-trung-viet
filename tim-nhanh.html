@@ -1216,6 +1216,7 @@
 
 
   <script src="assets/version-check.js"></script>
+  <script src="assets/qr-min.js"></script>
   <script>
 
     const CATEGORY_SYNONYMS = {
@@ -4195,12 +4196,69 @@
 
 
 
+    const PUBLIC_TIM_NHANH_URL = "https://lanhoang0802-boop.github.io/order-trung-viet/tim-nhanh.html";
+
+    function buildDynamicCollageUrl(itemForM1 = null) {
+      const base = (window.location.protocol === "http:" || window.location.protocol === "https:") && !/^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname)
+        ? (window.location.origin + window.location.pathname)
+        : PUBLIC_TIM_NHANH_URL;
+      const params = new URLSearchParams();
+      if (itemForM1) {
+        const code = itemForM1.search_code || (itemForM1.id || "").slice(-8);
+        if (code) params.set("q", code);
+      } else {
+        const qVal = (document.getElementById("qInput")?.value || "").trim();
+        if (qVal) params.set("q", qVal);
+        if (currentShopFilter && currentShopFilter !== "all") params.set("shop", currentShopFilter);
+        if (currentLayout) params.set("layout", String(currentLayout));
+      }
+      const qs = params.toString();
+      return qs ? `${base}?${qs}` : base;
+    }
+
+    function generateDynamicQrCanvas(targetUrl, pxSize = 600) {
+      if (typeof window.qrcode !== "function" || !targetUrl) return null;
+      try {
+        // Auto-version (0) with ECC 'M' (15% recovery) — crisp & resilient to Facebook compression
+        const qr = window.qrcode(0, "M");
+        qr.addData(targetUrl, "Byte");
+        qr.make();
+        const count = qr.getModuleCount();
+        const quiet = 2;
+        const totalMods = count + quiet * 2;
+        const cellPx = Math.max(2, Math.floor(pxSize / totalMods));
+        const realSize = totalMods * cellPx;
+        const c = document.createElement("canvas");
+        c.width = realSize;
+        c.height = realSize;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, realSize, realSize);
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < count; r++) {
+          for (let col = 0; col < count; col++) {
+            if (qr.isDark(r, col)) {
+              ctx.fillRect((col + quiet) * cellPx, (r + quiet) * cellPx, cellPx, cellPx);
+            }
+          }
+        }
+        return c;
+      } catch (e) {
+        console.warn("Dynamic QR error, falling back to static QR:", e);
+        return null;
+      }
+    }
+
+    async function loadDynamicQrDrawable(targetUrl, pxSize = 600) {
+      const c = generateDynamicQrCanvas(targetUrl, pxSize);
+      if (c) return c;
+      return await loadSiteQrImage();
+    }
+
     async function renderProductCollage(item) {
-
       const urls = (item.images && item.images.length) ? item.images : (item.image ? [item.image] : []);
-
-      const [imgs, qrImg] = await Promise.all([loadAllImagesBatched(urls), loadSiteQrImage()]);
-
+      const qrUrl = buildDynamicCollageUrl(item);
+      const [imgs, qrImg] = await Promise.all([loadAllImagesBatched(urls), loadDynamicQrDrawable(qrUrl, 360)]);
       if (!imgs.length) throw new Error("Không tải được ảnh sản phẩm");
 
 
@@ -4533,9 +4591,10 @@
           if (src) imgs[i] = await loadImageForCanvas(src);
         }
       };
+      const qrUrl = qrSpan > 0 ? buildDynamicCollageUrl(null) : "";
       const [_, qrImg] = await Promise.all([
         Promise.all(Array.from({ length: Math.min(6, chunkItems.length) }, worker)),
-        qrSpan > 0 ? loadSiteQrImage() : Promise.resolve(null)
+        qrSpan > 0 ? loadDynamicQrDrawable(qrUrl, 640) : Promise.resolve(null)
       ]);
 
       // Facebook HD optimal dimensions (max dimension <= 2048px so FB never blurs via heavy downscale)
@@ -4942,23 +5001,23 @@
 
 
     const initCols = parseInt(urlParams.get("cols") || "", 10);
-
     const initView = (urlParams.get("view") || urlParams.get("layout") || "").toLowerCase();
-
-    if (initView === "2" || initView === "3col") currentLayout = 2;
-
+    if (initView === "1" || initView === "grid") currentLayout = 1;
+    else if (initView === "2" || initView === "3col") currentLayout = 2;
     else if (initView === "3" || initView === "5col") currentLayout = 3;
-
     else if ((initView === "4" || initView === "adaptive") && window.innerWidth > 720) currentLayout = 4;
-
     else if (initView === "5" || initView === "expand") currentLayout = 5;
 
+    const initShop = (urlParams.get("shop") || "").toLowerCase();
+    if (initShop && (initShop === "all" || SHOP_GROUPS[initShop])) {
+      currentShopFilter = initShop;
+      const shopSel = document.getElementById("shopSelect");
+      if (shopSel) shopSel.value = initShop;
+    }
+
     if (!isNaN(initCols) && initCols >= 3 && initCols <= 20) {
-
       if (currentLayout === 5) expandCols = initCols;
-
       else adaptiveCols = initCols;
-
     }
 
     const initLayoutSel = document.getElementById("layoutSelect");
