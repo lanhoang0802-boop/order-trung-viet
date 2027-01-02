@@ -4521,7 +4521,7 @@
 
 
 
-    async function renderFbGridCollage(chunkItems, cols, rows, gridIdx, totalGrids) {
+    async function renderFbGridCollage(chunkItems, cols, rows, gridIdx, totalGrids, qrSpan = 0) {
       // Load 1 primary image per product in parallel (preserving exact index order)
       const imgs = new Array(chunkItems.length).fill(null);
       let cursor = 0;
@@ -4535,13 +4535,13 @@
       };
       const [_, qrImg] = await Promise.all([
         Promise.all(Array.from({ length: Math.min(6, chunkItems.length) }, worker)),
-        loadSiteQrImage()
+        qrSpan > 0 ? loadSiteQrImage() : Promise.resolve(null)
       ]);
 
       // Facebook HD optimal dimensions (max dimension <= 2048px so FB never blurs via heavy downscale)
       const pad = 20;
       const gap = cols >= 4 ? 10 : 12;
-      const footerH = 122;
+      const footerH = 92;
       const maxEdge = 2040;
       const maxCellW = Math.floor((Math.min(1800, maxEdge) - pad * 2 - gap * (cols - 1)) / cols);
       const maxCellH = Math.floor((maxEdge - pad * 2 - footerH - gap * (rows - 1)) / rows);
@@ -4560,16 +4560,27 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvasW, canvasH);
 
+      // Build ordered list of product cell coordinates, skipping the bottom-right (qrSpan x qrSpan) block on Grid 1
+      const qrStartCol = qrSpan > 0 ? cols - qrSpan : -1;
+      const qrStartRow = qrSpan > 0 ? rows - qrSpan : -1;
+      const productSlots = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (qrSpan > 0 && c >= qrStartCol && r >= qrStartRow) continue;
+          productSlots.push({ r, c });
+        }
+      }
+
       const n = chunkItems.length;
-      const lastRowCount = n % cols || cols;
+      const lastRowCount = qrSpan === 0 ? (n % cols || cols) : cols;
       const lastRowIdx = Math.ceil(n / cols) - 1;
 
       chunkItems.forEach((it, i) => {
-        const r = Math.floor(i / cols);
-        const c = i % cols;
-        // Center items horizontally on an incomplete final row
+        const slot = productSlots[i];
+        if (!slot) return;
+        const { r, c } = slot;
         let rowOffsetX = 0;
-        if (r === lastRowIdx && lastRowCount < cols) {
+        if (qrSpan === 0 && r === lastRowIdx && lastRowCount < cols) {
           const usedW = lastRowCount * cellSize + (lastRowCount - 1) * gap;
           const fullW = cols * cellSize + (cols - 1) * gap;
           rowOffsetX = Math.round((fullW - usedW) / 2);
@@ -4587,7 +4598,7 @@
           ctx.restore();
         }
 
-        // Price pill (top-left) & Search Code pill (bottom-left) scaled crisply to cell size
+        // Price pill (top-left) & Search Code pill (bottom-left)
         const fontSz = Math.max(18, Math.min(30, Math.round(cellSize * 0.062)));
         const pillH = Math.round(fontSz * 1.52);
         const inset = Math.max(8, Math.round(cellSize * 0.025));
@@ -4626,54 +4637,87 @@
         ctx.restore();
       });
 
-      // Bottom matte-black studio footer bar
+      // Dedicated big QR card on Grid 1 (2x2 = 4 cells, or 1x1 on 2x2 grid) — ultra-crisp even after FB compression!
+      if (qrSpan > 0) {
+        const qx = pad + qrStartCol * (cellSize + gap);
+        const qy = pad + qrStartRow * (cellSize + gap);
+        const qw = qrSpan * cellSize + (qrSpan - 1) * gap;
+        const qh = qw;
+
+        ctx.save();
+        drawRoundedRect(ctx, qx, qy, qw, qh, radius + 4);
+        ctx.fillStyle = "#121214";
+        ctx.fill();
+        ctx.strokeStyle = "#e84c00";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        const qrBoxSize = Math.round(qw * 0.62);
+        const qrPad = Math.round(qrBoxSize * 0.06);
+        const qrFrameX = Math.round(qx + (qw - qrBoxSize) / 2);
+        const qrFrameY = Math.round(qy + qw * 0.12);
+        drawRoundedRect(ctx, qrFrameX, qrFrameY, qrBoxSize, qrBoxSize, 18);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        if (qrImg) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(qrImg, qrFrameX + qrPad, qrFrameY + qrPad, qrBoxSize - qrPad * 2, qrBoxSize - qrPad * 2);
+          ctx.imageSmoothingEnabled = true;
+        }
+
+        const topFont = Math.max(18, Math.round(qw * 0.038));
+        ctx.font = `800 ${topFont}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = "#ff7a33";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("QUÉT MÃ QR XEM TOÀN BỘ KHO HÀNG", qx + qw / 2, qy + qw * 0.065);
+
+        const titleFont = Math.max(22, Math.round(qw * 0.052));
+        const subFont = Math.max(16, Math.round(qw * 0.033));
+        const belowY = qrFrameY + qrBoxSize + Math.round(qw * 0.075);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `800 ${titleFont}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText("Dịch Vụ Order Trung Việt", qx + qw / 2, belowY);
+
+        ctx.fillStyle = "#d4d4d8";
+        ctx.font = `600 ${subFont}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText("Nhắn mã số trên ảnh để báo giá & đặt 1:1", qx + qw / 2, belowY + Math.round(titleFont * 1.18));
+        ctx.restore();
+      }
+
+      // Slim matte-black studio footer bar (NO tiny blurry QR here!)
       const fy = canvasH - footerH;
       ctx.fillStyle = "#121214";
       ctx.fillRect(0, fy, canvasW, footerH);
       ctx.fillStyle = "#e84c00";
       ctx.fillRect(0, fy, canvasW, 4);
 
-      let textStartX = pad;
-      if (qrImg) {
-        const qrSize = footerH - 22;
-        const qrX = pad;
-        const qrY = fy + 13;
-        ctx.save();
-        drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 10);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.clip();
-        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-        ctx.restore();
-        textStartX = qrX + qrSize + 16;
-      }
-
       const centerY = fy + footerH / 2 + 2;
       ctx.fillStyle = "#e84c00";
       ctx.beginPath();
-      ctx.arc(textStartX + 8, centerY - 24, 6.5, 0, Math.PI * 2);
+      ctx.arc(pad + 8, centerY - 14, 6.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#ffffff";
       ctx.font = `800 ${canvasW < 1100 ? 22 : 26}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("Dịch Vụ Order Trung Việt", textStartX + 22, centerY - 24);
+      ctx.fillText("Dịch Vụ Order Trung Việt", pad + 22, centerY - 14);
 
-      ctx.fillStyle = "#f5f5f7";
+      ctx.fillStyle = "#d4d4d8";
       ctx.font = `600 ${canvasW < 1100 ? 15 : 18}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText("Quét QR hoặc nhắn mã sản phẩm trên ảnh để đặt hàng", textStartX, centerY + 6);
+      ctx.fillText(
+        qrSpan > 0 ? "Quét mã QR lớn trên ảnh hoặc nhắn mã số để đặt hàng" : "Nhắn mã số góc dưới ảnh để check size & đặt hàng 1:1",
+        pad,
+        centerY + 18
+      );
 
-      ctx.fillStyle = "#a1a1a6";
-      ctx.font = `600 ${canvasW < 1100 ? 14 : 16}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText(`Tối ưu hiển thị Facebook (${canvasW}×${canvasH}px)`, textStartX, centerY + 32);
-
-      // Right badge: Grid index + layout + count
-      const badgeTxt = `LƯỚI ${gridIdx}/${totalGrids} · ${cols}×${rows} (${n} SP)`;
-      const bFont = canvasW < 1100 ? 19 : 23;
+      const badgeTxt = `LƯỚI ${gridIdx}/${totalGrids} · ${cols}×${rows} (${n} SP${qrSpan > 0 ? " + QR" : ""})`;
+      const bFont = canvasW < 1100 ? 18 : 22;
       ctx.save();
       ctx.font = `800 ${bFont}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
       const bw = Math.ceil(ctx.measureText(badgeTxt).width) + 34;
-      const bh = 50;
+      const bh = 48;
       const bx = canvasW - pad - bw;
       const by = fy + (footerH - bh) / 2 + 2;
       drawRoundedRect(ctx, bx, by, bw, bh, 999);
@@ -4688,12 +4732,12 @@
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
       const url = URL.createObjectURL(blob);
       return {
-        code: `Lưới ${gridIdx}/${totalGrids} (${cols}×${rows})`,
+        code: `Lưới ${gridIdx}/${totalGrids} (${cols}×${rows}${qrSpan > 0 ? " + QR" : ""})`,
         priceText: `${n} sp · ${canvasW}×${canvasH}`,
         imgCount: n,
         blob,
         url,
-        filename: `fb-grid-${gridIdx}of${totalGrids}-${cols}x${rows}-${n}sp.jpg`
+        filename: `fb-grid-${gridIdx}of${totalGrids}-${cols}x${rows}${qrSpan > 0 ? "-qr" : ""}-${n}sp.jpg`
       };
     }
 
@@ -4728,12 +4772,12 @@
         statusEl.textContent = `⏳ Method 2 · Đang tạo 0 / ${plan.length} lưới FB (${items.length} sp → ${planDesc})...`;
         let offset = 0;
         for (let g = 0; g < plan.length; g++) {
-          const { cols, rows, count } = plan[g];
+          const { cols, rows, count, qrSpan } = plan[g];
           const chunk = items.slice(offset, offset + count);
           offset += count;
-          statusEl.textContent = `⏳ Đang ghép lưới ${g + 1} / ${plan.length} (${cols}×${rows} · ${chunk.length} sp)...`;
+          statusEl.textContent = `⏳ Đang ghép lưới ${g + 1} / ${plan.length} (${cols}×${rows}${qrSpan ? ` + QR ${qrSpan}×${qrSpan}` : ""} · ${chunk.length} sp)...`;
           try {
-            const res = await renderFbGridCollage(chunk, cols, rows, g + 1, plan.length);
+            const res = await renderFbGridCollage(chunk, cols, rows, g + 1, plan.length, qrSpan);
             generatedCollages.push(res);
             const idx = generatedCollages.length - 1;
             const card = document.createElement("div");
