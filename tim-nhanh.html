@@ -365,6 +365,8 @@
     .collage-grid-select { display: none; background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; outline: none; max-width: 100%; }
     .collage-grid-select option { background: #1d1d1f; color: #fff; }
     .collage-bar.is-m2 .collage-grid-select { display: inline-block; }
+    .m2-only-btn { display: none; }
+    .collage-bar.is-m2 .m2-only-btn { display: inline-flex; }
     .collage-bar-controls { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
     body.collage-m2-active #resultsContainer { user-select: none; -webkit-user-select: none; }
     body.collage-m2-active #resultsContainer [data-prod-idx] { cursor: cell; }
@@ -562,17 +564,14 @@
 
       .adaptive-slider-wrap.allow-mobile input[type="range"] { flex: 1; width: auto; }
 
-      .collage-bar { left: 10px !important; right: 10px !important; bottom: 12px; width: auto; max-width: none; transform: translate3d(0, 120px, 0) !important; justify-content: space-between; padding: 8px 10px; gap: 8px; border-radius: 18px; }
-
+      .collage-bar { left: 10px !important; right: 10px !important; bottom: 10px; width: auto !important; max-width: none; transform: translate3d(0, 120px, 0) !important; justify-content: space-between; padding: 8px 10px; gap: 6px; border-radius: 18px; }
       .collage-bar.show { transform: translate3d(0, 0, 0) !important; }
-
       .collage-bar-info { display: none; }
-
+      .collage-bar.is-m2 .collage-bar-info { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 2px; border-bottom: 1px solid rgba(255,255,255,0.12); font-size: 0.74rem; }
+      .collage-bar.is-m2 .collage-bar-hint { display: inline; font-size: 0.7rem; max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .collage-bar > div:last-child { width: 100%; justify-content: space-between; }
-
-      .collage-bar #createCollageBtn { flex: 1; }
-
-      .collage-bar .btn { padding: 9px 12px; font-size: 0.78rem; }
+      .collage-bar #createCollageBtn { flex: 1; min-width: 130px; }
+      .collage-bar .btn { padding: 7px 10px; font-size: 0.75rem; }
 
       .container { padding: 8px 10px 88px; }
 
@@ -1033,6 +1032,7 @@
       <span id="collageBarHint" class="collage-bar-hint">Chạm hoặc giữ 3s sản phẩm khác để chọn thêm</span>
     </div>
     <div class="collage-bar-controls">
+      <button type="button" class="btn btn-ghost m2-only-btn" style="padding:6px 10px;font-size:0.74rem;" onclick="selectAllDisplayed()" title="Chọn tất cả sản phẩm đang hiển thị (Ctrl+A)">✓ Hết</button>
       <button type="button" class="btn btn-ghost" style="padding:6px 11px;font-size:0.74rem;" onclick="clearSelection()">Bỏ chọn</button>
       <button type="button" id="createCollageBtn" class="btn btn-orange" onclick="createPriceCollages()">🎨 Create price collage</button>
       <div class="collage-method-seg" role="group" aria-label="Chọn Method 1 hoặc Method 2">
@@ -3683,9 +3683,13 @@
         if (collageMethod === 2) {
           if (count > 0) {
             const plan = computeFbGridPlan(count, collageGridSpec);
-            hint.textContent = `FB: ${formatGridPlanSummary(plan)} · Kéo chọn / Ctrl / Shift / Ctrl+A`;
+            hint.textContent = window.innerWidth <= 720
+              ? `FB: ${formatGridPlanSummary(plan)}`
+              : `FB: ${formatGridPlanSummary(plan)} · Kéo chọn / Ctrl / Shift / Ctrl+A`;
           } else {
-            hint.textContent = "Method 2: Kéo chuột chọn, Shift/Ctrl+Click hoặc Ctrl+A chọn tất cả đang hiện";
+            hint.textContent = window.innerWidth <= 720
+              ? "Lướt ngang / giữ 0.3s rồi rê tay để chọn nhiều ảnh"
+              : "Method 2: Kéo chuột chọn, Shift/Ctrl+Click hoặc Ctrl+A chọn tất cả đang hiện";
           }
         } else {
           hint.textContent = "Chạm hoặc giữ 3s sản phẩm khác để chọn thêm";
@@ -3910,7 +3914,140 @@
       });
     })();
 
+    // Mobile Photo-Album Slide-to-Select (like iOS Photos / Google Photos) for Method 2
+    (function initMobilePhotoAlbumSwipe() {
+      const container = document.getElementById("resultsContainer");
+      let swipe = null;
+      let autoScrollRaf = null;
 
+      function applySwipeRange(targetIdx) {
+        if (!swipe || targetIdx < 0) return;
+        if (targetIdx === swipe.lastIdx) return;
+        swipe.lastIdx = targetIdx;
+        selectedProducts.clear();
+        swipe.baseIds.forEach((v, k) => selectedProducts.set(k, v));
+        const from = Math.min(swipe.startIdx, targetIdx);
+        const to = Math.max(swipe.startIdx, targetIdx);
+        for (let i = from; i <= to; i++) {
+          const it = filteredItems[i];
+          if (!it) continue;
+          if (swipe.action === "add") selectedProducts.set(it.id, it);
+          else selectedProducts.delete(it.id);
+        }
+        lastSelectedIdx = targetIdx;
+        updateSelectionUI();
+      }
+
+      function hitCardIdx(x, y) {
+        const el = document.elementFromPoint(x, y);
+        const card = el && el.closest ? el.closest("[data-prod-idx]") : null;
+        return card ? Number(card.getAttribute("data-prod-idx")) : -1;
+      }
+
+      function stopAutoScroll() {
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = null;
+        }
+      }
+
+      function tickAutoScroll() {
+        if (!swipe || swipe.mode !== "sliding") { stopAutoScroll(); return; }
+        const vh = window.innerHeight;
+        let dy = 0;
+        if (swipe.curY > vh - 115) dy = Math.min(16, Math.max(5, Math.round((swipe.curY - (vh - 115)) * 0.22)));
+        else if (swipe.curY < 95) dy = -Math.min(16, Math.max(5, Math.round((95 - swipe.curY) * 0.22)));
+        if (dy !== 0) {
+          window.scrollBy(0, dy);
+          const idx = hitCardIdx(swipe.curX, swipe.curY);
+          if (idx >= 0) applySwipeRange(idx);
+          autoScrollRaf = requestAnimationFrame(tickAutoScroll);
+        } else {
+          stopAutoScroll();
+        }
+      }
+
+      function clearSwipe() {
+        if (swipe && swipe.holdTimer) clearTimeout(swipe.holdTimer);
+        stopAutoScroll();
+        swipe = null;
+      }
+
+      container.addEventListener("touchstart", (e) => {
+        if (collageMethod !== 2 || e.touches.length !== 1) return;
+        if (e.target.closest("a, button, input, select")) return;
+        const card = e.target.closest("[data-prod-idx]");
+        if (!card) return;
+        clearSwipe();
+        const t = e.touches[0];
+        const startIdx = Number(card.getAttribute("data-prod-idx"));
+        const startItem = filteredItems[startIdx];
+        if (!startItem) return;
+        swipe = {
+          mode: "pending", // pending -> sliding | scroll
+          startIdx,
+          lastIdx: -1,
+          startX: t.clientX,
+          startY: t.clientY,
+          curX: t.clientX,
+          curY: t.clientY,
+          action: selectedProducts.has(startItem.id) ? "remove" : "add",
+          baseIds: new Map(selectedProducts),
+          holdTimer: setTimeout(() => {
+            if (!swipe || swipe.mode !== "pending") return;
+            swipe.mode = "sliding";
+            try { navigator.vibrate && navigator.vibrate(25); } catch {}
+            applySwipeRange(swipe.startIdx);
+          }, 300)
+        };
+      }, { passive: true });
+
+      container.addEventListener("touchmove", (e) => {
+        if (!swipe || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        swipe.curX = t.clientX;
+        swipe.curY = t.clientY;
+        const dx = Math.abs(t.clientX - swipe.startX);
+        const dy = Math.abs(t.clientY - swipe.startY);
+
+        if (swipe.mode === "pending") {
+          // Horizontal slide (like iOS Photos) -> lock into slide-select immediately
+          if (dx >= 18 && dx > dy * 1.2) {
+            clearTimeout(swipe.holdTimer);
+            swipe.holdTimer = null;
+            swipe.mode = "sliding";
+            try { navigator.vibrate && navigator.vibrate(18); } catch {}
+            applySwipeRange(swipe.startIdx);
+          } else if (dy >= 14) {
+            // Vertical scroll -> let browser scroll naturally
+            clearTimeout(swipe.holdTimer);
+            swipe.holdTimer = null;
+            swipe.mode = "scroll";
+            return;
+          } else {
+            return;
+          }
+        }
+
+        if (swipe.mode === "sliding") {
+          e.preventDefault();
+          const idx = hitCardIdx(t.clientX, t.clientY);
+          if (idx >= 0) applySwipeRange(idx);
+          if (!autoScrollRaf && (t.clientY > window.innerHeight - 115 || t.clientY < 95)) {
+            autoScrollRaf = requestAnimationFrame(tickAutoScroll);
+          }
+        }
+      }, { passive: false });
+
+      const finishTouch = () => {
+        if (swipe && swipe.mode === "sliding") {
+          suppressNextClickUntil = Date.now() + 320;
+        }
+        clearSwipe();
+      };
+      window.addEventListener("touchend", finishTouch, { passive: true });
+      window.addEventListener("touchcancel", finishTouch, { passive: true });
+    })();
 
     /* ========== ADAPTIVE PRICE COLLAGE GENERATOR (1 TO 30+ IMAGES) ========== */
 
