@@ -353,8 +353,26 @@
     .collage-bar-hint { font-size: 0.72rem; color: #a1a1a6; display: block; font-weight: 500; }
 
     body.has-selection .bag-fab { bottom: 82px; }
-
-
+    .collage-mode-strip { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .collage-mode-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(232,76,0,0.38); background: #fff7ed; color: var(--orange); font-size: 0.75rem; font-weight: 800; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .collage-mode-btn:hover, .collage-mode-btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .collage-method-seg { display: inline-flex; align-items: center; background: #ececf0; border-radius: 999px; padding: 2px; gap: 2px; border: 1px solid rgba(0,0,0,0.08); }
+    .collage-method-seg button { border: none; background: transparent; color: #525258; font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .collage-method-seg button.active { background: #1d1d1f; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+    .collage-bar .collage-method-seg { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); }
+    .collage-bar .collage-method-seg button { color: #d4d4d8; }
+    .collage-bar .collage-method-seg button.active { background: var(--orange); color: #fff; }
+    .collage-grid-select { display: none; background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; outline: none; }
+    .collage-grid-select option { background: #1d1d1f; color: #fff; }
+    .collage-bar.is-m2 .collage-grid-select { display: inline-block; }
+    .collage-bar-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    body.collage-m2-active #resultsContainer { user-select: none; -webkit-user-select: none; }
+    body.collage-m2-active #resultsContainer [data-prod-idx] { cursor: cell; }
+    .excel-marquee { position: fixed; z-index: 95; border: 2px dashed var(--orange); background: rgba(232, 76, 0, 0.14); border-radius: 6px; pointer-events: none; display: none; }
+    @media (max-width: 720px) {
+      .collage-bar.is-m2 { border-radius: 16px; }
+      .collage-bar-controls { width: 100%; justify-content: space-between; }
+    }
 
     /* Collage Preview & Download Modal */
 
@@ -941,7 +959,13 @@
         <div id="countInfo"></div>
         <div id="mappedInfo"></div>
       </div>
-      <span style="font-size:0.73rem;color:var(--muted);">💡 Giữ <strong>3s</strong> tạo Price Collage</span>
+      <div class="collage-mode-strip" aria-label="Chế độ tạo Price Collage">
+        <button type="button" id="topCreateCollageBtn" class="collage-mode-btn" onclick="onTopCollageBtnClick()" title="Tạo Price Collage (Method 1: từng SP · Method 2: kéo chọn kiểu Excel ghép lưới FB)">🎨 Create price collage</button>
+        <div class="collage-method-seg" role="group" aria-label="Chọn phương thức tạo Collage">
+          <button type="button" data-cm="1" class="active" onclick="setCollageMethod(1)" title="Method 1: Ghép riêng từng sản phẩm">Method 1</button>
+          <button type="button" data-cm="2" onclick="setCollageMethod(2)" title="Method 2: Kéo chọn / Ctrl / Shift / Ctrl+A kiểu Excel → Ghép nhiều lưới tối ưu cho Facebook">Method 2</button>
+        </div>
+      </div>
     </div>
 
 
@@ -1003,26 +1027,28 @@
 
 
   <!-- Floating Bottom Bar for Multi-Select Price Collage -->
-
   <div id="collageBar" class="collage-bar" role="region" aria-label="Tạo ảnh báo giá Collage">
-
     <div class="collage-bar-info">
-
       <span id="selCountText">Đã chọn 0 sp</span>
-
-      <span class="collage-bar-hint">Chạm hoặc giữ 3s sản phẩm khác để chọn thêm</span>
-
+      <span id="collageBarHint" class="collage-bar-hint">Chạm hoặc giữ 3s sản phẩm khác để chọn thêm</span>
     </div>
-
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-
-      <button type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:0.76rem;" onclick="clearSelection()">Bỏ chọn</button>
-
+    <div class="collage-bar-controls">
+      <button type="button" class="btn btn-ghost" style="padding:6px 11px;font-size:0.74rem;" onclick="clearSelection()">Bỏ chọn</button>
       <button type="button" id="createCollageBtn" class="btn btn-orange" onclick="createPriceCollages()">🎨 Create price collage</button>
-
+      <div class="collage-method-seg" role="group" aria-label="Chọn Method 1 hoặc Method 2">
+        <button type="button" data-cm="1" class="active" onclick="setCollageMethod(1)" title="Method 1: Từng sản phẩm">M1</button>
+        <button type="button" data-cm="2" onclick="setCollageMethod(2)" title="Method 2: Ghép nhiều lưới tối ưu Facebook">M2</button>
+      </div>
+      <select id="collageGridSel" class="collage-grid-select" aria-label="Chọn kích thước lưới Facebook" onchange="onCollageGridChange(this.value)">
+        <option value="2x2">Lưới 2×2 (4 sp)</option>
+        <option value="3x3">Lưới 3×3 (9 sp)</option>
+        <option value="3x4" selected>Lưới 3×4 (12 sp · FB)</option>
+        <option value="4x4">Lưới 4×4 (16 sp)</option>
+        <option value="4x5">Lưới 4×5 (20 sp · FB)</option>
+      </select>
     </div>
-
   </div>
+  <div id="excelMarquee" class="excel-marquee" aria-hidden="true"></div>
 
 
 
@@ -3519,230 +3545,350 @@
 
 
 
-    function updateSelectionUI() {
+    let collageMethod = 1; // 1 = Individual product collage, 2 = Multi-product FB Grids (Excel select)
+    let collageGridSpec = "3x4";
+    let lastSelectedIdx = -1;
 
-      const count = selectedProducts.size;
+    function pickBestRemainderGrid(rem, maxCols, maxRows) {
+      if (rem <= 1) return { cols: 1, rows: 1, count: rem };
+      if (rem === 2) return { cols: 2, rows: 1, count: rem };
+      if (rem === 3) return { cols: Math.min(3, Math.max(2, maxCols)), rows: rem <= maxCols ? 1 : 2, count: rem };
+      if (rem === 4) return { cols: 2, rows: 2, count: rem };
+      let best = null;
+      const cMax = Math.max(2, maxCols);
+      const rMax = Math.max(2, maxRows);
+      for (let c = 2; c <= cMax; c++) {
+        const r = Math.ceil(rem / c);
+        if (r > rMax + 1) continue;
+        const waste = c * r - rem;
+        // Prefer minimal blank cells, then FB-friendly aspect ratio (~0.8 portrait to 1.0 square)
+        const aspectPenalty = Math.abs((c / r) - 0.85);
+        const score = waste * 10 + aspectPenalty;
+        if (!best || score < best.score) best = { cols: c, rows: r, count: rem, score };
+      }
+      return best ? { cols: best.cols, rows: best.rows, count: rem } : { cols: maxCols, rows: Math.ceil(rem / maxCols), count: rem };
+    }
 
+    function computeFbGridPlan(total, spec) {
+      const m = String(spec || "3x4").match(/^(\d+)x(\d+)$/i);
+      const cols = m ? Math.max(1, parseInt(m[1], 10)) : 3;
+      const rows = m ? Math.max(1, parseInt(m[2], 10)) : 4;
+      const cap = cols * rows;
+      if (total <= 0) return [];
+      const plan = [];
+      const fullCount = Math.floor(total / cap);
+      for (let i = 0; i < fullCount; i++) {
+        plan.push({ cols, rows, count: cap });
+      }
+      const rem = total % cap;
+      if (rem > 0) {
+        plan.push(pickBestRemainderGrid(rem, cols, rows));
+      }
+      return plan;
+    }
+
+    function formatGridPlanSummary(plan) {
+      if (!plan.length) return "";
+      const groups = [];
+      plan.forEach(g => {
+        const key = `${g.cols}×${g.rows}`;
+        const prev = groups[groups.length - 1];
+        if (prev && prev.key === key) prev.n++;
+        else groups.push({ key, n: 1 });
+      });
+      return groups.map(g => `${g.n} lưới ${g.key}`).join(" + ");
+    }
+
+    function setCollageMethod(m) {
+      collageMethod = m === 2 ? 2 : 1;
+      document.querySelectorAll(".collage-method-seg button[data-cm]").forEach(b => {
+        b.classList.toggle("active", Number(b.getAttribute("data-cm")) === collageMethod);
+      });
       const bar = document.getElementById("collageBar");
+      if (bar) bar.classList.toggle("is-m2", collageMethod === 2);
+      document.body.classList.toggle("collage-m2-active", collageMethod === 2);
+      const topBtn = document.getElementById("topCreateCollageBtn");
+      if (topBtn) topBtn.classList.toggle("active", collageMethod === 2 || selectedProducts.size > 0);
+      updateSelectionUI();
+    }
 
+    function onCollageGridChange(val) {
+      collageGridSpec = val || "3x4";
+      updateSelectionUI();
+    }
+
+    function onTopCollageBtnClick() {
+      if (selectedProducts.size > 0) {
+        createPriceCollages();
+        return;
+      }
+      if (collageMethod === 1) {
+        const bar = document.getElementById("collageBar");
+        if (bar) bar.classList.add("show");
+        const hint = document.getElementById("collageBarHint");
+        if (hint) hint.textContent = "Method 1: Giữ 3s vào 1 sản phẩm để bắt đầu chọn (hoặc chuyển sang M2 để kéo chọn nhanh)";
+      } else {
+        setCollageMethod(2);
+      }
+    }
+
+    function selectAllDisplayed() {
+      const shown = filteredItems.slice(0, visibleCount);
+      if (!shown.length) return;
+      shown.forEach(it => selectedProducts.set(it.id, it));
+      lastSelectedIdx = shown.length - 1;
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+      const count = selectedProducts.size;
+      const bar = document.getElementById("collageBar");
       const txt = document.getElementById("selCountText");
-
+      const hint = document.getElementById("collageBarHint");
       const btn = document.getElementById("createCollageBtn");
+      const topBtn = document.getElementById("topCreateCollageBtn");
+      const showBar = count > 0 || collageMethod === 2;
 
-      document.body.classList.toggle("has-selection", count > 0);
-
-      if (bar) bar.classList.toggle("show", count > 0);
-
+      document.body.classList.toggle("has-selection", showBar);
+      if (bar) {
+        bar.classList.toggle("show", showBar);
+        bar.classList.toggle("is-m2", collageMethod === 2);
+      }
       if (txt) txt.textContent = `Đã chọn ${count} sp`;
-
-      if (btn) btn.textContent = `🎨 Create price collage (${count})`;
-
-
+      if (btn) btn.textContent = count > 0 ? `🎨 Create price collage (${count})` : `🎨 Create price collage`;
+      if (topBtn) {
+        topBtn.textContent = count > 0 ? `🎨 Create price collage (${count})` : `🎨 Create price collage`;
+        topBtn.classList.toggle("active", collageMethod === 2 || count > 0);
+      }
+      if (hint) {
+        if (collageMethod === 2) {
+          if (count > 0) {
+            const plan = computeFbGridPlan(count, collageGridSpec);
+            hint.textContent = `FB: ${formatGridPlanSummary(plan)} · Kéo chọn / Ctrl / Shift / Ctrl+A`;
+          } else {
+            hint.textContent = "Method 2: Kéo chuột chọn, Shift/Ctrl+Click hoặc Ctrl+A chọn tất cả đang hiện";
+          }
+        } else {
+          hint.textContent = "Chạm hoặc giữ 3s sản phẩm khác để chọn thêm";
+        }
+      }
 
       const order = Array.from(selectedProducts.keys());
-
       document.querySelectorAll("[data-prod-id]").forEach(el => {
-
         const pid = el.getAttribute("data-prod-id");
-
         const pos = order.indexOf(pid);
-
         el.classList.toggle("is-selected", pos !== -1);
-
         const badge = el.querySelector(".sel-check-badge");
-
         if (badge) badge.textContent = pos !== -1 ? `✓ ${pos + 1}` : "✓";
-
       });
-
     }
-
-
 
     function toggleProductSelection(idx) {
-
       const it = filteredItems[idx];
-
       if (!it) return;
-
       if (selectedProducts.has(it.id)) selectedProducts.delete(it.id);
-
       else selectedProducts.set(it.id, it);
-
+      lastSelectedIdx = idx;
       try { navigator.vibrate && navigator.vibrate(35); } catch {}
-
       updateSelectionUI();
-
     }
 
-
+    function selectRangeTo(idx, additive = false) {
+      const from = lastSelectedIdx >= 0 ? Math.min(lastSelectedIdx, idx) : idx;
+      const to = lastSelectedIdx >= 0 ? Math.max(lastSelectedIdx, idx) : idx;
+      if (!additive) selectedProducts.clear();
+      for (let i = from; i <= to; i++) {
+        const it = filteredItems[i];
+        if (it) selectedProducts.set(it.id, it);
+      }
+      lastSelectedIdx = idx;
+      updateSelectionUI();
+    }
 
     function clearSelection() {
-
       selectedProducts.clear();
-
+      lastSelectedIdx = -1;
       updateSelectionUI();
-
     }
-
-
 
     function handleCardImgClick(e, idx, photoIdx = 0) {
-
       if (Date.now() < suppressNextClickUntil) {
-
         e.preventDefault();
-
         e.stopPropagation();
-
         return;
-
       }
-
-      if (selectedProducts.size > 0) {
-
+      if (collageMethod === 2) {
+        if (e && e.shiftKey) {
+          selectRangeTo(idx, Boolean(e.ctrlKey || e.metaKey));
+          return;
+        }
         toggleProductSelection(idx);
-
         return;
-
       }
-
+      if (selectedProducts.size > 0) {
+        if (e && e.shiftKey) {
+          selectRangeTo(idx, true);
+          return;
+        }
+        toggleProductSelection(idx);
+        return;
+      }
       openGallery(idx, photoIdx);
-
     }
-
-
 
     function cancelHold() {
-
       if (!holdState) return;
-
       cancelAnimationFrame(holdState.rafId);
-
       if (holdState.overlay && holdState.overlay.parentNode) {
-
         holdState.overlay.parentNode.removeChild(holdState.overlay);
-
       }
-
       holdState = null;
-
     }
 
+    // Keyboard shortcuts for Method 2 / active selection: Ctrl+A (select all displayed), Escape (clear)
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+      if (isTyping) return;
+      if (document.querySelector("dialog[open]")) return;
 
+      if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "A")) {
+        if (collageMethod === 2 || selectedProducts.size > 0) {
+          e.preventDefault();
+          selectAllDisplayed();
+        }
+      } else if (e.key === "Escape" && selectedProducts.size > 0) {
+        clearSelection();
+      }
+    });
 
-    (function initLongPressSelect() {
-
+    (function initLongPressAndExcelSelect() {
       const container = document.getElementById("resultsContainer");
+      const marquee = document.getElementById("excelMarquee");
+      let dragState = null;
+
+      function rectsIntersect(a, b) {
+        return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+      }
 
       container.addEventListener("pointerdown", (e) => {
-
         if (e.button !== undefined && e.button !== 0) return;
-
         if (e.target.closest("a, button, input")) return;
 
-        const card = e.target.closest("[data-prod-idx]");
-
-        if (!card) return;
-
-        cancelHold();
-
-
-
-        const idx = Number(card.getAttribute("data-prod-idx"));
-
-        const startX = e.clientX;
-
-        const startY = e.clientY;
-
-        const startTime = performance.now();
-
-        let overlay = null;
-
-
-
-        const tick = (now) => {
-
-          if (!holdState) return;
-
-          const elapsed = now - startTime;
-
-          if (elapsed >= 180 && !overlay) {
-
-            overlay = document.createElement("div");
-
-            overlay.className = "hold-progress-overlay";
-
-            overlay.innerHTML = `<div class="hold-ring"><div class="hold-ring-inner">3s</div></div><div class="hold-label">Giữ 3s để chọn...</div>`;
-
-            card.appendChild(overlay);
-
-            holdState.overlay = overlay;
-
-          }
-
-          if (overlay) {
-
-            const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
-
-            const rem = Math.max(0, ((HOLD_DURATION_MS - elapsed) / 1000)).toFixed(1);
-
-            const ring = overlay.querySelector(".hold-ring");
-
-            const inner = overlay.querySelector(".hold-ring-inner");
-
-            if (ring) ring.style.setProperty("--hold-pct", pct.toFixed(1) + "%");
-
-            if (inner) inner.textContent = rem + "s";
-
-          }
-
-          if (elapsed >= HOLD_DURATION_MS) {
-
-            cancelHold();
-
-            suppressNextClickUntil = Date.now() + 550;
-
-            toggleProductSelection(idx);
-
-            return;
-
-          }
-
-          holdState.rafId = requestAnimationFrame(tick);
-
-        };
-
-
-
-        holdState = { startX, startY, card, overlay: null, rafId: requestAnimationFrame(tick) };
-
-      });
-
-
-
-      window.addEventListener("pointermove", (e) => {
-
-        if (!holdState) return;
-
-        if (Math.hypot(e.clientX - holdState.startX, e.clientY - holdState.startY) > 12) {
-
-          cancelHold();
-
+        // Method 2 on mouse/pen: Excel-like drag-box selection
+        if (collageMethod === 2 && e.pointerType !== "touch") {
+          dragState = {
+            startX: e.clientX,
+            startY: e.clientY,
+            active: false,
+            additive: Boolean(e.ctrlKey || e.metaKey || e.shiftKey),
+            baseIds: new Map(selectedProducts)
+          };
+          return;
         }
 
-      }, { passive: true });
+        // Method 1 (or touch): 3s hold-to-select
+        if (collageMethod === 2) return;
+        const card = e.target.closest("[data-prod-idx]");
+        if (!card) return;
+        cancelHold();
 
-      window.addEventListener("pointerup", cancelHold, { passive: true });
+        const idx = Number(card.getAttribute("data-prod-idx"));
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startTime = performance.now();
+        let overlay = null;
 
-      window.addEventListener("pointercancel", cancelHold, { passive: true });
+        const tick = (now) => {
+          if (!holdState) return;
+          const elapsed = now - startTime;
+          if (elapsed >= 180 && !overlay) {
+            overlay = document.createElement("div");
+            overlay.className = "hold-progress-overlay";
+            overlay.innerHTML = `<div class="hold-ring"><div class="hold-ring-inner">3s</div></div><div class="hold-label">Giữ 3s để chọn...</div>`;
+            card.appendChild(overlay);
+            holdState.overlay = overlay;
+          }
+          if (overlay) {
+            const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+            const rem = Math.max(0, ((HOLD_DURATION_MS - elapsed) / 1000)).toFixed(1);
+            const ring = overlay.querySelector(".hold-ring");
+            const inner = overlay.querySelector(".hold-ring-inner");
+            if (ring) ring.style.setProperty("--hold-pct", pct.toFixed(1) + "%");
+            if (inner) inner.textContent = rem + "s";
+          }
+          if (elapsed >= HOLD_DURATION_MS) {
+            cancelHold();
+            suppressNextClickUntil = Date.now() + 550;
+            toggleProductSelection(idx);
+            return;
+          }
+          holdState.rafId = requestAnimationFrame(tick);
+        };
 
-      container.addEventListener("contextmenu", (e) => {
-
-        if (holdState || e.target.closest("[data-prod-idx]")) e.preventDefault();
-
+        holdState = { startX, startY, card, overlay: null, rafId: requestAnimationFrame(tick) };
       });
 
+      window.addEventListener("pointermove", (e) => {
+        if (dragState) {
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          if (!dragState.active && Math.hypot(dx, dy) > 8) {
+            dragState.active = true;
+          }
+          if (dragState.active) {
+            const left = Math.min(dragState.startX, e.clientX);
+            const top = Math.min(dragState.startY, e.clientY);
+            const width = Math.abs(dx);
+            const height = Math.abs(dy);
+            if (marquee) {
+              marquee.style.display = "block";
+              marquee.style.left = left + "px";
+              marquee.style.top = top + "px";
+              marquee.style.width = width + "px";
+              marquee.style.height = height + "px";
+            }
+            const box = { left, top, right: left + width, bottom: top + height };
+            selectedProducts.clear();
+            if (dragState.additive) {
+              dragState.baseIds.forEach((v, k) => selectedProducts.set(k, v));
+            }
+            container.querySelectorAll("[data-prod-idx]").forEach(el => {
+              const r = el.getBoundingClientRect();
+              if (rectsIntersect(box, r)) {
+                const idx = Number(el.getAttribute("data-prod-idx"));
+                const it = filteredItems[idx];
+                if (it) {
+                  selectedProducts.set(it.id, it);
+                  lastSelectedIdx = idx;
+                }
+              }
+            });
+            updateSelectionUI();
+          }
+          return;
+        }
+        if (!holdState) return;
+        if (Math.hypot(e.clientX - holdState.startX, e.clientY - holdState.startY) > 12) {
+          cancelHold();
+        }
+      }, { passive: true });
+
+      const finishPointer = () => {
+        if (dragState) {
+          if (dragState.active) {
+            suppressNextClickUntil = Date.now() + 260;
+          }
+          if (marquee) marquee.style.display = "none";
+          dragState = null;
+        }
+        cancelHold();
+      };
+      window.addEventListener("pointerup", finishPointer, { passive: true });
+      window.addEventListener("pointercancel", finishPointer, { passive: true });
+      container.addEventListener("contextmenu", (e) => {
+        if (holdState || e.target.closest("[data-prod-idx]")) e.preventDefault();
+      });
     })();
 
 
@@ -4357,130 +4503,286 @@
 
 
 
-    async function createPriceCollages() {
+    async function renderFbGridCollage(chunkItems, cols, rows, gridIdx, totalGrids) {
+      // Load 1 primary image per product in parallel (preserving exact index order)
+      const imgs = new Array(chunkItems.length).fill(null);
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < chunkItems.length) {
+          const i = cursor++;
+          const it = chunkItems[i];
+          const src = it.image || (it.images && it.images[0]) || "";
+          if (src) imgs[i] = await loadImageForCanvas(src);
+        }
+      };
+      const [_, qrImg] = await Promise.all([
+        Promise.all(Array.from({ length: Math.min(6, chunkItems.length) }, worker)),
+        loadSiteQrImage()
+      ]);
 
-      const items = Array.from(selectedProducts.values());
+      // Facebook HD optimal dimensions (max dimension <= 2048px so FB never blurs via heavy downscale)
+      const pad = 20;
+      const gap = cols >= 4 ? 10 : 12;
+      const footerH = 122;
+      const maxEdge = 2040;
+      const maxCellW = Math.floor((Math.min(1800, maxEdge) - pad * 2 - gap * (cols - 1)) / cols);
+      const maxCellH = Math.floor((maxEdge - pad * 2 - footerH - gap * (rows - 1)) / rows);
+      const cellSize = Math.max(220, Math.min(720, maxCellW, maxCellH));
+      const canvasW = pad * 2 + cols * cellSize + (cols - 1) * gap;
+      const gridH = rows * cellSize + (rows - 1) * gap;
+      const canvasH = pad * 2 + gridH + footerH;
+      const radius = cellSize >= 420 ? 14 : 10;
 
-      if (!items.length) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+      const ctx = canvas.getContext("2d");
 
+      // Clean white studio background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvasW, canvasH);
 
+      const n = chunkItems.length;
+      const lastRowCount = n % cols || cols;
+      const lastRowIdx = Math.ceil(n / cols) - 1;
 
-      // Revoke previous object URLs
+      chunkItems.forEach((it, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        // Center items horizontally on an incomplete final row
+        let rowOffsetX = 0;
+        if (r === lastRowIdx && lastRowCount < cols) {
+          const usedW = lastRowCount * cellSize + (lastRowCount - 1) * gap;
+          const fullW = cols * cellSize + (cols - 1) * gap;
+          rowOffsetX = Math.round((fullW - usedW) / 2);
+        }
+        const x = pad + rowOffsetX + c * (cellSize + gap);
+        const y = pad + r * (cellSize + gap);
 
-      generatedCollages.forEach(c => { try { URL.revokeObjectURL(c.url); } catch {} });
-
-      generatedCollages = [];
-
-
-
-      const modal = document.getElementById("collageModal");
-
-      const statusEl = document.getElementById("collageStatusText");
-
-      const resultsEl = document.getElementById("collageResults");
-
-      const dlAllBtn = document.getElementById("downloadAllCollagesBtn");
-
-      const shareBtn = document.getElementById("shareAllCollagesBtn");
-
-
-
-      resultsEl.innerHTML = "";
-
-      dlAllBtn.style.display = "none";
-
-      shareBtn.style.display = "none";
-
-      statusEl.textContent = `⏳ Đang tạo 0 / ${items.length} collage...`;
-
-      modal.showModal();
-
-
-
-      for (let i = 0; i < items.length; i++) {
-
-        const it = items[i];
-
-        const code = it.search_code || (it.id || "").slice(-8);
-
-        statusEl.textContent = `⏳ Đang ghép ảnh sản phẩm ${i + 1} / ${items.length} (${code})...`;
-
-        try {
-
-          const res = await renderProductCollage(it);
-
-          generatedCollages.push(res);
-
-          const idx = generatedCollages.length - 1;
-
-          const card = document.createElement("div");
-
-          card.className = "collage-card";
-
-          card.innerHTML = `
-
-            <img src="${res.url}" alt="Collage ${res.code}" onclick="window.open('${res.url}', '_blank')" title="Bấm để xem ảnh gốc" />
-
-            <div class="collage-card-meta">
-
-              <span>${res.code} · ${res.imgCount} ảnh</span>
-
-              <span style="color:var(--orange);">${res.priceText}</span>
-
-            </div>
-
-            <button type="button" class="btn btn-save" style="width:100%;padding:7px 10px;font-size:0.78rem;" onclick="triggerBlobDownload(generatedCollages[${idx}].url, generatedCollages[${idx}].filename)">⬇ Tải ảnh này</button>
-
-          `;
-
-          resultsEl.appendChild(card);
-
-
-
-          // Auto-download each finished collage cleanly with small stagger
-
-          triggerBlobDownload(res.url, res.filename);
-
-          await new Promise(r => setTimeout(r, 380));
-
-        } catch (err) {
-
-          console.error("Collage error for", code, err);
-
-          const errCard = document.createElement("div");
-
-          errCard.className = "collage-card";
-
-          errCard.innerHTML = `<p style="color:#dc2626;font-size:0.82rem;">⚠️ Không tạo được collage cho mã <strong>${code}</strong>.</p>`;
-
-          resultsEl.appendChild(errCard);
-
+        if (imgs[i]) {
+          drawCoverImage(ctx, imgs[i], x, y, cellSize, cellSize, radius);
+        } else {
+          ctx.save();
+          drawRoundedRect(ctx, x, y, cellSize, cellSize, radius);
+          ctx.fillStyle = "#f3f4f6";
+          ctx.fill();
+          ctx.restore();
         }
 
+        // Price pill (top-left) & Search Code pill (bottom-left) scaled crisply to cell size
+        const fontSz = Math.max(18, Math.min(30, Math.round(cellSize * 0.062)));
+        const pillH = Math.round(fontSz * 1.52);
+        const inset = Math.max(8, Math.round(cellSize * 0.025));
+
+        const compactEst = calcCompactVnd(it.price_rmb);
+        const priceTxt = compactEst ? `~${compactEst}` : "Hỏi giá";
+        ctx.save();
+        ctx.font = `800 ${fontSz}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        const pw = Math.ceil(ctx.measureText(priceTxt).width) + Math.round(fontSz * 1.15);
+        drawRoundedRect(ctx, x + inset, y + inset, pw, pillH, 999);
+        ctx.fillStyle = compactEst ? "#e84c00" : "rgba(24,24,27,0.84)";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(priceTxt, x + inset + pw / 2, y + inset + pillH / 2 + 1);
+        ctx.restore();
+
+        const code = it.search_code || (it.id || "").slice(-8);
+        const codeFontSz = Math.max(15, Math.min(24, Math.round(cellSize * 0.05)));
+        const codePillH = Math.round(codeFontSz * 1.48);
+        ctx.save();
+        ctx.font = `800 ${codeFontSz}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+        const cw = Math.ceil(ctx.measureText(code).width) + Math.round(codeFontSz * 1.1);
+        const cy = y + cellSize - inset - codePillH;
+        drawRoundedRect(ctx, x + inset, cy, cw, codePillH, 8);
+        ctx.fillStyle = "rgba(18,18,22,0.86)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(code, x + inset + cw / 2, cy + codePillH / 2 + 1);
+        ctx.restore();
+      });
+
+      // Bottom matte-black studio footer bar
+      const fy = canvasH - footerH;
+      ctx.fillStyle = "#121214";
+      ctx.fillRect(0, fy, canvasW, footerH);
+      ctx.fillStyle = "#e84c00";
+      ctx.fillRect(0, fy, canvasW, 4);
+
+      let textStartX = pad;
+      if (qrImg) {
+        const qrSize = footerH - 22;
+        const qrX = pad;
+        const qrY = fy + 13;
+        ctx.save();
+        drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.clip();
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+        ctx.restore();
+        textStartX = qrX + qrSize + 16;
       }
 
+      const centerY = fy + footerH / 2 + 2;
+      ctx.fillStyle = "#e84c00";
+      ctx.beginPath();
+      ctx.arc(textStartX + 8, centerY - 24, 6.5, 0, Math.PI * 2);
+      ctx.fill();
 
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${canvasW < 1100 ? 22 : 26}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.fillText("Dịch Vụ Order Trung Việt", textStartX + 22, centerY - 24);
 
-      statusEl.textContent = `✅ Hoàn tất ${generatedCollages.length} / ${items.length} collage (đã tự động tải xuống).`;
+      ctx.fillStyle = "#f5f5f7";
+      ctx.font = `600 ${canvasW < 1100 ? 15 : 18}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText("Quét QR hoặc nhắn mã sản phẩm trên ảnh để đặt hàng", textStartX, centerY + 6);
+
+      ctx.fillStyle = "#a1a1a6";
+      ctx.font = `600 ${canvasW < 1100 ? 14 : 16}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(`Tối ưu hiển thị Facebook (${canvasW}×${canvasH}px)`, textStartX, centerY + 32);
+
+      // Right badge: Grid index + layout + count
+      const badgeTxt = `LƯỚI ${gridIdx}/${totalGrids} · ${cols}×${rows} (${n} SP)`;
+      const bFont = canvasW < 1100 ? 19 : 23;
+      ctx.save();
+      ctx.font = `800 ${bFont}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+      const bw = Math.ceil(ctx.measureText(badgeTxt).width) + 34;
+      const bh = 50;
+      const bx = canvasW - pad - bw;
+      const by = fy + (footerH - bh) / 2 + 2;
+      drawRoundedRect(ctx, bx, by, bw, bh, 999);
+      ctx.fillStyle = "#e84c00";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeTxt, bx + bw / 2, by + bh / 2 + 1);
+      ctx.restore();
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      const url = URL.createObjectURL(blob);
+      return {
+        code: `Lưới ${gridIdx}/${totalGrids} (${cols}×${rows})`,
+        priceText: `${n} sp · ${canvasW}×${canvasH}`,
+        imgCount: n,
+        blob,
+        url,
+        filename: `fb-grid-${gridIdx}of${totalGrids}-${cols}x${rows}-${n}sp.jpg`
+      };
+    }
+
+    async function createPriceCollages() {
+      const items = Array.from(selectedProducts.values());
+      if (!items.length) {
+        if (collageMethod === 2) {
+          const hint = document.getElementById("collageBarHint");
+          if (hint) hint.textContent = "⚠️ Hãy kéo chuột chọn sản phẩm hoặc bấm Ctrl+A trước khi tạo lưới FB!";
+        }
+        return;
+      }
+
+      // Revoke previous object URLs
+      generatedCollages.forEach(c => { try { URL.revokeObjectURL(c.url); } catch {} });
+      generatedCollages = [];
+
+      const modal = document.getElementById("collageModal");
+      const statusEl = document.getElementById("collageStatusText");
+      const resultsEl = document.getElementById("collageResults");
+      const dlAllBtn = document.getElementById("downloadAllCollagesBtn");
+      const shareBtn = document.getElementById("shareAllCollagesBtn");
+
+      resultsEl.innerHTML = "";
+      dlAllBtn.style.display = "none";
+      shareBtn.style.display = "none";
+      modal.showModal();
+
+      if (collageMethod === 2) {
+        const plan = computeFbGridPlan(items.length, collageGridSpec);
+        const planDesc = formatGridPlanSummary(plan);
+        statusEl.textContent = `⏳ Method 2 · Đang tạo 0 / ${plan.length} lưới FB (${items.length} sp → ${planDesc})...`;
+        let offset = 0;
+        for (let g = 0; g < plan.length; g++) {
+          const { cols, rows, count } = plan[g];
+          const chunk = items.slice(offset, offset + count);
+          offset += count;
+          statusEl.textContent = `⏳ Đang ghép lưới ${g + 1} / ${plan.length} (${cols}×${rows} · ${chunk.length} sp)...`;
+          try {
+            const res = await renderFbGridCollage(chunk, cols, rows, g + 1, plan.length);
+            generatedCollages.push(res);
+            const idx = generatedCollages.length - 1;
+            const card = document.createElement("div");
+            card.className = "collage-card";
+            card.innerHTML = `
+              <img src="${res.url}" alt="${res.code}" onclick="window.open('${res.url}', '_blank')" title="Bấm để xem ảnh gốc" />
+              <div class="collage-card-meta">
+                <span>${res.code}</span>
+                <span style="color:var(--orange);">${res.priceText}</span>
+              </div>
+              <button type="button" class="btn btn-save" style="width:100%;padding:7px 10px;font-size:0.78rem;" onclick="triggerBlobDownload(generatedCollages[${idx}].url, generatedCollages[${idx}].filename)">⬇ Tải lưới này</button>
+            `;
+            resultsEl.appendChild(card);
+            triggerBlobDownload(res.url, res.filename);
+            await new Promise(r => setTimeout(r, 380));
+          } catch (err) {
+            console.error("Method 2 grid error", g + 1, err);
+            const errCard = document.createElement("div");
+            errCard.className = "collage-card";
+            errCard.innerHTML = `<p style="color:#dc2626;font-size:0.82rem;">⚠️ Không tạo được lưới ${g + 1} (${cols}×${rows}).</p>`;
+            resultsEl.appendChild(errCard);
+          }
+        }
+        statusEl.textContent = `✅ Hoàn tất ${generatedCollages.length} / ${plan.length} lưới FB (${items.length} sp → ${planDesc}) — đã tự động tải xuống.`;
+      } else {
+        statusEl.textContent = `⏳ Đang tạo 0 / ${items.length} collage...`;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const code = it.search_code || (it.id || "").slice(-8);
+          statusEl.textContent = `⏳ Đang ghép ảnh sản phẩm ${i + 1} / ${items.length} (${code})...`;
+          try {
+            const res = await renderProductCollage(it);
+            generatedCollages.push(res);
+            const idx = generatedCollages.length - 1;
+            const card = document.createElement("div");
+            card.className = "collage-card";
+            card.innerHTML = `
+              <img src="${res.url}" alt="Collage ${res.code}" onclick="window.open('${res.url}', '_blank')" title="Bấm để xem ảnh gốc" />
+              <div class="collage-card-meta">
+                <span>${res.code} · ${res.imgCount} ảnh</span>
+                <span style="color:var(--orange);">${res.priceText}</span>
+              </div>
+              <button type="button" class="btn btn-save" style="width:100%;padding:7px 10px;font-size:0.78rem;" onclick="triggerBlobDownload(generatedCollages[${idx}].url, generatedCollages[${idx}].filename)">⬇ Tải ảnh này</button>
+            `;
+            resultsEl.appendChild(card);
+            triggerBlobDownload(res.url, res.filename);
+            await new Promise(r => setTimeout(r, 380));
+          } catch (err) {
+            console.error("Collage error for", code, err);
+            const errCard = document.createElement("div");
+            errCard.className = "collage-card";
+            errCard.innerHTML = `<p style="color:#dc2626;font-size:0.82rem;">⚠️ Không tạo được collage cho mã <strong>${code}</strong>.</p>`;
+            resultsEl.appendChild(errCard);
+          }
+        }
+        statusEl.textContent = `✅ Hoàn tất ${generatedCollages.length} / ${items.length} collage (đã tự động tải xuống).`;
+      }
 
       if (generatedCollages.length > 0) {
-
         dlAllBtn.style.display = "inline-flex";
-
         try {
-
           const testFiles = [new File([generatedCollages[0].blob], generatedCollages[0].filename, { type: "image/jpeg" })];
-
           if (navigator.share && navigator.canShare && navigator.canShare({ files: testFiles })) {
-
             shareBtn.style.display = "inline-flex";
-
           }
-
         } catch {}
-
       }
-
     }
 
 
