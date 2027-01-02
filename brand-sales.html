@@ -92,6 +92,10 @@
     .brand-chip.is-active { background: var(--orange); color: #fff; border-color: var(--orange); box-shadow: 0 2px 6px rgba(232, 76, 0, 0.28); }
     .brand-chip.is-static { cursor: default; background: #f3f4f6; color: var(--muted); border-color: rgba(0,0,0,0.08); }
     .brand-chip.is-static:hover { background: #f3f4f6; color: var(--muted); border-color: rgba(0,0,0,0.08); }
+    .copy-src-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); background: #f3f4f6; color: #4b5563; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; }
+    .copy-src-btn:hover { background: var(--orange-soft); color: var(--orange); border-color: rgba(232, 76, 0, 0.35); }
+    .copy-src-btn.is-copied { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .copy-src-btn svg { width: 12px; height: 12px; display: block; }
     .title-vi { font-size: 0.84rem; font-weight: 600; color: var(--text); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
     .title-vi.expanded { display: block; -webkit-line-clamp: unset; }
     .price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 3px; }
@@ -144,6 +148,8 @@
       .tag-disc { top: 5px; right: 5px; font-size: 0.64rem; padding: 2px 6px; }
       .card-body { padding: 8px; gap: 4px; }
       .brand-chip { font-size: 0.66rem; padding: 2px 7px; }
+      .copy-src-btn { width: 20px; height: 20px; }
+      .copy-src-btn svg { width: 11px; height: 11px; }
       .title-vi { font-size: 0.78rem; }
       .price-vnd { font-size: 0.9rem; }
       .price-orig { font-size: 0.68rem; }
@@ -156,6 +162,8 @@
       .grid[data-cols="3"] .tag-disc { top: 4px; right: 4px; font-size: 0.58rem; padding: 1.5px 5px; }
       .grid[data-cols="3"] .card-body { padding: 6px; gap: 3px; }
       .grid[data-cols="3"] .brand-chip { font-size: 0.6rem; padding: 1.5px 6px; }
+      .grid[data-cols="3"] .copy-src-btn { width: 18px; height: 18px; }
+      .grid[data-cols="3"] .copy-src-btn svg { width: 10px; height: 10px; }
       .grid[data-cols="3"] .title-vi { font-size: 0.71rem; -webkit-line-clamp: 2; }
       .grid[data-cols="3"] .price-vnd { font-size: 0.78rem; }
       .grid[data-cols="3"] .price-orig { font-size: 0.6rem; }
@@ -170,6 +178,8 @@
       .grid[data-cols="4"] .tag-disc { top: 3px; right: 3px; font-size: 0.54rem; padding: 1px 4px; }
       .grid[data-cols="4"] .card-body { padding: 5px; gap: 3px; }
       .grid[data-cols="4"] .brand-chip { font-size: 0.56rem; padding: 1px 5px; }
+      .grid[data-cols="4"] .copy-src-btn { width: 17px; height: 17px; }
+      .grid[data-cols="4"] .copy-src-btn svg { width: 9.5px; height: 9.5px; }
       .grid[data-cols="4"] .title-vi { font-size: 0.64rem; -webkit-line-clamp: 1; }
       .grid[data-cols="4"] .price-vnd { font-size: 0.74rem; }
       .grid[data-cols="4"] .price-vnd .p-full { display: none; }
@@ -187,6 +197,8 @@
       .grid[data-cols="5"] .tag-disc { top: 2px; right: 2px; font-size: 0.48rem; padding: 1px 3.5px; }
       .grid[data-cols="5"] .card-body { padding: 4px; gap: 2px; }
       .grid[data-cols="5"] .brand-chip { font-size: 0.5rem; padding: 1px 4px; }
+      .grid[data-cols="5"] .copy-src-btn { width: 15px; height: 15px; }
+      .grid[data-cols="5"] .copy-src-btn svg { width: 8.5px; height: 8.5px; }
       .grid[data-cols="5"] .title-vi { font-size: 0.58rem; -webkit-line-clamp: 1; }
       .grid[data-cols="5"] .price-vnd { font-size: 0.66rem; }
       .grid[data-cols="5"] .price-vnd .p-full { display: none; }
@@ -697,7 +709,7 @@
                 <img src="${it.image}" referrerpolicy="no-referrer" alt="${it._titleClean.replace(/"/g, "&quot;")}" loading="lazy" />
               </div>
               <div class="card-body">
-                <div class="brand-chips">${brandHtml}</div>
+                <div class="brand-chips">${brandHtml}<button type="button" class="copy-src-btn" onclick="copySourceLink(${it._renderIdx}, this, event)" title="Copy link nguồn sản phẩm" aria-label="Copy link nguồn sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button></div>
                 <div class="title-vi" onclick="this.classList.toggle('expanded')">${it._titleClean}</div>
                 <div class="price-row">
                   <span class="price-vnd"><span class="p-full">~${formatVnd(vnd)}</span><span class="p-short">~${formatCompactVnd(vnd)}</span></span>
@@ -745,6 +757,29 @@
       el.style.opacity = "1";
       clearTimeout(el._t);
       el._t = setTimeout(() => { el.style.opacity = "0"; }, 3500);
+    }
+
+    const COPY_LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    const COPY_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function copySourceLink(idx, btn, ev) {
+      if (ev) ev.stopPropagation();
+      const it = renderedList[idx];
+      if (!it) return;
+      const spu = it.spu_id || (it.id || "").replace(/^spu_/, "");
+      const srcLink = it.product_url || (spu ? `https://m.domigawu.cn/router/product/ProductDetail?spuId=${spu}` : "");
+      if (!srcLink) return;
+      copyTextReliable(srcLink);
+      if (btn) {
+        btn.classList.add("is-copied");
+        btn.innerHTML = COPY_CHECK_SVG;
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.innerHTML = COPY_LINK_SVG;
+        }, 1500);
+      }
+      showContactToast("🔗 Đã copy link nguồn sản phẩm!");
     }
 
     function contactProduct(idx, linkEl) {

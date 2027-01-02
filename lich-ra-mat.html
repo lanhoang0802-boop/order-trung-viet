@@ -132,6 +132,10 @@
     .brand-chip { display: inline-flex; align-items: center; gap: 3px; font-family: inherit; font-size: 0.7rem; font-weight: 700; color: var(--orange); background: var(--orange-soft); border: 1px solid rgba(232, 76, 0, 0.22); border-radius: 999px; padding: 2px 8px; cursor: pointer; white-space: nowrap; }
     .brand-chip.is-active { background: var(--orange); color: #fff; border-color: var(--orange); }
     .brand-chip.is-static { color: var(--muted); background: #f3f4f6; border-color: rgba(0,0,0,0.08); cursor: default; }
+    .copy-src-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); background: #f3f4f6; color: #4b5563; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; }
+    .copy-src-btn:hover { background: var(--orange-soft); color: var(--orange); border-color: rgba(232, 76, 0, 0.35); }
+    .copy-src-btn.is-copied { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .copy-src-btn svg { width: 12px; height: 12px; display: block; }
     .sku-pill { font-size: 0.68rem; font-weight: 700; color: #4b5563; background: #f3f4f6; padding: 2px 7px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, monospace; }
 
     .cal-actions { display: flex; gap: 6px; flex-shrink: 0; }
@@ -628,6 +632,7 @@
               <div class="cal-card-foot">
                 <div class="brand-chips">
                   ${brandHtml}
+                  <button type="button" class="copy-src-btn" onclick="copySourceLink(${it._renderIdx}, this, event)" title="Copy link nguồn sản phẩm" aria-label="Copy link nguồn sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
                   ${it.sku ? `<span class="sku-pill">${it.sku}</span>` : ""}
                 </div>
                 <div class="cal-actions">
@@ -687,6 +692,29 @@
       el.style.opacity = "1";
       clearTimeout(el._t);
       el._t = setTimeout(() => { el.style.opacity = "0"; }, 3500);
+    }
+
+    const COPY_LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    const COPY_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function copySourceLink(idx, btn, ev) {
+      if (ev) ev.stopPropagation();
+      const it = renderedList[idx];
+      if (!it) return;
+      const spu = it.spu_id || (it.id || "").replace(/^spu_/, "");
+      const srcLink = it.product_url || (spu && /^\d+$/.test(String(spu)) ? `https://m.domigawu.cn/router/product/ProductDetail?spuId=${spu}` : "");
+      if (!srcLink) return;
+      copyTextReliable(srcLink);
+      if (btn) {
+        btn.classList.add("is-copied");
+        btn.innerHTML = COPY_CHECK_SVG;
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.innerHTML = COPY_LINK_SVG;
+        }, 1500);
+      }
+      showContactToast("🔗 Đã copy link nguồn sản phẩm!");
     }
 
     function contactProduct(idx, linkEl) {
