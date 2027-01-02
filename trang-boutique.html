@@ -362,6 +362,24 @@
     .lb-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }
     .lb-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
     .lb-thumbs img.active { border-color: var(--orange); }
+    .lb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .lb-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .lb-size-toggle { display: none; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(212,106,132,0.45); background: #fff5f7; color: var(--orange-deep); font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .lb-size-toggle.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .lb-media { min-width: 0; }
+    .lb-side { display: none; min-width: 0; background: #fffaf8; border: 1px solid rgba(74,37,49,0.1); border-radius: 14px; padding: 12px; }
+    .lb-side-head { font-size: 0.82rem; font-weight: 800; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .lb-size-box { overflow-x: auto; }
+    .lb-size-box table { width: 100%; }
+    @media (min-width: 860px) {
+      dialog.gallery-modal.has-size { max-width: 1120px; }
+      dialog.gallery-modal.has-size .lb-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 390px); gap: 16px; align-items: start; }
+      dialog.gallery-modal.has-size .lb-side { display: block; max-height: 68vh; overflow: auto; }
+    }
+    @media (max-width: 859px) {
+      dialog.gallery-modal.has-size .lb-size-toggle { display: inline-flex; }
+      dialog.gallery-modal.has-size.size-open .lb-side { display: block; margin-top: 10px; max-height: 44vh; overflow: auto; padding: 10px; }
+    }
 
     /* Floating Bag Button & Modals */
     .bag-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: none; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: var(--rose-dark); color: #fff; border: 2px solid #e694aa; font-weight: 800; font-size: 0.9rem; cursor: pointer; box-shadow: 0 12px 28px rgba(74, 37, 49, 0.28); transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -487,18 +505,28 @@
   </main>
 
   <dialog id="galleryModal" class="gallery-modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+    <div class="lb-head">
       <strong id="lbTitle" style="font-size:0.95rem;">Xem ảnh sản phẩm</strong>
-      <button onclick="document.getElementById('galleryModal').close()" style="border:none;background:none;font-size:22px;cursor:pointer;">✕</button>
+      <div class="lb-head-right">
+        <button type="button" id="lbSizeToggle" class="lb-size-toggle" onclick="toggleLbSize()" aria-expanded="false" aria-controls="lbSide">📏 Bảng size ▾</button>
+        <button type="button" onclick="document.getElementById('galleryModal').close()" style="border:none;background:none;font-size:22px;cursor:pointer;line-height:1;padding:2px 4px;">✕</button>
+      </div>
     </div>
-    <div class="lb-stage" id="lbStage">
-      <img id="lbMainImg" class="lb-main" referrerpolicy="no-referrer" draggable="false" alt="Ảnh sản phẩm gốc" />
-      <button type="button" id="lbPrevBtn" class="lb-nav lb-prev" onclick="stepLbImg(-1)" aria-label="Ảnh trước">‹</button>
-      <button type="button" id="lbNextBtn" class="lb-nav lb-next" onclick="stepLbImg(1)" aria-label="Ảnh sau">›</button>
-      <span id="lbCounter" class="lb-counter"></span>
+    <div class="lb-body">
+      <div class="lb-media">
+        <div class="lb-stage" id="lbStage">
+          <img id="lbMainImg" class="lb-main" referrerpolicy="no-referrer" draggable="false" alt="Ảnh sản phẩm gốc" />
+          <button type="button" id="lbPrevBtn" class="lb-nav lb-prev" onclick="stepLbImg(-1)" aria-label="Ảnh trước">‹</button>
+          <button type="button" id="lbNextBtn" class="lb-nav lb-next" onclick="stepLbImg(1)" aria-label="Ảnh sau">›</button>
+          <span id="lbCounter" class="lb-counter"></span>
+        </div>
+        <div id="lbThumbs" class="lb-thumbs"></div>
+      </div>
+      <aside id="lbSide" class="lb-side" aria-label="Bảng size sản phẩm">
+        <div class="lb-side-head"><span>📏 Bảng size tham khảo</span></div>
+        <div id="lbSizeBox" class="lb-size-box"></div>
+      </aside>
     </div>
-    <div id="lbThumbs" class="lb-thumbs"></div>
-    <div id="lbSizeBox" style="margin-top:10px;overflow-x:auto;"></div>
     <div id="lbActions" class="card-actions" style="margin-top:12px;"></div>
   </dialog>
 
@@ -1684,6 +1712,21 @@
       updateLbView();
     }
 
+    function toggleLbSize(forceState) {
+      const modal = document.getElementById("galleryModal");
+      const btn = document.getElementById("lbSizeToggle");
+      if (!modal || !btn) return;
+      const open = typeof forceState === "boolean" ? forceState : !modal.classList.contains("size-open");
+      modal.classList.toggle("size-open", open);
+      btn.classList.toggle("active", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "📏 Ẩn size ▴" : "📏 Bảng size ▾";
+      if (open) {
+        const side = document.getElementById("lbSide");
+        if (side) side.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
     function openGallery(idx, startImgIdx = 0) {
       const it = filteredItems[idx];
       if (!it) return;
@@ -1696,9 +1739,14 @@
         `<img src="${src}" referrerpolicy="no-referrer" class="${i === lbCurrentIdx ? "active" : ""}" onclick="switchLbImg(${i})" alt="Ảnh ${i+1}"/>`
       ).join("");
       updateLbView();
-      document.getElementById("lbSizeBox").innerHTML = renderSizeTableHtml(it);
+      const sizeHtml = renderSizeTableHtml(it);
+      const hasSize = Boolean(sizeHtml && sizeHtml.trim());
+      document.getElementById("lbSizeBox").innerHTML = sizeHtml;
+      const modal = document.getElementById("galleryModal");
+      modal.classList.toggle("has-size", hasSize);
+      toggleLbSize(false);
       document.getElementById("lbActions").innerHTML = buildButtons(it, idx, true);
-      document.getElementById("galleryModal").showModal();
+      modal.showModal();
     }
 
     function switchLbImg(i) {
