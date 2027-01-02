@@ -764,10 +764,39 @@
         .trim();
     }
 
+    // Bidirectional VN / EN / CN equivalence groups (searching any member returns the exact same set)
+    const BIDIR_SYNONYM_GROUPS = [
+      ["balo", "ba lô", "ba lo", "backpack", "双肩包", "背包", "书包"],
+      ["túi đeo chéo", "crossbody", "斜挎包", "单肩包", "胸包", "腰包"],
+      ["ví", "bóp", "wallet", "cardholder", "钱包", "卡包", "短夹", "长夹", "零钱包"],
+      ["thắt lưng", "dây nịt", "belt", "皮带", "腰带"],
+      ["dép", "sandal", "slide", "clog", "拖鞋", "凉鞋", "洞洞鞋"],
+      ["áo khoác", "jacket", "coat", "外套", "夹克", "冲锋衣", "风衣", "大衣"],
+      ["áo phao", "lông vũ", "puffer", "down", "羽绒服", "棉服", "面包服"],
+      ["hoodie", "áo nỉ", "sweatshirt", "卫衣", "连帽卫衣"],
+      ["áo thun", "áo phông", "t-shirt", "tee", "短袖", "t恤"],
+      ["áo len", "sweater", "cardigan", "毛衣", "针织衫", "开衫"],
+      ["sơ mi", "shirt", "衬衫", "衬衣"],
+      ["quần jean", "quần bò", "jeans", "jean", "denim", "牛仔裤"],
+      ["quần short", "quần đùi", "shorts", "短裤"],
+      ["váy", "đầm", "dress", "skirt", "连衣裙", "半身裙", "裙"],
+      ["mũ", "nón", "cap", "hat", "beanie", "棒球帽", "鸭舌帽", "渔夫帽", "针织帽", "帽子"],
+      ["kính", "mắt kính", "kính râm", "kính mát", "sunglasses", "glasses", "eyewear", "眼镜", "墨镜", "太阳镜", "镜框"],
+      ["đồng hồ", "watch", "手表", "腕表"],
+      ["nước hoa", "perfume", "parfum", "香水"],
+      ["giảm giá", "sale", "特价", "清仓", "折扣", "秒杀", "福利"]
+    ];
+
     // Build normalized lookup maps for both categories and brands
     const NORM_CAT = {};
     for (const [k, vals] of Object.entries(CATEGORY_SYNONYMS)) {
       NORM_CAT[stripAccents(k)] = vals.map(v => stripAccents(v));
+    }
+    for (const grp of BIDIR_SYNONYM_GROUPS) {
+      const normList = Array.from(new Set(grp.map(v => stripAccents(v))));
+      for (const term of normList) {
+        NORM_CAT[term] = normList;
+      }
     }
     const NORM_BRAND_TO_CODE = {};
     for (const [code, aliases] of Object.entries(BRAND_ALIASES)) {

@@ -415,6 +415,19 @@
       "pin du phong": ["pin du phong", "sac du phong", "power bank", "magsafe", "充电宝", "移动电源"],
       "tai nghe": ["tai nghe", "earphone", "earbud", "headphone", "airpods", "bluetooth", "耳机"]
     };
+    const BIDIR_SYNONYM_KEYS = [
+      "balo", "vi", "dep", "boot", "ao khoac", "ao phao", "ao gio", "ao thun",
+      "hoodie", "ao len", "so mi", "quan jean", "vay", "mu", "kinh", "dong ho",
+      "nuoc hoa", "tai nghe", "op lung", "sac du phong"
+    ];
+    for (const key of BIDIR_SYNONYM_KEYS) {
+      const list = SEARCH_SYNONYMS[key];
+      if (!list) continue;
+      for (const term of list) {
+        const nk = stripAccents(term);
+        if (nk && !SEARCH_SYNONYMS[nk]) SEARCH_SYNONYMS[nk] = list;
+      }
+    }
     const SYNONYM_PHRASES = Object.keys(SEARCH_SYNONYMS).filter(k => k.includes(" ")).sort((a, b) => b.length - a.length);
     function cleanSalesText(raw) {
       if (!raw) return "";

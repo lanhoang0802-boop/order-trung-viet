@@ -349,6 +349,19 @@
       "chuot": ["chuot", "mouse", "razer", "logitech", "鼠标"],
       "ban phim": ["ban phim", "keyboard", "键盘"]
     };
+    const BIDIR_SYNONYM_KEYS = [
+      "balo", "vi", "dep", "ao khoac", "ao phao", "hoodie", "ao thun",
+      "vay", "mu", "kinh", "dong ho", "nuoc hoa", "son", "tai nghe",
+      "chuot", "ban phim"
+    ];
+    for (const key of BIDIR_SYNONYM_KEYS) {
+      const list = SEARCH_SYNONYMS[key];
+      if (!list) continue;
+      for (const term of list) {
+        const nk = stripAccents(term);
+        if (nk && !SEARCH_SYNONYMS[nk]) SEARCH_SYNONYMS[nk] = list;
+      }
+    }
     const SYNONYM_PHRASES = Object.keys(SEARCH_SYNONYMS).filter(k => k.includes(" ")).sort((a, b) => b.length - a.length);
 
     const CAT_DEFS = [
